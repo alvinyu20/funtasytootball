@@ -1,10 +1,82 @@
 {
- "generatedAt": "2026-11-24T22:40:08.629Z",
+ "generatedAt": "2026-12-02T11:03:57.958Z",
  "asOf": {
   "season": "2026",
-  "week": 11
+  "week": 12
  },
  "events": [
+  {
+   "id": "lowest-te-starter",
+   "title": "Lowest Scoring TE Starter",
+   "category": "players",
+   "categoryTitle": "Players & Lineups",
+   "section": "Starters by Position",
+   "season": "2026",
+   "week": 12,
+   "kind": "broke",
+   "holder": "Colston Loveland",
+   "playerId": "12517",
+   "value": "−0.5",
+   "detail": "for JoeSifBoreDough · 2026 Wk 12",
+   "previous": {
+    "holder": "Mike Gesicki",
+    "value": "0.0"
+   }
+  },
+  {
+   "id": "top-half-streak",
+   "title": "Top-Half Streak",
+   "category": "streaks",
+   "categoryTitle": "Streaks & Milestones",
+   "section": "Weekly Streaks",
+   "season": "2026",
+   "week": 12,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "11",
+   "detail": "11 weeks · 2026 Wk 2–12 · active",
+   "previous": {
+    "holder": "yulovesyou",
+    "value": "10"
+   }
+  },
+  {
+   "id": "biggest-trade-heist",
+   "title": "Biggest Trade Heist",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Trades",
+   "season": "2026",
+   "week": 12,
+   "kind": "broke",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "+13.3/wk",
+   "detail": "2026 Wk 4 · got Jameson Williams, Bo Nix, Bucky Irving, sent Ja'Marr Chase",
+   "previous": {
+    "holder": "hmart92",
+    "value": "+11.8/wk"
+   }
+  },
+  {
+   "id": "ones-that-got-away",
+   "title": "The Ones That Got Away",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Waivers & FAAB",
+   "season": "2026",
+   "week": 12,
+   "kind": "broke",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "−82.8",
+   "detail": "dropped Kirk Cousins · 2026 Wk 1 · started elsewhere 10 weeks",
+   "previous": {
+    "holder": "yulovesyou",
+    "value": "−81.7"
+   }
+  },
   {
    "id": "career-allplay-wins",
    "title": "Career Overall Wins",
@@ -21,6 +93,24 @@
    "previous": {
     "holder": "evangonnerman",
     "value": "689"
+   }
+  },
+  {
+   "id": "highest-pr-score",
+   "title": "Highest Power Ranking Score",
+   "category": "seasons",
+   "categoryTitle": "Seasons",
+   "section": "Power Rankings & Playoff Odds",
+   "season": "2026",
+   "week": 11,
+   "kind": "broke",
+   "holder": "paty23",
+   "playerId": null,
+   "value": "11.86",
+   "detail": "2026 Wk 11 · ranked #12",
+   "previous": {
+    "holder": "artmane",
+    "value": "11.70"
    }
   },
   {
@@ -994,114 +1084,9 @@
     "holder": "evangonnerman",
     "value": "599"
    }
-  },
-  {
-   "id": "longest-head-to-head-streak",
-   "title": "Longest Head to Head Win Streak",
-   "category": "matchups",
-   "categoryTitle": "Matchups",
-   "section": "Head to Head",
-   "season": "2025",
-   "week": 7,
-   "kind": "broke",
-   "holder": "yulovesyou over artmane",
-   "playerId": null,
-   "value": "7 straight wins",
-   "detail": "2022 Wk 1 – 2025 Wk 7 · ongoing",
-   "previous": {
-    "holder": "tduchow over yulovesyou",
-    "value": "6 straight wins"
-   }
-  },
-  {
-   "id": "most-career-player-points",
-   "title": "Most Career Player Points",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Player Performances",
-   "season": "2025",
-   "week": 7,
-   "kind": "broke",
-   "holder": "Patrick Mahomes",
-   "playerId": "4046",
-   "value": "1,764.7",
-   "detail": "87 weeks rostered",
-   "previous": {
-    "holder": "Josh Allen",
-    "value": "1,755.3"
-   }
-  },
-  {
-   "id": "raw-career-rec_td",
-   "title": "Career Receiving TDs",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 7,
-   "kind": "broke",
-   "holder": "mayshisha",
-   "playerId": null,
-   "value": "144",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "YuWillLose",
-    "value": "141"
-   }
-  },
-  {
-   "id": "highest-score-in-loss",
-   "title": "Highest Score in a Loss",
-   "category": "matchups",
-   "categoryTitle": "Matchups",
-   "section": "Margins & Drama",
-   "season": "2025",
-   "week": 4,
-   "kind": "broke",
-   "holder": "artmane",
-   "playerId": null,
-   "value": "153.8",
-   "detail": "lost to evangonnerman 178.0 · 2025 Wk 4",
-   "previous": {
-    "holder": "YuWillLose",
-    "value": "151.3"
-   }
-  },
-  {
-   "id": "raw-career-rec_td",
-   "title": "Career Receiving TDs",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 4,
-   "kind": "broke",
-   "holder": "YuWillLose",
-   "playerId": null,
-   "value": "137",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "mayshisha",
-    "value": "136"
-   }
   }
  ],
  "reach": [
-  {
-   "id": "top-half-streak",
-   "title": "Top-Half Streak",
-   "category": "streaks",
-   "categoryTitle": "Streaks & Milestones",
-   "section": "Weekly Streaks",
-   "kind": "streak",
-   "challenger": "JoeSifBoreDough",
-   "current": "10",
-   "holder": "yulovesyou",
-   "record": "10",
-   "gap": "0",
-   "ratio": 0,
-   "primary": true
-  },
   {
    "id": "career-allplay-wins",
    "title": "Career Overall Wins",
@@ -1110,11 +1095,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "693",
+   "current": "694",
    "holder": "yulovesyou",
-   "record": "696",
-   "gap": "3",
-   "ratio": 0.0043,
+   "record": "701",
+   "gap": "7",
+   "ratio": 0.01,
    "primary": true
   },
   {
@@ -1125,11 +1110,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "18,126.7",
+   "current": "18,221.3",
    "holder": "yulovesyou",
-   "record": "18,463.1",
-   "gap": "336.5",
-   "ratio": 0.0182,
+   "record": "18,586.5",
+   "gap": "365.2",
+   "ratio": 0.0196,
    "primary": true
   },
   {
@@ -1140,11 +1125,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "hmart92",
-   "current": "92",
+   "current": "93",
    "holder": "yulovesyou",
-   "record": "94",
+   "record": "95",
    "gap": "2",
-   "ratio": 0.0213,
+   "ratio": 0.0211,
    "primary": true
   },
   {
@@ -1155,12 +1140,42 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "tduchow",
-   "current": "17,919.4",
+   "current": "18,031.9",
    "holder": "yulovesyou",
-   "record": "18,463.1",
-   "gap": "543.7",
-   "ratio": 0.0294,
+   "record": "18,586.5",
+   "gap": "554.5",
+   "ratio": 0.0298,
    "primary": false
+  },
+  {
+   "id": "career-points",
+   "title": "Career Points",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Scoring",
+   "kind": "total",
+   "challenger": "hmart92",
+   "current": "17,918.0",
+   "holder": "yulovesyou",
+   "record": "18,586.5",
+   "gap": "668.5",
+   "ratio": 0.036,
+   "primary": false
+  },
+  {
+   "id": "blowout-wins",
+   "title": "Blowout Wins",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Winning",
+   "kind": "total",
+   "challenger": "evangonnerman",
+   "current": "23",
+   "holder": "sofarrsogood",
+   "record": "24",
+   "gap": "1",
+   "ratio": 0.0417,
+   "primary": true
   },
   {
    "id": "career-wins",
@@ -1172,54 +1187,9 @@
    "challenger": "evangonnerman",
    "current": "91",
    "holder": "yulovesyou",
-   "record": "94",
-   "gap": "3",
-   "ratio": 0.0319,
-   "primary": false
-  },
-  {
-   "id": "career-points",
-   "title": "Career Points",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Scoring",
-   "kind": "total",
-   "challenger": "hmart92",
-   "current": "17,788.5",
-   "holder": "yulovesyou",
-   "record": "18,463.1",
-   "gap": "674.6",
-   "ratio": 0.0365,
-   "primary": false
-  },
-  {
-   "id": "blowout-wins",
-   "title": "Blowout Wins",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Winning",
-   "kind": "total",
-   "challenger": "evangonnerman",
-   "current": "23",
-   "holder": "sofarrsogood",
-   "record": "24",
-   "gap": "1",
-   "ratio": 0.0417,
-   "primary": true
-  },
-  {
-   "id": "blowout-wins",
-   "title": "Blowout Wins",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Winning",
-   "kind": "total",
-   "challenger": "JoeSifBoreDough",
-   "current": "23",
-   "holder": "sofarrsogood",
-   "record": "24",
-   "gap": "1",
-   "ratio": 0.0417,
+   "record": "95",
+   "gap": "4",
+   "ratio": 0.0421,
    "primary": false
   },
   {
@@ -1244,12 +1214,12 @@
    "categoryTitle": "Careers",
    "section": "Scoring",
    "kind": "total",
-   "challenger": "YuWillLose",
-   "current": "12",
+   "challenger": "JoeSifBoreDough",
+   "current": "13",
    "holder": "sofarrsogood",
-   "record": "13",
+   "record": "14",
    "gap": "1",
-   "ratio": 0.0769,
+   "ratio": 0.0714,
    "primary": true
   },
   {
@@ -1311,21 +1281,6 @@
    "gap": "1",
    "ratio": 0.3333,
    "primary": false
-  },
-  {
-   "id": "top-three-streak",
-   "title": "Top-Three Streak",
-   "category": "streaks",
-   "categoryTitle": "Streaks & Milestones",
-   "section": "Weekly Streaks",
-   "kind": "streak",
-   "challenger": "hmart92",
-   "current": "3",
-   "holder": "evangonnerman",
-   "record": "5",
-   "gap": "2",
-   "ratio": 0.4,
-   "primary": true
   },
   {
    "id": "most-last-place-finishes",
