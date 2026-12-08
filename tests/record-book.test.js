@@ -727,3 +727,45 @@ test("earliest kicker and defense drafted: every pick counts, graded or not, onc
   const flags = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(["earliest-kicker-drafted", "earliest-defense-drafted"].map((id) => RecordBook.DEFS.find((d) => d.id === id).needsRegularSeason))`));
   assert.deepStrictEqual(flags, [true, true]);
 });
+
+// ---- Trade value records read the Trades page's verdicts (2026-12-08) -----------------------
+// Metrics.trades output in its own shape: rosters 1-4 are managers a-d in the fixture.
+const TRADE_VERDICTS = `
+  const side = (rosterId, wins, got, sent) => ({ rosterId, wins, totalPoints: wins * 86, receivedDetail: got.map((player) => ({ player })), sentDetail: sent.map((player) => ({ player })) });
+  input.tradeVerdicts = [
+    { season: "2022", week: 1, pending: false, sides: [side(1, 0.8, ["Star"], ["Depth A", "Depth B"]), side(2, -0.8, ["Depth A", "Depth B"], ["Star"])] },
+    { season: "2022", week: 2, pending: false, sides: [side(1, 0.3, ["Kicker"], ["Bench"]), side(3, -0.3, ["Bench"], ["Kicker"])] },
+    { season: "2022", week: 2, pending: false, sides: [side(4, 0.001, ["X"], ["Y"]), side(2, -0.001, ["Y"], ["X"])] },
+    { season: "2023", week: 1, pending: true, sides: [side(3, 2.5, ["Future"], ["Past"]), side(4, -2.5, ["Past"], ["Future"])] },
+  ];`;
+
+test("trade records: the Trades page's net wins, the biggest single side and the costliest", () => {
+  const ctx = setup();
+  const heist = run(ctx, "biggest-trade-heist", "all", TRADE_VERDICTS);
+  assert.deepStrictEqual(top(heist), ["a:+0.80 W", "a:+0.30 W"], "a dead-even trade (±0.001) is nobody's heist");
+  assert.match(heist.entries[0].detail, /got Star, sent Depth A, Depth B/);
+  assert.deepStrictEqual(top(run(ctx, "costliest-trade-side", "all", TRADE_VERDICTS)), ["b:\u22120.80 W", "c:\u22120.30 W"]);
+});
+
+test("trade records: Career Trade Value adds up a manager's judged trades", () => {
+  const ctx = setup();
+  const res = run(ctx, "career-trade-value", "all", TRADE_VERDICTS);
+  assert.deepStrictEqual(top(res), ["a:+1.10 W"], "only real gains are listed (d's +0.001 is even, as on the Trades page)");
+  assert.strictEqual(res.entries[0].detail, "2 judged trades");
+});
+
+test("trade records: a trade the Trades page calls Pending holds no record, and no verdicts means no rows", () => {
+  const ctx = setup();
+  assert.ok(!top(run(ctx, "biggest-trade-heist", "all", TRADE_VERDICTS)).some((t) => t.includes("2.50")), "2023's pending trade is left out");
+  assert.strictEqual(run(ctx, "biggest-trade-heist", "2023", TRADE_VERDICTS).status, "empty");
+  assert.strictEqual(run(ctx, "biggest-trade-heist", "all").status, "empty", "no verdicts passed in");
+  const flags = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(["biggest-trade-heist", "costliest-trade-side", "career-trade-value"].map((id) => [RecordBook.DEFS.find((d) => d.id === id).needsRegularSeason, RecordBook.DEFS.find((d) => d.id === id).fmt]))`));
+  flags.forEach(([flag, fmt]) => assert.ok(flag && fmt === "netWins"));
+  assert.strictEqual(runInLoadedContext(ctx, `RecordBook.FORMATS.netWins(1.656)`), "+1.66 W", "the Trades page's own format");
+});
+
+test("trade records: the old per-week score is gone and only judged verdicts are read", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "js", "record-book.js"), "utf8");
+  assert.ok(!/perWeek: \(recv - sentVal\)/.test(src) && !/horizon/.test(src), "the old per-week trade score is gone");
+  assert.match(src, /\.filter\(\(v\) => v && String\(v\.season\) === season && !v\.pending\)/);
+});

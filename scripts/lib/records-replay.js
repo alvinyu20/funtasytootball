@@ -122,8 +122,9 @@ function inputAt(base, point) {
     return { leagueId: a.league.league_id, season: a.league.season, weeks, scheduleWeeks: a.weeks, transactions, draft: a.draft || null };
   });
   const stats = base.DeepHistory.computeStats(seasonChain, deepSeasons, base.playerDirectory);
-  applyDraftGradesAt(base, seasonChain, deepSeasons, stats);
+  const metrics = applyDraftGradesAt(base, seasonChain, deepSeasons, stats);
   return {
+    tradeVerdicts: metrics ? metrics.tradeVerdicts : null,
     seasonChain,
     deepSeasons,
     playerDirectory: base.playerDirectory,
@@ -135,30 +136,37 @@ function inputAt(base, point) {
 }
 
 /*
-  Draft records read the Draft page's own grading (Metrics), so the replay puts
-  the same grades on the pick entries the Records page does. Grades only use
-  regular-season weeks and a draft class is graded once its regular season is
-  over, so they change only when another season's regular season finishes:
-  one grading is kept per set of finished regular seasons instead of grading
-  every season again for every replayed week. Without base.Metrics (an older
-  caller) the picks stay ungraded and the Draft records stay empty.
+  Draft and trade records read the site's own Metrics numbers (the Draft
+  page's grades, the Trades page's verdicts), so the replay builds them the
+  way the Records page does. Both only use regular-season weeks and are
+  settled once a season's regular season is over (the league-wide rates they
+  lean on change when a season is complete), so they change only when another
+  season's regular season finishes or a season is marked complete: one Metrics
+  run is kept per such state instead of one per replayed week. Returns
+  { drafts, tradeVerdicts } (also putting the grades on the pick entries), or
+  null without base.Metrics (an older caller: Draft and trade value records
+  stay empty).
 */
 function applyDraftGradesAt(base, seasonChain, deepSeasons, stats) {
-  if (!base.Metrics || !stats || !stats.managers) return;
+  if (!base.Metrics || !stats || !stats.managers) return null;
   const key = seasonChain
     .map((e, i) => {
       const start = e.league.settings && e.league.settings.playoff_week_start;
       const weeks = (deepSeasons[i] && deepSeasons[i].weeks) || [];
       const done = e.league.status === "complete" || (start != null && weeks.some((w) => w.week === Number(start) - 1));
-      return `${e.league.season}:${done ? 1 : 0}`;
+      return `${e.league.season}:${e.league.status}:${done ? 1 : 0}`;
     })
     .join(",");
   if (!base._draftGrades) base._draftGrades = new Map();
   if (!base._draftGrades.has(key)) {
-    const drafts = base.Metrics.analyze(seasonChain, deepSeasons, base.playerDirectory, base.injuries || { players: {} }).drafts();
-    base._draftGrades.set(key, { drafts: () => drafts });
+    const analysis = base.Metrics.analyze(seasonChain, deepSeasons, base.playerDirectory, base.injuries || { players: {} });
+    const drafts = analysis.drafts();
+    const tradeVerdicts = Array.isArray(analysis.contexts) && typeof analysis.trades === "function" ? analysis.contexts.flatMap((c) => analysis.trades(c.season)) : [];
+    base._draftGrades.set(key, { drafts: () => drafts, tradeVerdicts });
   }
-  base.Metrics.applyDraftGrades(stats.managers, base._draftGrades.get(key));
+  const cached = base._draftGrades.get(key);
+  base.Metrics.applyDraftGrades(stats.managers, cached);
+  return cached;
 }
 
 // Every record's #1 entry (all tied leaders) with the era set to "all seasons",

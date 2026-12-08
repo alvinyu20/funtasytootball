@@ -507,7 +507,21 @@ test("the Records page grades drafts with Metrics before building its facts, the
   const at = (f) => html.indexOf(`js/${f}?`);
   assert.ok(at("metrics.js") > at("deep-history.js") && at("metrics.js") < at("record-book.js"), "metrics.js loads after deep-history.js, before the Record Book");
   const src = fs.readFileSync(path.join(__dirname, "..", "js", "records.js"), "utf8");
-  const apply = src.indexOf("Metrics.applyDraftGrades(stats.managers, Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData))");
-  assert.ok(apply > src.indexOf("DeepHistory.computeStats(") && apply < src.indexOf("RecordBook.buildFacts("));
+  const analyze = src.indexOf("const analysis = Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData);");
+  const apply = src.indexOf("Metrics.applyDraftGrades(stats.managers, analysis);");
+  assert.ok(analyze > src.indexOf("DeepHistory.computeStats(") && apply > analyze && apply < src.indexOf("RecordBook.buildFacts("));
   assert.match(src, /fetchJsonSafe\(INJURIES_FILE, \{ players: \{\} \}\)/);
+});
+
+test("the Records page hands the Trades page's verdicts to the Record Book, and explains the wait for this season's trades", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const src = fs.readFileSync(path.join(__dirname, "..", "js", "records.js"), "utf8");
+  assert.match(src, /tradeVerdicts = analysis\.contexts\.flatMap\(\(c\) => analysis\.trades\(c\.season\)\)/);
+  assert.match(src, /RecordBook\.buildFacts\(\{[^}]*tradeVerdicts \}\)/);
+  const ctx = setup();
+  const html = pageHtml(ctx, "front-office", "2023");
+  assert.ok(html.includes("Trade value records leave out the current season’s trades until its regular season is over"));
+  assert.ok(!pageHtml(ctx, "front-office", "2022").includes("Trade value records leave out"));
+  ["biggest-trade-heist", "costliest-trade-side", "career-trade-value"].forEach((id) => assert.ok(draftRow(html, id).includes("Unlocks after the regular season"), id));
 });

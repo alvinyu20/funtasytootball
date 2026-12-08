@@ -1046,7 +1046,9 @@
   });
 
   // Trades
-  const TRADE_NOTE = "Judged in hindsight: points the traded players scored in starting lineups (above replacement level) over the rest of that regular season. Picks and FAAB aren't valued.";
+  // Trade value records use the Trades page's own verdicts (Metrics.trades via
+  // input.tradeVerdicts), so a trade has the same number on both pages.
+  const TRADE_NOTE = "The Trades page's verdict: what the trade did to each roster's best possible lineup over the rest of that regular season (a traded player on the injury report counts at half his healthy average), plus FAAB at the league's dollars-to-points rate, in net wins. A trade counts once its regular season is over.";
   add({
     id: "frequent-trade-partners", cat: FO, section: "Trades", title: "Most Frequent Trade Partners", desc: "The pairs who kept finding reasons to make a deal.", fmt: "int", dir: "desc",
     compute(ctx) {
@@ -1059,24 +1061,23 @@
     },
   });
   add({
-    id: "career-trade-value", cat: FO, section: "Trades", title: "Career Trade Value", desc: "Net useful points a week across a manager's scored trades.", fmt: "perWeek", dir: "desc",
+    id: "career-trade-value", cat: FO, section: "Trades", needsRegularSeason: true, title: "Career Trade Value", desc: "Net wins added across all of a manager's judged trades.", fmt: "netWins", dir: "desc",
     compute(ctx) {
       const out = [];
       groupBy(ctx.tradeSides(), (r) => r.key).forEach((rs, key) => {
-        if (rs.length < 2) return;
-        out.push({ key, raw: sum(rs.map((r) => r.perWeek)) / rs.length, detail: `average across ${plural(rs.length, "scored trade")}` });
+        out.push({ key, raw: sum(rs.map((r) => r.wins)), detail: plural(rs.length, "judged trade") });
       });
-      return { rows: out.filter((e) => e.raw > 0), note: `${TRADE_NOTE} Needs at least two scored trades.` };
+      return { rows: out.filter((e) => e.raw > 0.005), note: TRADE_NOTE };
     },
   });
   const tradeDetail = (r) => `${weekLabel(r)} · got ${nameList(r.received, 3)}, sent ${nameList(r.sent, 3)}`;
   add({
-    id: "biggest-trade-heist", cat: FO, section: "Trades", title: "Biggest Trade Heist", desc: "One side of one deal, in useful points a week, settled by everything that happened after.", fmt: "perWeek", dir: "desc",
-    compute: (ctx) => ({ rows: ctx.tradeSides().filter((r) => r.perWeek > 0).map((r) => ({ key: r.key, raw: r.perWeek, when: when(r), detail: tradeDetail(r) })), note: TRADE_NOTE }),
+    id: "biggest-trade-heist", cat: FO, section: "Trades", needsRegularSeason: true, title: "Biggest Trade Heist", desc: "One side of one deal, in wins added, settled by everything that happened after.", fmt: "netWins", dir: "desc",
+    compute: (ctx) => ({ rows: ctx.tradeSides().filter((r) => r.wins > 0.005).map((r) => ({ key: r.key, raw: r.wins, when: when(r), detail: tradeDetail(r) })), note: TRADE_NOTE }),
   });
   add({
-    id: "costliest-trade-side", cat: FO, section: "Trades", title: "Costliest Trade Side", desc: "The deals whose receipts aged the worst, in useful points a week.", fmt: "perWeek", dir: "asc", tone: "low",
-    compute: (ctx) => ({ rows: ctx.tradeSides().filter((r) => r.perWeek < 0).map((r) => ({ key: r.key, raw: r.perWeek, when: when(r), detail: tradeDetail(r) })), note: TRADE_NOTE }),
+    id: "costliest-trade-side", cat: FO, section: "Trades", needsRegularSeason: true, title: "Costliest Trade Side", desc: "The deals whose receipts aged the worst, in wins given away.", fmt: "netWins", dir: "asc", tone: "low",
+    compute: (ctx) => ({ rows: ctx.tradeSides().filter((r) => r.wins < -0.005).map((r) => ({ key: r.key, raw: r.wins, when: when(r), detail: tradeDetail(r) })), note: TRADE_NOTE }),
   });
   add({
     id: "blockbuster-trades", cat: FO, section: "Trades", title: "Blockbuster Trades", desc: "The biggest trades ever made, by players changing teams.", fmt: (n) => plural(Math.round(n), "player"), dir: "desc",

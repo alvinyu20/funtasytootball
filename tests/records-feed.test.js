@@ -539,7 +539,7 @@ test("applyDraftGradesAt: the replay grades drafts with Metrics like the Records
   const Metrics = {
     analyze: (chain) => {
       calls.push(chain.map((e) => e.league.season).join(","));
-      return { drafts: () => ({ bySeason: new Map() }) };
+      return { drafts: () => ({ bySeason: new Map() }), contexts: chain.map((e) => ({ season: e.league.season })), trades: (season) => [{ season, transactionId: "t" + season }] };
     },
     applyDraftGrades: (managers, analysis) => applied.push(typeof analysis.drafts === "function"),
   };
@@ -557,8 +557,12 @@ test("applyDraftGradesAt: the replay grades drafts with Metrics like the Records
   at(16);
   assert.strictEqual(calls.length, 2, "the playoff weeks change nothing");
   assert.strictEqual(applied.length, 5, "every replayed week gets the grades put on its pick entries");
-  replayLib.applyDraftGradesAt({ playerDirectory: {} }, [entry("2025", "complete")], [weeksTo(17)], stats);
-  assert.strictEqual(applied.length, 5, "no Metrics, nothing applied");
+  assert.deepStrictEqual(at(16).tradeVerdicts.map((t) => t.transactionId), ["t2025", "t2026"], "and the Trades page's verdicts for the Record Book come back with them");
+  const done = () => replayLib.applyDraftGradesAt(base, [entry("2025", "complete"), entry("2026", "complete")], [weeksTo(17), weeksTo(17)], stats);
+  done();
+  assert.strictEqual(calls.length, 3, "a season marked complete runs Metrics again (the league-wide rates change)");
+  assert.strictEqual(replayLib.applyDraftGradesAt({ playerDirectory: {} }, [entry("2025", "complete")], [weeksTo(17)], stats), null, "no Metrics, nothing applied");
+  assert.strictEqual(applied.length, 7);
 });
 
 test("the records feed builder loads Metrics and the injury data for the replay", () => {
@@ -566,4 +570,11 @@ test("the records feed builder loads Metrics and the injury data for the replay"
   assert.match(src, /"metrics\.js"/);
   assert.match(src, /Metrics: ctx\.Metrics/);
   assert.match(src, /injuries: readJson\("data\/injuries\.json"/);
+});
+
+test("inputAt hands the replay's trade verdicts to the Record Book", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "scripts", "lib", "records-replay.js"), "utf8");
+  const fn = src.slice(src.indexOf("function inputAt("), src.indexOf("function applyDraftGradesAt("));
+  assert.match(fn, /const metrics = applyDraftGradesAt\(base, seasonChain, deepSeasons, stats\);/);
+  assert.match(fn, /tradeVerdicts: metrics \? metrics\.tradeVerdicts : null/);
 });

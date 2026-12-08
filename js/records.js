@@ -280,6 +280,9 @@ function rbCategoryHtml(opts) {
   if (hasPartialSeason && waitingSections.has("Draft")) {
     notices.push("Draft records leave out the current season’s draft until its regular season is over — a pick can’t be judged before its player has played the whole year.");
   }
+  if (hasPartialSeason && waitingSections.has("Trades")) {
+    notices.push("Trade value records leave out the current season’s trades until its regular season is over, the same trades the Trades page marks Pending.");
+  }
   if (hasUnfinishedSeason) {
     if (waitingSections.has("Playoff Picture")) {
       notices.push("Playoff Picture records leave out the current season until it is over — who makes the playoffs and who wins them isn’t settled before then.");
@@ -447,11 +450,17 @@ async function renderRecords() {
 
     const stats = DeepHistory.computeStats(seasonChain, deepSeasons, playerDirectory);
     // Draft records use the Draft page's own grading, so the same pick has the same value on both pages.
-    if (typeof Metrics !== "undefined") Metrics.applyDraftGrades(stats.managers, Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData));
+    // Trade records use the Trades page's own verdicts, for the same reason.
+    let tradeVerdicts = null;
+    if (typeof Metrics !== "undefined") {
+      const analysis = Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData);
+      Metrics.applyDraftGrades(stats.managers, analysis);
+      tradeVerdicts = analysis.contexts.flatMap((c) => analysis.trades(c.season));
+    }
     // The Sleeper era has weekly scores, lineups, transactions and drafts;
     // the pre-Sleeper (ESPN) seasons in manual-history.json only have season
     // totals, so only Careers and Seasons use them (see rbContext).
-    RB_STATE.facts = RecordBook.buildFacts({ seasonChain, deepSeasons, playerDirectory, stats, rawStats, manual, powerRanks });
+    RB_STATE.facts = RecordBook.buildFacts({ seasonChain, deepSeasons, playerDirectory, stats, rawStats, manual, powerRanks, tradeVerdicts });
 
     const seasons = RB_STATE.facts.seasons.map((s) => s.season);
     const total = RecordBook.DEFS.length;

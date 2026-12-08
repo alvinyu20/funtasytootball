@@ -97,6 +97,7 @@ const RecordBook = (function () {
     signed1: (n) => signed(n, 1),
     signed2: (n) => signed(n, 2),
     wins: (n) => signed(n, 1) + " wins",
+    netWins: (n) => signed(n, 2) + " W", // the Trades page's own number and wording
     perWeek: (n) => signed(n, 1) + "/wk",
     perDollar: (n) => signed(n, 1) + "/$",
     usd: (n) => "$" + fixed(Math.round(n), 0),
@@ -257,7 +258,7 @@ const RecordBook = (function () {
 
     // ---- Sleeper era: full weekly detail ----------------------------------
     seasonChain.forEach((entry, idx) => {
-      processSleeperSeason(facts, entry, deepSeasons[idx], playerDirectory, stats);
+      processSleeperSeason(facts, entry, deepSeasons[idx], playerDirectory, stats, input.tradeVerdicts || null);
     });
 
     facts.seasons.sort((a, b) => seasonOrder(a.season, b.season));
@@ -395,7 +396,7 @@ const RecordBook = (function () {
     }
   }
 
-  function processSleeperSeason(facts, entry, deep, playerDirectory, stats) {
+  function processSleeperSeason(facts, entry, deep, playerDirectory, stats, tradeVerdicts) {
     const { league, rosters, users, bracket } = entry;
     const season = String(league.season);
     const usersById = new Map((users || []).map((u) => [u.user_id, u]));
@@ -692,7 +693,7 @@ const RecordBook = (function () {
       facts.positionCrowns.push({ key, pos, season, value });
     });
 
-    buildFrontOfficeFacts(facts, { league, rosters, deep, weeks, playoffStart, rosterInfo, playerDirectory });
+    buildFrontOfficeFacts(facts, { league, rosters, deep, weeks, playoffStart, rosterInfo, playerDirectory, tradeVerdicts });
   }
 
   // ---------------------------------------------------------------
@@ -703,7 +704,7 @@ const RecordBook = (function () {
   // position would have scored those same weeks. Bench production isn't
   // value anyone realized; below-replacement starts are negative.
   // ---------------------------------------------------------------
-  function buildFrontOfficeFacts(facts, { league, rosters, deep, weeks, playoffStart, rosterInfo, playerDirectory }) {
+  function buildFrontOfficeFacts(facts, { league, rosters, deep, weeks, playoffStart, rosterInfo, playerDirectory, tradeVerdicts }) {
     const season = String(league.season);
     const regularWeeks = weeks.filter((w) => playoffStart == null || w.week < playoffStart).map((w) => w.week);
     const transactions = (deep && deep.transactions ? deep.transactions : []).filter((tx) => tx && tx.status === "complete");
@@ -765,6 +766,25 @@ const RecordBook = (function () {
         facts.trades.push({ season, week: tx.leg == null ? 0 : tx.leg, keys: [...sides.values()].map((x) => x.key), players: moved.size, picks, sides: [...sides.values()] });
       });
 
+    // One row per side of each judged trade: the Trades page's own verdict
+    // (Metrics.trades, passed in as input.tradeVerdicts): what the deal did to
+    // that roster's best possible lineup over the rest of the regular season,
+    // plus FAAB, in net wins. A trade the Trades page still calls Pending (its
+    // regular season isn't over) holds no record. No verdicts given = no rows.
+    (tradeVerdicts || [])
+      .filter((v) => v && String(v.season) === season && !v.pending)
+      .forEach((v) => {
+        (v.sides || []).forEach((s) => {
+          const info = rosterInfo.get(s.rosterId);
+          if (!info || !Number.isFinite(s.wins)) return;
+          facts.tradeSides.push({
+            season, week: v.week, key: info.key,
+            wins: s.wins, points: s.totalPoints,
+            received: (s.receivedDetail || []).map((d) => d.player), sent: (s.sentDetail || []).map((d) => d.player),
+          });
+        });
+      });
+
     if (!regularWeeks.length) return;
     const lastRegular = Math.max(...regularWeeks);
     const regularSet = new Set(regularWeeks);
@@ -816,53 +836,31 @@ const RecordBook = (function () {
       const leg = tx.leg;
       if (leg == null || leg > lastRegular) return;
 
-      if (tx.type !== "trade") {
-        Object.entries(tx.adds || {}).forEach(([pid, rid]) => {
-          const info = rosterInfo.get(rid);
-          if (!info || replacementPerWeek(pid) == null) return;
-          // Credit stops once the claiming roster no longer holds the player.
-          let value = 0;
-          let startedWeeks = 0;
-          const repl = replacementPerWeek(pid);
-          for (let w = leg; w <= lastRegular; w++) {
-            if (!regularSet.has(w)) continue;
-            if (w > leg && rosteredBy.get(`${w}|${pid}`) !== rid) break;
-            const st = startedBy.get(`${w}|${pid}`);
-            if (st && st.rid === rid) {
-              value += st.points - repl;
-              startedWeeks += 1;
-            }
+      if (tx.type === "trade") return; // trades are judged by the Trades page's verdicts above
+      Object.entries(tx.adds || {}).forEach(([pid, rid]) => {
+        const info = rosterInfo.get(rid);
+        if (!info || replacementPerWeek(pid) == null) return;
+        // Credit stops once the claiming roster no longer holds the player.
+        let value = 0;
+        let startedWeeks = 0;
+        const repl = replacementPerWeek(pid);
+        for (let w = leg; w <= lastRegular; w++) {
+          if (!regularSet.has(w)) continue;
+          if (w > leg && rosteredBy.get(`${w}|${pid}`) !== rid) break;
+          const st = startedBy.get(`${w}|${pid}`);
+          if (st && st.rid === rid) {
+            value += st.points - repl;
+            startedWeeks += 1;
           }
-          const bid = tx.settings && tx.settings.waiver_bid != null ? tx.settings.waiver_bid : null;
-          facts.pickups.push({ season, week: leg, key: info.key, playerId: pid, player: nameOf(pid), position: playerDirectory[pid].position, bid, value, startedWeeks });
-        });
-        Object.entries(tx.drops || {}).forEach(([pid, rid]) => {
-          const info = rosterInfo.get(rid);
-          if (!info) return;
-          const got = startedValue(pid, leg, lastRegular, (r) => r !== rid);
-          if (got.value > 0) facts.drops.push({ season, week: leg, key: info.key, playerId: pid, player: nameOf(pid), lost: got.value, startedWeeks: got.weeks });
-        });
-        return;
-      }
-
-      // Trades: judged in hindsight over the rest of that regular season.
-      const horizon = regularWeeks.filter((w) => w >= leg).length;
-      if (horizon < 3) return;
-      const sides = new Map();
-      (tx.roster_ids || []).forEach((rid) => {
-        if (rosterInfo.has(rid)) sides.set(rid, { received: [], sent: [] });
+        }
+        const bid = tx.settings && tx.settings.waiver_bid != null ? tx.settings.waiver_bid : null;
+        facts.pickups.push({ season, week: leg, key: info.key, playerId: pid, player: nameOf(pid), position: playerDirectory[pid].position, bid, value, startedWeeks });
       });
-      Object.entries(tx.adds || {}).forEach(([pid, rid]) => sides.has(rid) && sides.get(rid).received.push(pid));
-      Object.entries(tx.drops || {}).forEach(([pid, rid]) => sides.has(rid) && sides.get(rid).sent.push(pid));
-      sides.forEach((side, rid) => {
-        if (!side.received.length && !side.sent.length) return;
-        const recv = sum(side.received.map((pid) => startedValue(pid, leg, lastRegular).value));
-        const sentVal = sum(side.sent.map((pid) => startedValue(pid, leg, lastRegular).value));
-        facts.tradeSides.push({
-          season, week: leg, key: rosterInfo.get(rid).key, horizon,
-          net: recv - sentVal, perWeek: (recv - sentVal) / horizon,
-          received: side.received.map(nameOf), sent: side.sent.map(nameOf),
-        });
+      Object.entries(tx.drops || {}).forEach(([pid, rid]) => {
+        const info = rosterInfo.get(rid);
+        if (!info) return;
+        const got = startedValue(pid, leg, lastRegular, (r) => r !== rid);
+        if (got.value > 0) facts.drops.push({ season, week: leg, key: info.key, playerId: pid, player: nameOf(pid), lost: got.value, startedWeeks: got.weeks });
       });
     });
   }
