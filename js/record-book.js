@@ -397,7 +397,10 @@ const RecordBook = (function () {
     const playoffStart = league.settings && league.settings.playoff_week_start != null ? league.settings.playoff_week_start : null;
     const weeks = deep && deep.weeks ? [...deep.weeks].sort((a, b) => a.week - b.week) : [];
     const complete = league.status === "complete";
-    const regularComplete = complete || (playoffStart != null && weeks.some((w) => w.week >= playoffStart));
+    // The regular season is over once its last week (the one before the playoffs) is
+    // finished; `weeks` only ever holds finished weeks. Season-long records post then,
+    // not a week later when the first playoff week is done.
+    const regularComplete = complete || (playoffStart != null && weeks.some((w) => w.week >= playoffStart - 1));
 
     // A season with no scored weeks yet (e.g. a league just created for next
     // year) has nothing to rank, so it isn't offered as an era either.

@@ -143,7 +143,9 @@ test("replay: dates each time the single-week high score was set, newest first",
 test("replay: a season record shows up the week the regular season ends, not before", () => {
   const { events } = replayLib.replay(fixtureBase(engine()));
   const wins = events.filter((e) => e.id === "most-wins-season");
-  assert.deepStrictEqual(wins.map((e) => `${e.season} wk${e.week} ${e.holder}`), ["2022 wk4 a"], "a's 3-0 appears once week 4 (the first playoff week) is in the books");
+  // Changed 2026-12-08: the season counts once its last regular-season week (week 3
+  // here) is final, not a week later when the first playoff week (week 4) is done.
+  assert.deepStrictEqual(wins.map((e) => `${e.season} wk${e.week} ${e.holder}`), ["2022 wk3 a"], "a's 3-0 appears once week 3, the last regular-season week, is in the books");
 });
 
 test("replay: running averages and percentages are left out of the feed", () => {

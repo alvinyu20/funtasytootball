@@ -11,6 +11,10 @@ name: Power Rankings Update
 # code into the repo). Delete the workflow_dispatch line if you never want
 # a manual button.
 #
+# The rankings end with the last regular-season week. Once the playoffs have
+# started, a run writes that final week if it was never published and
+# otherwise changes nothing, so a push during the playoffs is harmless.
+#
 # The script writes four files (the snapshot, the week-over-week rank
 # history, the Season page's Power Rank History charts, and the extras behind
 # the Strength of Schedule / Weekly Scores / Lineup Slot sections) and all

@@ -326,7 +326,9 @@ function renderOddsTable(snapshot) {
 }
 
 // "Snapshot · Through Week 6 · Oct 13 · updates with each ROS refresh". Blue when the
-// NFL calendar has moved on by more than the one week a snapshot normally lags.
+// NFL calendar has moved on by more than the one week a snapshot normally lags, except
+// for the final regular-season snapshot (the script writes lastRegularWeek), which
+// stays as it is through the playoffs on purpose.
 function snapshotChip(snapshot, nflWeek) {
   return freshnessChipHtml({
     label: "Snapshot",
@@ -334,6 +336,8 @@ function snapshotChip(snapshot, nflWeek) {
     current: nflWeek,
     date: snapshot.generatedAt,
     note: "updates with each ROS refresh",
+    lastRegularWeek: snapshot.lastRegularWeek,
+    finalNote: "final regular season",
     title: "Built after each week's final game, so it never mixes in a half-played week",
   });
 }

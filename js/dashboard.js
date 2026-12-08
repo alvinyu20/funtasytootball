@@ -15,6 +15,8 @@ const HOME = {
   nowMs: null,
   teamStrength: null,
   playoffTeams: null,
+  playoffStart: null, // league's first playoff week (Weeks before it are the regular season)
+  bracket: [], // Sleeper's winners bracket, fetched once the playoffs have started
   // Filled in once the season's weekly data and the Power Rankings snapshot are in.
   summary: null, // DeepHistory.computeSeasonSummary over the finished weeks
   results: new Map(), // rosterId -> [{ week, result: "W" | "L" | "T", own, opp }], oldest first
@@ -29,6 +31,84 @@ const HOME = {
 
 function currentMyTeam() {
   return typeof MyTeam !== "undefined" ? MyTeam.get() : null;
+}
+
+// ---------------------------------------------------------------
+// Playoffs. In a playoff week Sleeper pairs up every team, the consolation games
+// included, so on their own the matchup rows can't tell a semifinal from a game
+// for 9th place. The winners bracket can: each game it holds is named after its
+// round (or its place game), and any other pairing that week is a consolation game.
+// ---------------------------------------------------------------
+function isPlayoffWeek(week, playoffStart) {
+  return Number.isFinite(Number(playoffStart)) && Number(playoffStart) > 0 && Number(week) >= Number(playoffStart);
+}
+
+// Only the regular season: what the Standings, form dots and Hot & Cold are about.
+function regularSeasonWeeks(weeks, playoffStart) {
+  if (!Number.isFinite(Number(playoffStart)) || Number(playoffStart) <= 0) return weeks || [];
+  return (weeks || []).filter((w) => w.week < Number(playoffStart));
+}
+
+// The weeks a bracket round is played in. Sleeper's playoff_round_type: 0 = a week
+// per round, 1 = a two-week championship, 2 = two weeks per round.
+function bracketRoundWeeks(round, lastRound, playoffStart, roundType) {
+  const start = Number(playoffStart);
+  if (Number(roundType) === 2) return [start + 2 * (round - 1), start + 2 * (round - 1) + 1];
+  if (Number(roundType) === 1 && round === lastRound) return [start + round - 1, start + round];
+  return [start + round - 1];
+}
+
+const PLAYOFF_KIND_ORDER = { title: 0, place: 1, consolation: 2 };
+
+// The name of every bracket game played in `week`, keyed by the two roster ids
+// ("3-8", smaller first): { label, kind, order }. kind "title" = on the road to the
+// championship, "place" = the 3rd- or 5th-place game, "consolation" = a bracket game
+// that is neither. order sorts the week's games most important first.
+function playoffGameLabels(bracket, playoffStart, week, roundType) {
+  const out = new Map();
+  if (!Array.isArray(bracket) || !bracket.length || !isPlayoffWeek(week, playoffStart)) return out;
+  const lastRound = Math.max(...bracket.map((g) => g.r || 0));
+  const titlePath = new Set();
+  const markTitle = (m) => {
+    const g = bracket.find((x) => x.m === m);
+    if (!g || titlePath.has(m)) return;
+    titlePath.add(m);
+    [g.t1_from, g.t2_from].forEach((from) => from && from.w != null && markTitle(from.w));
+  };
+  const final = bracket.find((g) => g.p === 1);
+  if (final) markTitle(final.m);
+  bracket.forEach((g) => {
+    if (!bracketRoundWeeks(g.r, lastRound, playoffStart, roundType).includes(Number(week))) return;
+    const t1 = SleeperAPI.resolveBracketTeamId(bracket, g, "t1");
+    const t2 = SleeperAPI.resolveBracketTeamId(bracket, g, "t2");
+    if (t1 == null || t2 == null) return;
+    const toGo = lastRound - g.r;
+    let label;
+    let kind;
+    if (g.p === 1) [label, kind] = ["Championship", "title"];
+    else if (g.p === 3) [label, kind] = ["3rd place game", "place"];
+    else if (g.p === 5) [label, kind] = ["5th place game", "place"];
+    else if (titlePath.has(g.m)) [label, kind] = [toGo === 1 ? "Semifinal" : toGo === 2 ? "Quarterfinal" : `Round ${g.r}`, "title"];
+    else [label, kind] = ["Consolation", "consolation"];
+    const order = PLAYOFF_KIND_ORDER[kind] * 100 + (g.p || 0) * 10 + toGo;
+    out.set(`${Math.min(t1, t2)}-${Math.max(t1, t2)}`, { label, kind, order });
+  });
+  return out;
+}
+
+// The label for one game (two Sleeper rows) in a playoff week, or null in the regular season.
+function playoffLabelFor(labels, week, playoffStart, a, b) {
+  if (!isPlayoffWeek(week, playoffStart) || !a || !b) return null;
+  const key = `${Math.min(a.roster_id, b.roster_id)}-${Math.max(a.roster_id, b.roster_id)}`;
+  return labels.get(key) || { label: "Consolation", kind: "consolation", order: PLAYOFF_KIND_ORDER.consolation * 100 + 99 };
+}
+
+function playoffLabelsForWeek(week) {
+  return playoffGameLabels(HOME.bracket, HOME.playoffStart, week, HOME.league && HOME.league.settings ? HOME.league.settings.playoff_round_type : 0);
+}
+
+function playoffTagHtml(info, cls) {
+  return info ? `<span class="${cls} kind-${info.kind}">${escapeHtml(info.label)}</span>` : "";
 }
 
 async function renderDashboard() {
@@ -67,6 +147,7 @@ async function renderDashboard() {
     HOME.standings = standings;
     HOME.teamStrength = teamStrength;
     HOME.playoffTeams = (league.settings && league.settings.playoff_teams) || null;
+    HOME.playoffStart = (league.settings && Number(league.settings.playoff_week_start)) || null;
     // Weeks that are final: the same rule every page uses (see DeepHistory.completedThroughWeek).
     const finishedThrough = DeepHistory.completedThroughWeek({ league, rosters, nflWeek: week });
     HOME.completed = Number.isFinite(finishedThrough) ? finishedThrough : week || 0;
@@ -79,12 +160,14 @@ async function renderDashboard() {
     renderMyTeamCard();
 
     const lastWeek = week && week > 1 ? week - 1 : null;
-    const [rawMatchups, rawMatchupsLastWeek] = await Promise.all([
+    const [rawMatchups, rawMatchupsLastWeek, bracket] = await Promise.all([
       week ? SleeperAPI.getMatchups(LEAGUE_ID, week).catch(() => []) : Promise.resolve([]),
       lastWeek ? SleeperAPI.getMatchups(LEAGUE_ID, lastWeek).catch(() => []) : Promise.resolve([]),
+      isPlayoffWeek(week, HOME.playoffStart) ? SleeperAPI.getWinnersBracket(LEAGUE_ID).catch(() => []) : Promise.resolve([]),
     ]);
     HOME.rawMatchups = rawMatchups || [];
     HOME.rawMatchupsLast = rawMatchupsLastWeek || [];
+    HOME.bracket = Array.isArray(bracket) ? bracket : [];
     renderMatchupsAndFeatured(HOME.rawMatchups, standings, week);
     renderLastWeekMatchups(HOME.rawMatchupsLast, standings, lastWeek);
     renderMatchupsFresh();
@@ -160,7 +243,14 @@ function renderLeaguePulse() {
   const week = HOME.week;
 
   if (subEl) {
-    subEl.textContent = league.status === "pre_draft" ? "Preseason" : league.status === "complete" ? "Season complete" : week ? `Week ${week}` : "";
+    subEl.textContent =
+      league.status === "pre_draft"
+        ? "Preseason"
+        : league.status === "complete"
+        ? "Season complete"
+        : week
+        ? `Week ${week}${isPlayoffWeek(week, HOME.playoffStart) ? " · Playoffs" : ""}`
+        : "";
   }
 
   const inSeason = league.status === "in_season" && week;
@@ -176,23 +266,35 @@ function setChip(id, html) {
 }
 
 // Under the Standings: where the ROS ranks and the playoff odds come from, and how old they are.
+// The league's last regular-season week, or null when the league doesn't say.
+function homeLastRegularWeek() {
+  return Number.isFinite(Number(HOME.playoffStart)) && HOME.playoffStart > 1 ? HOME.playoffStart - 1 : null;
+}
+
+// True once the regular season is over (a playoff week, or the season is complete):
+// the ROS ranks and the Power Rankings snapshot are final then, not stale.
+function regularSeasonOver() {
+  return !!HOME.league && (HOME.league.status === "complete" || isPlayoffWeek(HOME.week, HOME.playoffStart));
+}
+
 function renderStandingsNotes() {
   const teamStrength = HOME.teamStrength;
   const stale = teamStrength && teamStrength.asOf ? daysSinceDate(teamStrength.asOf, HOME.nowMs || Date.now()) : null;
+  const over = regularSeasonOver();
   const rosChip =
     teamStrength && teamStrength.asOf
       ? freshnessChipHtml({
           label: "ROS ranks",
           date: teamStrength.asOf,
-          note: "FantasyPros",
-          tone: stale != null && stale > 10 ? "behind" : "snap",
+          note: over ? "FantasyPros · final" : "FantasyPros",
+          tone: !over && stale != null && stale > 10 ? "behind" : "snap",
           title: "Rest-of-season strength from FantasyPros, refreshed by hand when the league checks it",
         })
       : "";
   const snap = HOME.snapshot;
   const oddsChip =
     snap && !snap.preseason && snap.week != null
-      ? freshnessChipHtml({ label: "Playoff odds", through: snap.week, current: HOME.week, note: "updates with each ROS refresh" })
+      ? freshnessChipHtml({ label: "Playoff odds", through: snap.week, current: HOME.week, note: "updates with each ROS refresh", lastRegularWeek: homeLastRegularWeek(), finalNote: "final" })
       : "";
   setChip("ros-note", oddsChip + rosChip);
 }
@@ -588,7 +690,8 @@ function compareRowHtml(label, a, b) {
 }
 
 // The rows of one comparison. A row only appears when both teams have the number.
-function matchupCompareHtml(a, b, byeTeams) {
+// noOdds: a playoff game, where the playoff and bye chances are settled history.
+function matchupCompareHtml(a, b, byeTeams, noOdds) {
   const rows = [];
   const recEdge = edgeOf(winShare(a), winShare(b));
   rows.push(compareRowHtml("Record", { text: escapeHtml(a.record), edge: recEdge === "a" }, { text: escapeHtml(b.record), edge: recEdge === "b" }));
@@ -619,8 +722,10 @@ function matchupCompareHtml(a, b, byeTeams) {
       )
     );
   };
-  pctRow("Playoffs", "playoffPct");
-  if (byeTeams) pctRow("Bye", "byePct");
+  if (!noOdds) {
+    pctRow("Playoffs", "playoffPct");
+    if (byeTeams) pctRow("Bye", "byePct");
+  }
   if (a.results.length || b.results.length) {
     rows.push(
       `<div class="cmp-row cmp-form"><span class="cmp-val a"></span><span class="cmp-bar a">${formDotsHtml(a.results)}</span><span class="cmp-label">Last ${FORM_GAMES}</span><span class="cmp-bar b">${formDotsHtml(b.results)}</span><span class="cmp-val b"></span></div>`
@@ -680,21 +785,24 @@ function matchupSideHtml(s, status, out, key, lead) {
           </span>`;
 }
 
-// a, b: the two sides (see matchupSide), a on the left. o: { status, idPrefix, order, byeTeams }.
+// a, b: the two sides (see matchupSide), a on the left. o: { status, idPrefix, order, byeTeams, playoff }.
+// o.playoff: the game's playoff label ({ label, kind }) in a playoff week, else null.
 function matchupPreviewCardHtml(a, b, o) {
   const status = o.status || "final";
   const out = matchupOutcome(a, b, status);
   const users = [a.username, b.username].filter(Boolean).map((u) => String(u).trim().toLowerCase()).join("|");
   const series = seriesText(a, b, "card");
   const id = `mu-${o.idPrefix}-${Math.min(a.rosterId, b.rosterId)}-${Math.max(a.rosterId, b.rosterId)}`;
+  const kind = o.playoff ? ` playoff-${o.playoff.kind}` : "";
   return `
-      <details class="mu-card status-${status}" id="${id}" data-order="${o.order || 0}" data-users="${escapeHtml(users)}" open>
+      <details class="mu-card status-${status}${kind}" id="${id}" data-order="${o.order || 0}" data-users="${escapeHtml(users)}" open>
         <summary class="mu-head">
+          ${playoffTagHtml(o.playoff, "mu-round")}
           ${matchupSideHtml(a, status, out, "a", out.lead)}<span class="mu-vs">VS</span>${matchupSideHtml(b, status, out, "b", out.lead)}
           ${series ? `<span class="mu-glance">${escapeHtml(series)}</span>` : ""}
         </summary>
         <div class="mu-body">
-          ${matchupCompareHtml(a, b, o.byeTeams)}
+          ${matchupCompareHtml(a, b, o.byeTeams, !!o.playoff)}
           ${series ? `<div class="mu-series">${escapeHtml(series)}</div>` : ""}
         </div>
       </details>`;
@@ -742,29 +850,51 @@ function renderMatchupsAndFeatured(rawMatchups, standings, week) {
   const standingsByRoster = new Map(standings.map((t) => [t.rosterId, t]));
   const me = currentMyTeam();
   const byeTeams = homeByeTeams();
+  const labels = playoffLabelsForWeek(week);
 
   const cards = matchupPairs(rawMatchups).map((pair, i) => {
     const [a, b] = mineFirst(pair, standingsByRoster, me);
     const status = matchupStatus(a, b, weekIsFinal);
     const A = matchupSide(a, standingsByRoster.get(a.roster_id));
     const B = matchupSide(b, standingsByRoster.get(b.roster_id));
+    const playoff = playoffLabelFor(labels, week, HOME.playoffStart, a, b);
+    // In the playoffs the bracket games lead, the championship first, consolation games last.
+    const order = playoff ? playoff.order * 100 + i : i;
     return {
-      order: i,
+      order,
       users: [A.username, B.username].filter(Boolean).map((u) => String(u).trim().toLowerCase()),
-      html: matchupPreviewCardHtml(A, B, { status, idPrefix: "cur", order: i, byeTeams }),
+      html: matchupPreviewCardHtml(A, B, { status, idPrefix: "cur", order, byeTeams, playoff }),
     };
   });
   matchupsEl.innerHTML = matchupDisplayOrder(cards, me).map((i) => cards[i].html).join("") || `<div class="empty-state">No matchups posted yet.</div>`;
 
-  const picked = featuredMatchupPair(rawMatchups, standings);
+  // In the playoffs the featured game is the biggest game on the road to the title
+  // (the championship in the final week), not a consolation game with good records.
+  const playoffs = isPlayoffWeek(week, HOME.playoffStart);
+  let pool = rawMatchups;
+  let topLabel = null;
+  if (playoffs && labels.size) {
+    const titleGames = [...labels.entries()].filter(([, v]) => v.kind === "title").sort((x, y) => x[1].order - y[1].order);
+    if (titleGames.length) {
+      topLabel = titleGames[0][1];
+      const keys = new Set(titleGames.filter(([, v]) => v.order === topLabel.order).map(([k]) => k));
+      const keyOf = (m) => {
+        const other = rawMatchups.find((x) => x.matchup_id != null && x.matchup_id === m.matchup_id && x.roster_id !== m.roster_id);
+        return other ? `${Math.min(m.roster_id, other.roster_id)}-${Math.max(m.roster_id, other.roster_id)}` : null;
+      };
+      pool = rawMatchups.filter((m) => keys.has(keyOf(m)));
+    }
+  }
+  const picked = featuredMatchupPair(pool, standings);
   if (picked) {
     const swap = sameManager(picked.sb && picked.sb.username, me);
     const left = swap ? { row: picked.b, team: picked.sb } : { row: picked.a, team: picked.sa };
     const right = swap ? { row: picked.a, team: picked.sa } : { row: picked.b, team: picked.sb };
-    const f = { a: left.row, b: right.row, sa: left.team, sb: right.team, status: matchupStatus(picked.a, picked.b, weekIsFinal) };
+    const f = { a: left.row, b: right.row, sa: left.team, sb: right.team, status: matchupStatus(picked.a, picked.b, weekIsFinal), playoff: playoffs };
     featuredEl.innerHTML = featuredMatchupHtml(f, week);
     const state = f.status === "upcoming" ? "" : `<span class="matchup-status st-${f.status}">${MATCHUP_STATUS_LABEL[f.status]}</span> · `;
-    setChip("featured-note", `${state}Best combined record on the slate`);
+    const why = topLabel ? (topLabel.label === "Championship" ? "Championship" : `${topLabel.label} · Best combined record`) : "Best combined record on the slate";
+    setChip("featured-note", `${state}${escapeHtml(why)}`);
   } else {
     featuredEl.innerHTML = `<div class="empty-state">No matchups to feature yet.</div>`;
   }
@@ -796,7 +926,7 @@ function featuredMatchupHtml(f) {
   return `
       <div class="mu-featured status-${status}" data-users="${escapeHtml(users)}">
         <div class="mu-fhead">${side(A, "a")}<div class="mu-vs">VS</div>${side(B, "b")}</div>
-        ${matchupCompareHtml(A, B, homeByeTeams())}
+        ${matchupCompareHtml(A, B, homeByeTeams(), !!f.playoff)}
         ${series ? `<div class="mu-series">${escapeHtml(series)}</div>` : ""}
       </div>`;
 }
@@ -837,7 +967,7 @@ function rankWord(r) {
   return Number.isInteger(r) ? ordinal(r) : `#${r.toFixed(1)}`;
 }
 
-function recapRowHtml(a, b, status, order) {
+function recapRowHtml(a, b, status, order, playoff) {
   const out = matchupOutcome(a, b, status);
   const tie = status !== "upcoming" && a.points === b.points;
   const by = tie ? { label: "Tie", value: "" } : status === "final" ? { label: "Won by", value: `+${Math.abs(a.points - b.points).toFixed(1)}` } : status === "progress" ? { label: "Leads by", value: `+${Math.abs(a.points - b.points).toFixed(1)}` } : { label: "", value: "" };
@@ -847,7 +977,8 @@ function recapRowHtml(a, b, status, order) {
     return `<span class="lw-side ${key}"><span class="lw-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</span><span class="lw-score ${tone}">${scoreText(s.points, status)}</span></span>`;
   };
   return `
-      <div class="lw-row status-${status}" data-order="${order || 0}" data-users="${escapeHtml(users)}">
+      <div class="lw-row status-${status}${playoff ? ` playoff-${playoff.kind}` : ""}" data-order="${order || 0}" data-users="${escapeHtml(users)}">
+        ${playoffTagHtml(playoff, "lw-round")}
         ${side(a, "a")}
         <span class="lw-by"><span class="lw-by-label">${by.label}</span><span class="lw-by-value">${by.value}</span></span>
         ${side(b, "b")}
@@ -895,15 +1026,18 @@ function renderLastWeekMatchups(rawMatchups, standings, lastWeek) {
   // normally is, but a lagging Sleeper still counts as in progress.
   const weekIsFinal = HOME.completed >= lastWeek;
   const me = currentMyTeam();
+  const labels = playoffLabelsForWeek(lastWeek);
   const games = matchupPairs(rawMatchups).map((pair, i) => {
     const [a, b] = pair; // leader first
     const status = matchupStatus(a, b, weekIsFinal);
     const A = matchupSide(a, standingsByRoster.get(a.roster_id));
     const B = matchupSide(b, standingsByRoster.get(b.roster_id));
+    const playoff = playoffLabelFor(labels, lastWeek, HOME.playoffStart, a, b);
+    const order = playoff ? playoff.order * 100 + i : i;
     return {
-      order: i,
+      order,
       users: [A.username, B.username].filter(Boolean).map((u) => String(u).trim().toLowerCase()),
-      html: recapRowHtml(A, B, status, i),
+      html: recapRowHtml(A, B, status, order, playoff),
     };
   });
   el.innerHTML = matchupDisplayOrder(games, me).map((i) => games[i].html).join("") || `<div class="empty-state">No matchups posted that week.</div>`;
@@ -1115,8 +1249,15 @@ function myTeamNextLine(m) {
   const week = HOME.week;
   if (!week || !m.matchup) return "";
   const opp = m.matchup.opponent;
-  if (!opp) return m.matchup.mine ? `Week ${week} · bye week.` : "";
-  let line = `Week ${week} vs <b>${escapeHtml(opp.teamName)}</b> (${recordText(opp.wins, opp.losses, opp.ties)}).`;
+  const playoffs = isPlayoffWeek(week, HOME.playoffStart);
+  if (!opp) {
+    if (!m.matchup.mine) return "";
+    if (!playoffs) return `Week ${week} · bye week.`;
+    const byes = HOME.bracket.length ? SleeperAPI.byeRosterIds(HOME.bracket) : [];
+    return week === HOME.playoffStart && byes.includes(m.team.rosterId) ? `Week ${week} · first-round bye.` : `Week ${week} · no game this week.`;
+  }
+  const playoff = playoffs ? playoffLabelFor(playoffLabelsForWeek(week), week, HOME.playoffStart, m.matchup.mine, m.matchup.theirs) : null;
+  let line = `${playoff ? `${escapeHtml(playoff.label)} · ` : ""}Week ${week} vs <b>${escapeHtml(opp.teamName)}</b> (${recordText(opp.wins, opp.losses, opp.ties)}).`;
   const rec = allTimeRecord(m.team.userId, opp.userId);
   if (rec) {
     const who = (HOME.h2h.name && HOME.h2h.name.get(opp.userId)) || opp.username || opp.teamName;
@@ -1226,7 +1367,8 @@ function renderStreaksPanel(streaks) {
     return;
   }
   const section = (rows, label, cls) => (rows.length ? `<div class="hc-head ${cls}">${label}</div>${rows.map(streakRowHtml).join("")}` : "");
-  el.innerHTML = section(hot, "Hot", "hot") + section(cold, "Cold", "cold");
+  const note = isPlayoffWeek(HOME.week, HOME.playoffStart) ? `<p class="hc-note">How the regular season ended</p>` : "";
+  el.innerHTML = section(hot, "Hot", "hot") + section(cold, "Cold", "cold") + note;
 }
 
 // ---------------------------------------------------------------
@@ -1312,7 +1454,9 @@ async function renderSeasonDetail(league, rosters, users, week, playerDirectory,
 
     // Only finished weeks, so Overall, Luck, Avg and the form dots cover the same
     // weeks as the Record and PF beside them. Before any week is final there's nothing to add.
-    const finishedWeeks = onlyCompletedWeeks(deep.weeks, HOME.completed);
+    // Regular season only: Sleeper's Record and PF stop there, and in the playoffs every team
+    // still plays (consolation games too), which would leak into Avg/Wk, the form dots and Hot & Cold.
+    const finishedWeeks = regularSeasonWeeks(onlyCompletedWeeks(deep.weeks, HOME.completed), HOME.playoffStart);
     HOME.results = teamResultsByRoster(finishedWeeks);
     HOME.summary = null;
     HOME.avgByRoster = new Map();
@@ -1354,7 +1498,7 @@ async function renderSeasonDetail(league, rosters, users, week, playerDirectory,
     setChip(
       "pr-fresh",
       snapshot && !snapshot.preseason
-        ? freshnessChipHtml({ label: "Snapshot", through: snapshot.week, current: week, note: "updates with each ROS refresh" })
+        ? freshnessChipHtml({ label: "Snapshot", through: snapshot.week, current: week, note: "updates with each ROS refresh", lastRegularWeek: homeLastRegularWeek(), finalNote: "final regular season" })
         : snapshot
         ? freshnessChipHtml({ label: "Preseason", tone: "snap" })
         : ""

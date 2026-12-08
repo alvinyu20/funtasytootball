@@ -271,13 +271,19 @@ function freshnessChipHtml(o) {
   else if (opts.week != null && opts.week !== "") parts.push(`Week ${opts.week}`);
   const dateText = opts.date ? shortDateLabel(opts.date) : "";
   if (dateText) parts.push(dateText);
-  if (opts.note) parts.push(opts.note);
+  // opts.lastRegularWeek: the league's last regular-season week. The Power Rankings
+  // stop there on purpose, so data through that week is final during the playoffs,
+  // never "behind"; opts.finalNote then replaces the "updates with ..." note.
+  const regularSeasonFinal =
+    opts.lastRegularWeek != null && opts.lastRegularWeek !== "" && opts.through != null && opts.through !== "" && Number(opts.through) >= Number(opts.lastRegularWeek);
+  const note = regularSeasonFinal && opts.finalNote ? opts.finalNote : opts.note;
+  if (note) parts.push(note);
   if (!parts.length) return "";
   let tone = opts.tone;
   if (!tone) {
     tone = "snap";
     const behindByWeeks = opts.through != null && opts.current != null && Number(opts.through) < Number(opts.current) - 1;
-    if (behindByWeeks) tone = "behind";
+    if (behindByWeeks && !regularSeasonFinal) tone = "behind";
   }
   const title = opts.title ? ` title="${escapeHtml(opts.title)}"` : "";
   return `<span class="fresh-chip fresh-${escapeHtml(tone)}"${title}>${escapeHtml(parts.join(" · "))}</span>`;

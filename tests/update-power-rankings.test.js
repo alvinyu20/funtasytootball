@@ -572,3 +572,56 @@ test("pointsPerWinFromArchive: a believable number of season points per win from
   const ppw = pointsPerWinFromArchive(Metrics);
   assert.ok(Number.isFinite(ppw) && ppw > 20 && ppw < 300, `points per win ${ppw}`);
 });
+
+// ---- Regular season only (added 2026-12-08) ----
+const { capToRegularSeason, finalWeekAlreadyPublished } = require("../scripts/update-power-rankings.js");
+
+function weeksThrough(n) {
+  return Array.from({ length: n }, (_, i) => ({ week: i + 1, matchups: fakeMatchups([100, 90, 110, 80]) }));
+}
+
+test("capToRegularSeason: during the playoffs only the regular-season weeks are kept, and it says the regular season is over", () => {
+  const deep = { weeks: weeksThrough(16), scheduleWeeks: weeksThrough(17) };
+  const out = capToRegularSeason(deep, 15);
+  assert.deepStrictEqual(out.deep.weeks.map((w) => w.week), Array.from({ length: 14 }, (_, i) => i + 1));
+  assert.strictEqual(out.lastRegularWeek, 14);
+  assert.strictEqual(out.droppedPlayoffWeeks, true);
+  assert.strictEqual(out.deep.scheduleWeeks, deep.scheduleWeeks, "the schedule is handed on untouched");
+  assert.strictEqual(deep.weeks.length, 16, "the input is not changed");
+});
+
+test("capToRegularSeason: in the regular season, and the week right after it ends, nothing is cut", () => {
+  for (const n of [7, 13, 14]) {
+    const out = capToRegularSeason({ weeks: weeksThrough(n), scheduleWeeks: [] }, 15);
+    assert.strictEqual(out.deep.weeks.length, n);
+    assert.strictEqual(out.droppedPlayoffWeeks, false, `through Week ${n}`);
+  }
+});
+
+test("capToRegularSeason: a league with no playoff start keeps every week", () => {
+  for (const start of [undefined, null, "x", 0]) {
+    const out = capToRegularSeason({ weeks: weeksThrough(16), scheduleWeeks: [] }, start);
+    assert.strictEqual(out.deep.weeks.length, 16);
+    assert.strictEqual(out.droppedPlayoffWeeks, false);
+  }
+});
+
+test("finalWeekAlreadyPublished: only a real snapshot of this season at the last regular-season week counts", () => {
+  assert.strictEqual(finalWeekAlreadyPublished({ season: "2026", week: 14, preseason: false }, "2026", 14), true);
+  assert.strictEqual(finalWeekAlreadyPublished({ season: 2026, week: "14" }, "2026", 14), true);
+  assert.strictEqual(finalWeekAlreadyPublished({ season: "2026", week: 13, preseason: false }, "2026", 14), false, "the Week 14 run was missed");
+  assert.strictEqual(finalWeekAlreadyPublished({ season: "2025", week: 14, preseason: false }, "2026", 14), false, "last year's file");
+  assert.strictEqual(finalWeekAlreadyPublished({ season: "2026", week: 14, preseason: true }, "2026", 14), false);
+  assert.strictEqual(finalWeekAlreadyPublished(null, "2026", 14), false);
+});
+
+test("the update script caps the weeks before anything is computed, and stops if the final week is already published", () => {
+  const script = fs.readFileSync(path.join(ROOT, "scripts", "update-power-rankings.js"), "utf8");
+  const main = script.slice(script.indexOf("async function main()"));
+  const capAt = main.indexOf("capToRegularSeason(");
+  assert.ok(capAt >= 0 && capAt < main.indexOf("computePowerRankings("), "weeks are capped before the rankings are computed");
+  assert.match(main, /playoff_week_start/);
+  const stopAt = main.indexOf("finalWeekAlreadyPublished(");
+  assert.ok(stopAt > capAt && stopAt < main.indexOf("writeJson(SNAPSHOT_PATH"), "the already-published check runs before any file is written");
+  assert.ok(!/\bsafeDeep\.weeks\b/.test(main.slice(capAt)), "nothing after the cap reads the uncapped weeks");
+});

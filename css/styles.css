@@ -3397,6 +3397,17 @@ tr.mine .hs-name::after {
 .mu-card .result-tag { align-self: flex-start; }
 .mu-card .mu-side.right .result-tag { align-self: flex-end; }
 
+/* ---- Playoff weeks: each game named after its bracket round ---- */
+.mu-round, .lw-round { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
+.mu-round { margin-bottom: 2px; }
+.lw-round { margin-bottom: 4px; }
+.mu-round.kind-title, .lw-round.kind-title { color: var(--gold); }
+.mu-round.kind-place, .lw-round.kind-place { color: var(--chalk); }
+.mu-round.kind-consolation, .lw-round.kind-consolation { color: var(--chalk-dim); }
+@media (min-width: 721px) { .mu-card.playoff-title { border-color: var(--gold-dim); } }
+.mu-card.playoff-consolation, .lw-row.playoff-consolation { opacity: 0.72; }
+.hc-note { margin: 10px 0 0; font-family: var(--font-mono); font-size: 11px; color: var(--chalk-dim); }
+
 /* ---- Last Week: a plain scoreboard ---- */
 .lw-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
 .lw-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 8px 8px; border-bottom: 1px solid var(--turf-line); }

@@ -202,6 +202,41 @@ async function buildSafeDeep(SleeperAPI, leagueId, lastFantasyWeek, safeBeforeWe
 }
 
 /*
+  Power Rankings are a regular-season product: every saved season stops at the
+  last regular-season week (14 in this league), the records replay counts weeks
+  in power-rank-csv-history.json, and the title odds play the bracket from the
+  seeds without knowing any playoff result. So a run made during the playoffs
+  must not add a playoff week. This keeps only weeks before playoff_week_start.
+
+  Returns { deep, lastRegularWeek, droppedPlayoffWeeks }. droppedPlayoffWeeks is
+  true when a finished playoff week was cut, i.e. the regular season is over.
+  With no playoff_week_start on the league everything is kept.
+*/
+function capToRegularSeason(deep, playoffStart) {
+  const start = Number(playoffStart);
+  if (!Number.isFinite(start) || start < 2) return { deep, lastRegularWeek: null, droppedPlayoffWeeks: false };
+  const lastRegularWeek = start - 1;
+  const weeks = deep.weeks.filter((w) => w.week <= lastRegularWeek);
+  return { deep: { ...deep, weeks }, lastRegularWeek, droppedPlayoffWeeks: weeks.length < deep.weeks.length };
+}
+
+/*
+  During the playoffs a push of team-strength.json (or "Run workflow") would
+  otherwise re-simulate the final regular-season week with a fresh random run
+  and quietly change the published numbers. Once the final week is in the
+  snapshot, leave it alone. A run that never happened for that week (the snapshot
+  is older) still writes it.
+*/
+function finalWeekAlreadyPublished(snapshot, season, lastRegularWeek) {
+  return !!(
+    snapshot &&
+    !snapshot.preseason &&
+    String(snapshot.season) === String(season) &&
+    Number(snapshot.week) === Number(lastRegularWeek)
+  );
+}
+
+/*
   Each roster's record and points through `throughWeek`, written into the same
   `settings` fields Sleeper keeps them in (wins, losses, ties, fpts + fpts_decimal,
   fpts_against + fpts_against_decimal), so anything that reads a roster's record
@@ -440,7 +475,18 @@ async function main() {
   const safeBeforeWeek = nflState && nflState.week != null ? nflState.week : 1;
   console.log(`Sleeper reports the current week is ${safeBeforeWeek} — using weeks 1-${safeBeforeWeek - 1} as the safely-complete basis.`);
 
-  const deep = await buildSafeDeep(SleeperAPI, currentSeasonEntry.league.league_id, LAST_FANTASY_WEEK, safeBeforeWeek);
+  const safeDeep = await buildSafeDeep(SleeperAPI, currentSeasonEntry.league.league_id, LAST_FANTASY_WEEK, safeBeforeWeek);
+  const leagueSettings = currentSeasonEntry.league.settings || {};
+  const { deep, lastRegularWeek, droppedPlayoffWeeks } = capToRegularSeason(safeDeep, leagueSettings.playoff_week_start);
+
+  if (droppedPlayoffWeeks) {
+    console.log(`The regular season ended with Week ${lastRegularWeek}; playoff weeks are not part of the Power Rankings.`);
+    if (finalWeekAlreadyPublished(readJson(SNAPSHOT_PATH, null), season, lastRegularWeek)) {
+      console.log(`The final Week ${lastRegularWeek} rankings are already published. Nothing to update.`);
+      return;
+    }
+    console.log(`Writing the final Week ${lastRegularWeek} rankings (they were not published yet).`);
+  }
 
   if (!deep.weeks.length) {
     console.log("No week is fully complete yet (preseason, or Week 1 still in progress). Nothing to update —");
@@ -469,6 +515,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     season,
     week: pr.week,
+    lastRegularWeek, // the page treats a snapshot through this week as final, not stale, in the playoffs
     preseason: false,
     playoffTeams: pr.playoffTeams,
     byeTeams: pr.byeTeams,
@@ -544,4 +591,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildSafeDeep, buildCsvHistoryForCurrentSeason, rostersAsOfWeek, buildExtrasForRun, buildMvpRaceForRun, pointsPerWinFromArchive };
+module.exports = { buildSafeDeep, capToRegularSeason, finalWeekAlreadyPublished, buildCsvHistoryForCurrentSeason, rostersAsOfWeek, buildExtrasForRun, buildMvpRaceForRun, pointsPerWinFromArchive };
