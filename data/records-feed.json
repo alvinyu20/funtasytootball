@@ -1,10 +1,64 @@
 {
- "generatedAt": "2026-12-02T11:03:57.958Z",
+ "generatedAt": "2026-12-08T23:41:41.117Z",
  "asOf": {
   "season": "2026",
-  "week": 12
+  "week": 13
  },
  "events": [
+  {
+   "id": "best-position-season",
+   "title": "Best Position Season",
+   "category": "players",
+   "categoryTitle": "Players & Lineups",
+   "section": "Position Crowns",
+   "season": "2026",
+   "week": 13,
+   "kind": "broke",
+   "holder": "sofarrsogood",
+   "playerId": null,
+   "value": "+332.6",
+   "detail": "RB · 2026",
+   "previous": {
+    "holder": "JoeSifBoreDough",
+    "value": "+299.3"
+   }
+  },
+  {
+   "id": "best-faab-acquisition",
+   "title": "Best FAAB Acquisition",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Waivers & FAAB",
+   "season": "2026",
+   "week": 13,
+   "kind": "broke",
+   "holder": "sofarrsogood",
+   "playerId": null,
+   "value": "+97.5",
+   "detail": "Kirk Cousins · 2026 Wk 2 · $16",
+   "previous": {
+    "holder": "JoeSifBoreDough",
+    "value": "+92.4"
+   }
+  },
+  {
+   "id": "worst-faab-acquisition",
+   "title": "Worst FAAB Acquisition",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Waivers & FAAB",
+   "season": "2026",
+   "week": 13,
+   "kind": "broke",
+   "holder": "paty23",
+   "playerId": null,
+   "value": "−21.3",
+   "detail": "Denzel Boston · 2026 Wk 2 · $16",
+   "previous": {
+    "holder": "hmart92",
+    "value": "−20.4"
+   }
+  },
   {
    "id": "lowest-te-starter",
    "title": "Lowest Scoring TE Starter",
@@ -39,24 +93,6 @@
    "previous": {
     "holder": "yulovesyou",
     "value": "10"
-   }
-  },
-  {
-   "id": "biggest-trade-heist",
-   "title": "Biggest Trade Heist",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Trades",
-   "season": "2026",
-   "week": 12,
-   "kind": "broke",
-   "holder": "artmane",
-   "playerId": null,
-   "value": "+13.3/wk",
-   "detail": "2026 Wk 4 · got Jameson Williams, Bo Nix, Bucky Irving, sent Ja'Marr Chase",
-   "previous": {
-    "holder": "hmart92",
-    "value": "+11.8/wk"
    }
   },
   {
@@ -111,24 +147,6 @@
    "previous": {
     "holder": "artmane",
     "value": "11.70"
-   }
-  },
-  {
-   "id": "biggest-trade-heist",
-   "title": "Biggest Trade Heist",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Trades",
-   "season": "2026",
-   "week": 10,
-   "kind": "took-over",
-   "holder": "hmart92",
-   "playerId": null,
-   "value": "+11.8/wk",
-   "detail": "2022 Wk 9 · got Tyler Lockett, Justin Fields, sent Christian McCaffrey",
-   "previous": {
-    "holder": "artmane",
-    "value": "+14.4/wk"
    }
   },
   {
@@ -237,42 +255,6 @@
    "previous": {
     "holder": "artmane",
     "value": "9 spots"
-   }
-  },
-  {
-   "id": "biggest-trade-heist",
-   "title": "Biggest Trade Heist",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Trades",
-   "season": "2026",
-   "week": 7,
-   "kind": "broke",
-   "holder": "artmane",
-   "playerId": null,
-   "value": "+16.2/wk",
-   "detail": "2026 Wk 4 · got Jameson Williams, Bo Nix, Bucky Irving, sent Ja'Marr Chase",
-   "previous": {
-    "holder": "hmart92",
-    "value": "+11.8/wk"
-   }
-  },
-  {
-   "id": "costliest-trade-side",
-   "title": "Costliest Trade Side",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Trades",
-   "season": "2026",
-   "week": 7,
-   "kind": "broke-own",
-   "holder": "evangonnerman",
-   "playerId": null,
-   "value": "−16.2/wk",
-   "detail": "2026 Wk 4 · got Ja'Marr Chase, sent Jameson Williams, Bo Nix, Bucky Irving",
-   "previous": {
-    "holder": "evangonnerman",
-    "value": "−11.8/wk"
    }
   },
   {
@@ -582,31 +564,13 @@
    }
   },
   {
-   "id": "earliest-kicker-drafted",
-   "title": "Earliest Kicker Drafted",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Draft",
-   "season": "2025",
-   "week": 17,
-   "kind": "broke-own",
-   "holder": "YuWillLose",
-   "playerId": null,
-   "value": "Pick #95",
-   "detail": "Brandon Aubrey · 10.05 · 2025",
-   "previous": {
-    "holder": "YuWillLose",
-    "value": "Pick #96"
-   }
-  },
-  {
    "id": "most-last-place-finishes",
    "title": "Most Last-Place Finishes",
    "category": "careers",
    "categoryTitle": "Careers",
    "section": "Hardware",
    "season": "2025",
-   "week": 15,
+   "week": 14,
    "kind": "broke",
    "holder": "artmane",
    "playerId": null,
@@ -624,7 +588,7 @@
    "categoryTitle": "Seasons",
    "section": "Lowlights",
    "season": "2025",
-   "week": 15,
+   "week": 14,
    "kind": "broke",
    "holder": "artmane",
    "playerId": null,
@@ -642,7 +606,7 @@
    "categoryTitle": "Seasons",
    "section": "Luck & Schedule",
    "season": "2025",
-   "week": 15,
+   "week": 14,
    "kind": "broke",
    "holder": "artmane",
    "playerId": null,
@@ -660,7 +624,7 @@
    "categoryTitle": "Seasons",
    "section": "Power Rankings & Playoff Odds",
    "season": "2025",
-   "week": 15,
+   "week": 14,
    "kind": "broke",
    "holder": "artmane",
    "playerId": null,
@@ -669,42 +633,6 @@
    "previous": {
     "holder": "yulovesyou",
     "value": "8"
-   }
-  },
-  {
-   "id": "most-points-season",
-   "title": "Most Points in a Season",
-   "category": "seasons",
-   "categoryTitle": "Seasons",
-   "section": "Best Seasons",
-   "season": "2025",
-   "week": 15,
-   "kind": "broke-own",
-   "holder": "JoeSifBoreDough",
-   "playerId": null,
-   "value": "2,047.8",
-   "detail": "2025 · 8-6",
-   "previous": {
-    "holder": "JoeSifBoreDough",
-    "value": "2,023.5"
-   }
-  },
-  {
-   "id": "most-weeks-last-pr",
-   "title": "Most Weeks in Last Place in a Season",
-   "category": "seasons",
-   "categoryTitle": "Seasons",
-   "section": "Power Rankings & Playoff Odds",
-   "season": "2025",
-   "week": 15,
-   "kind": "broke-own",
-   "holder": "artmane",
-   "playerId": null,
-   "value": "13",
-   "detail": "2025 · 13 of 14 ranked weeks",
-   "previous": {
-    "holder": "artmane",
-    "value": "10"
    }
   },
   {
@@ -777,6 +705,168 @@
    "previous": {
     "holder": "mayshisha",
     "value": "5"
+   }
+  },
+  {
+   "id": "biggest-trade-heist",
+   "title": "Biggest Trade Heist",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Trades",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "+1.59 W",
+   "detail": "2025 Wk 3 · got DK Metcalf, D'Andre Swift, Chris Olave, sent Terry McLaurin, Omarion Hampton",
+   "previous": {
+    "holder": "sofarrsogood",
+    "value": "+1.22 W"
+   }
+  },
+  {
+   "id": "costliest-trade-side",
+   "title": "Costliest Trade Side",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Trades",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke",
+   "holder": "tduchow",
+   "playerId": null,
+   "value": "−1.16 W",
+   "detail": "2025 Wk 3 · got Terry McLaurin, Omarion Hampton, sent DK Metcalf, D'Andre Swift, Chris Olave",
+   "previous": {
+    "holder": "evangonnerman",
+    "value": "−0.96 W"
+   }
+  },
+  {
+   "id": "biggest-draft-bust",
+   "title": "Biggest Draft Bust",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2025",
+   "week": 14,
+   "kind": "took-over",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "−109.4",
+   "detail": "Saquon Barkley · 1.02 · 2020",
+   "previous": {
+    "holder": "YuWillLose",
+    "value": "−110.3"
+   }
+  },
+  {
+   "id": "best-draft-season",
+   "title": "Best Draft Season",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "+18.1",
+   "detail": "2025 · 16 picks",
+   "previous": {
+    "holder": "Pathieu",
+    "value": "+15.2"
+   }
+  },
+  {
+   "id": "worst-draft-season",
+   "title": "Worst Draft Season",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke",
+   "holder": "yulovesyou",
+   "playerId": null,
+   "value": "−19.7",
+   "detail": "2024 · 16 picks",
+   "previous": {
+    "holder": "JoeSifBoreDough",
+    "value": "−18.9"
+   }
+  },
+  {
+   "id": "most-points-season",
+   "title": "Most Points in a Season",
+   "category": "seasons",
+   "categoryTitle": "Seasons",
+   "section": "Best Seasons",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke-own",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "2,047.8",
+   "detail": "2025 · 8-6",
+   "previous": {
+    "holder": "JoeSifBoreDough",
+    "value": "2,023.5"
+   }
+  },
+  {
+   "id": "most-weeks-last-pr",
+   "title": "Most Weeks in Last Place in a Season",
+   "category": "seasons",
+   "categoryTitle": "Seasons",
+   "section": "Power Rankings & Playoff Odds",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke-own",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "13",
+   "detail": "2025 · 13 of 14 ranked weeks",
+   "previous": {
+    "holder": "artmane",
+    "value": "10"
+   }
+  },
+  {
+   "id": "greatest-draft-pick",
+   "title": "Greatest Draft Pick",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke-own",
+   "holder": "sofarrsogood",
+   "playerId": null,
+   "value": "+123.8",
+   "detail": "Matthew Stafford · 12.03 · 2025",
+   "previous": {
+    "holder": "sofarrsogood",
+    "value": "+121.9"
+   }
+  },
+  {
+   "id": "earliest-kicker-drafted",
+   "title": "Earliest Kicker Drafted",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2025",
+   "week": 14,
+   "kind": "broke-own",
+   "holder": "YuWillLose",
+   "playerId": null,
+   "value": "Pick #95",
+   "detail": "Brandon Aubrey · 10.05 · 2025",
+   "previous": {
+    "holder": "YuWillLose",
+    "value": "Pick #96"
    }
   },
   {
@@ -994,96 +1084,6 @@
     "holder": "T.J. Hockenson",
     "value": "39.9"
    }
-  },
-  {
-   "id": "franchise-players",
-   "title": "Franchise Players",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Player Performances",
-   "season": "2025",
-   "week": 8,
-   "kind": "broke",
-   "holder": "Patrick Mahomes",
-   "playerId": "4046",
-   "value": "681.5",
-   "detail": "for evangonnerman · 31 starts",
-   "previous": {
-    "holder": "Josh Allen",
-    "value": "681.4"
-   }
-  },
-  {
-   "id": "raw-career-rec_td",
-   "title": "Career Receiving TDs",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 8,
-   "kind": "broke",
-   "holder": "evangonnerman",
-   "playerId": null,
-   "value": "146",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "mayshisha",
-    "value": "144"
-   }
-  },
-  {
-   "id": "raw-week-rush_yd",
-   "title": "Most Rushing Yards in a Week",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Weeks",
-   "season": "2025",
-   "week": 8,
-   "kind": "broke",
-   "holder": "JoeSifBoreDough",
-   "playerId": null,
-   "value": "447",
-   "detail": "2025 Wk 8",
-   "previous": {
-    "holder": "yulovesyou",
-    "value": "429"
-   }
-  },
-  {
-   "id": "career-wins",
-   "title": "Career Wins",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Winning",
-   "season": "2025",
-   "week": 7,
-   "kind": "broke",
-   "holder": "yulovesyou",
-   "playerId": null,
-   "value": "84",
-   "detail": "84-57 in 11 seasons",
-   "previous": {
-    "holder": "hmart92",
-    "value": "83"
-   }
-  },
-  {
-   "id": "career-allplay-wins",
-   "title": "Career Overall Wins",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Winning",
-   "season": "2025",
-   "week": 7,
-   "kind": "broke",
-   "holder": "yulovesyou",
-   "playerId": null,
-   "value": "601",
-   "detail": "9 seasons",
-   "previous": {
-    "holder": "evangonnerman",
-    "value": "599"
-   }
   }
  ],
  "reach": [
@@ -1095,11 +1095,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "694",
+   "current": "699",
    "holder": "yulovesyou",
-   "record": "701",
-   "gap": "7",
-   "ratio": 0.01,
+   "record": "708",
+   "gap": "9",
+   "ratio": 0.0127,
    "primary": true
   },
   {
@@ -1110,11 +1110,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "18,221.3",
+   "current": "18,327.6",
    "holder": "yulovesyou",
-   "record": "18,586.5",
-   "gap": "365.2",
-   "ratio": 0.0196,
+   "record": "18,703.3",
+   "gap": "375.8",
+   "ratio": 0.0201,
    "primary": true
   },
   {
@@ -1125,11 +1125,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "hmart92",
-   "current": "93",
+   "current": "94",
    "holder": "yulovesyou",
-   "record": "95",
+   "record": "96",
    "gap": "2",
-   "ratio": 0.0211,
+   "ratio": 0.0208,
    "primary": true
   },
   {
@@ -1140,11 +1140,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "tduchow",
-   "current": "18,031.9",
+   "current": "18,132.7",
    "holder": "yulovesyou",
-   "record": "18,586.5",
-   "gap": "554.5",
-   "ratio": 0.0298,
+   "record": "18,703.3",
+   "gap": "570.6",
+   "ratio": 0.0305,
    "primary": false
   },
   {
@@ -1155,11 +1155,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "hmart92",
-   "current": "17,918.0",
+   "current": "18,045.9",
    "holder": "yulovesyou",
-   "record": "18,586.5",
-   "gap": "668.5",
-   "ratio": 0.036,
+   "record": "18,703.3",
+   "gap": "657.5",
+   "ratio": 0.0352,
    "primary": false
   },
   {
@@ -1169,12 +1169,12 @@
    "categoryTitle": "Careers",
    "section": "Winning",
    "kind": "total",
-   "challenger": "evangonnerman",
-   "current": "23",
+   "challenger": "JoeSifBoreDough",
+   "current": "24",
    "holder": "sofarrsogood",
-   "record": "24",
+   "record": "25",
    "gap": "1",
-   "ratio": 0.0417,
+   "ratio": 0.04,
    "primary": true
   },
   {
@@ -1185,11 +1185,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "91",
+   "current": "92",
    "holder": "yulovesyou",
-   "record": "95",
+   "record": "96",
    "gap": "4",
-   "ratio": 0.0421,
+   "ratio": 0.0417,
    "primary": false
   },
   {
@@ -1205,21 +1205,6 @@
    "record": "19",
    "gap": "1",
    "ratio": 0.0526,
-   "primary": true
-  },
-  {
-   "id": "high-score-weeks",
-   "title": "High-Score Weeks",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Scoring",
-   "kind": "total",
-   "challenger": "JoeSifBoreDough",
-   "current": "13",
-   "holder": "sofarrsogood",
-   "record": "14",
-   "gap": "1",
-   "ratio": 0.0714,
    "primary": true
   },
   {
