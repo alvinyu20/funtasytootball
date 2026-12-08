@@ -531,3 +531,39 @@ test("Home page markup has a Records in Reach panel that starts hidden", () => {
   assert.match(html, /id="records-reach-panel"[^>]*display: none/);
   assert.ok(html.includes('id="records-reach"'));
 });
+
+// ---- draft grades in the replay (added 2026-12-08) -----------------------------------------
+test("applyDraftGradesAt: the replay grades drafts with Metrics like the Records page, once per set of finished regular seasons", () => {
+  const calls = [];
+  const applied = [];
+  const Metrics = {
+    analyze: (chain) => {
+      calls.push(chain.map((e) => e.league.season).join(","));
+      return { drafts: () => ({ bySeason: new Map() }) };
+    },
+    applyDraftGrades: (managers, analysis) => applied.push(typeof analysis.drafts === "function"),
+  };
+  const base = { Metrics, playerDirectory: {}, injuries: { players: {} } };
+  const entry = (season, status) => ({ league: { season, status, settings: { playoff_week_start: 15 } } });
+  const weeksTo = (n) => ({ weeks: Array.from({ length: n }, (_, i) => ({ week: i + 1 })) });
+  const stats = { managers: [] };
+  const at = (n) => replayLib.applyDraftGradesAt(base, [entry("2025", "complete"), entry("2026", "in_season")], [weeksTo(17), weeksTo(n)], stats);
+  at(12);
+  at(13);
+  assert.strictEqual(calls.length, 1, "Weeks 12 and 13 have the same finished regular seasons");
+  at(14);
+  assert.strictEqual(calls.length, 2, "Week 14 finishes 2026's regular season: graded again");
+  at(15);
+  at(16);
+  assert.strictEqual(calls.length, 2, "the playoff weeks change nothing");
+  assert.strictEqual(applied.length, 5, "every replayed week gets the grades put on its pick entries");
+  replayLib.applyDraftGradesAt({ playerDirectory: {} }, [entry("2025", "complete")], [weeksTo(17)], stats);
+  assert.strictEqual(applied.length, 5, "no Metrics, nothing applied");
+});
+
+test("the records feed builder loads Metrics and the injury data for the replay", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "scripts", "build-records-feed.js"), "utf8");
+  assert.match(src, /"metrics\.js"/);
+  assert.match(src, /Metrics: ctx\.Metrics/);
+  assert.match(src, /injuries: readJson\("data\/injuries\.json"/);
+});

@@ -394,6 +394,14 @@ test("draftYears: years with picks, newest first; a season in progress is listed
   assert.deepStrictEqual(ev(ctx, `return TeamsData.draftYears(null)`), []);
 });
 
+test("draftYears: a season still being played turns graded once Metrics graded its picks (the regular season is over)", () => {
+  const ctx = setup();
+  const m = (ungraded) => `{ seasons: [{ season: 2026, isSeasonComplete: false, isChampion: false, draftPicks: [{ pickNo: 1, ungraded: ${ungraded} }, { pickNo: 2, ungraded: true }] }] }`;
+  assert.strictEqual(ev(ctx, `return TeamsData.draftYears(${m("true")})[0].graded`), false, "playoffs not done and no grades yet");
+  assert.strictEqual(ev(ctx, `return TeamsData.draftYears(${m("false")})[0].graded`), true, "graded after Week 14");
+  assert.strictEqual(ev(ctx, `return TeamsData.draftYears({ seasons: [{ season: 2026, isSeasonComplete: false, draftPicks: [{ pickNo: 1 }] }] })[0].graded`), false, "picks Metrics never saw stay ungraded");
+});
+
 test("defaultDraftYear: the newest graded year, else the newest year with picks, else nothing", () => {
   const ctx = setup();
   assert.strictEqual(ev(ctx, `${DATA} return TeamsData.defaultDraftYear(TeamsData.draftYears(manager("alice")))`), 2021);

@@ -297,21 +297,24 @@ test("renderRecords: power rankings history is loaded and feeds the Seasons page
 
 // ---- Draft records and the season in progress --------------------------------------------
 const DRAFT_PAGE_STATS = `
-  const pick = (season, player, pickNo, vbd) => ({ season, player, playerId: "x", position: "QB", round: 1, pickNo, pickInRound: pickNo, isKeeper: false, gradingVbd: vbd, expectedVbd: 5 });
+  const pick = (season, player, pickNo, vbd) => ({ season, player, playerId: "x", position: "QB", round: 1, pickNo, pickInRound: pickNo, isKeeper: false, ungraded: false, valueOverSlot: vbd - 5 });
   input.stats = { draftGradeModel: null, managers: [
     { userId: "u1", seasons: [{ draftPicks: [pick("2022", "Steal 22", 1, 10), pick("2023", "Steal 23", 2, 80)] }] },
   ] };`;
 const draftRow = (html, id) => (html.match(new RegExp(`data-record="${id}"[\\s\\S]*?(?=data-record=|$)`)) || [""])[0];
 
-test("Front Office, season in progress only: Draft records say they unlock after the season ends, and the rest keep their own wording", () => {
+test("Front Office, season in progress only: Draft records say they unlock after the regular season", () => {
   const ctx = setup();
   const html = pageHtml(ctx, "front-office", "2023", DRAFT_PAGE_STATS);
   const row = draftRow(html, "greatest-draft-pick");
-  assert.ok(row.includes("Unlocks after the season ends"), row.slice(0, 300));
+  assert.ok(row.includes("Unlocks after the regular season"), row.slice(0, 300));
   assert.ok(!row.includes("No qualifying entries"));
   assert.ok(!/<details[^>]*greatest-draft-pick/.test(html), "nothing to expand");
-  assert.ok(html.includes("Draft records leave out the current season"));
-  assert.strictEqual((html.match(/Unlocks after the season ends/g) || []).length, 13, "all thirteen Draft records");
+  assert.ok(html.includes("Draft records leave out the current season’s draft until its regular season is over"));
+  const draft = sectionRows(html, "Draft");
+  assert.strictEqual(draft.length, 13, "all thirteen Draft records");
+  draft.forEach((id) => assert.ok(draftRow(html, id).includes("Unlocks after the regular season"), id));
+  assert.ok(!html.includes("Unlocks after the season ends"), "the Draft records no longer wait for the champion");
 });
 
 test("Front Office, all seasons: Draft records use the finished drafts only and the banner explains the missing season", () => {
@@ -495,4 +498,16 @@ test("records page loads the history file and still works without it", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "js", "records.js"), "utf8");
   assert.ok(src.includes("fetchJsonSafe(RECORDS_HISTORY_FILE"));
   assert.ok(fs.readFileSync(path.join(__dirname, "..", "js", "config.js"), "utf8").includes('RECORDS_HISTORY_FILE = "data/records-history.json"'));
+});
+
+test("the Records page grades drafts with Metrics before building its facts, the same call the Draft and Teams pages make", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "records.html"), "utf8");
+  const at = (f) => html.indexOf(`js/${f}?`);
+  assert.ok(at("metrics.js") > at("deep-history.js") && at("metrics.js") < at("record-book.js"), "metrics.js loads after deep-history.js, before the Record Book");
+  const src = fs.readFileSync(path.join(__dirname, "..", "js", "records.js"), "utf8");
+  const apply = src.indexOf("Metrics.applyDraftGrades(stats.managers, Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData))");
+  assert.ok(apply > src.indexOf("DeepHistory.computeStats(") && apply < src.indexOf("RecordBook.buildFacts("));
+  assert.match(src, /fetchJsonSafe\(INJURIES_FILE, \{ players: \{\} \}\)/);
 });

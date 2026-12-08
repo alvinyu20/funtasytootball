@@ -33,7 +33,8 @@
 
   Seasons in progress: ctx.seasonLevelRows() holds back single-season
   records until the regular season ends, and ctx.draftPicks() holds back a
-  draft class until its season is completely over (league status "complete").
+  draft class until its regular season is over too (grades come from Metrics,
+  which grades a class at that point).
 */
 
 const RecordBook = (function () {
@@ -262,9 +263,13 @@ const RecordBook = (function () {
     facts.seasons.sort((a, b) => seasonOrder(a.season, b.season));
     facts.teamSeasons.sort((a, b) => seasonOrder(a.season, b.season));
 
-    // ---- Draft picks (graded by DeepHistory.computeStats) --------------------
+    // ---- Draft picks ---------------------------------------------------------
+    // Graded by Metrics (Metrics.applyDraftGrades, run on the same stats before
+    // this), so every pick's value here is the Draft page's own "vs slot": the
+    // player's points above replacement minus what picks from nearby slots
+    // returned. A pick Metrics left ungraded (its regular season isn't over, or
+    // no position or peers) has no value and holds no Draft record.
     if (stats && stats.managers) {
-      const model = stats.draftGradeModel || null;
       stats.managers.forEach((m) => {
         if (!m.userId) return;
         const key = "u:" + m.userId;
@@ -282,10 +287,7 @@ const RecordBook = (function () {
               pickInRound: p.pickInRound,
               isKeeper: !!p.isKeeper,
             });
-            const actual = p.gradingVbd != null ? p.gradingVbd : p.vbd;
-            if (actual == null) return;
-            const expected = p.expectedVbd != null ? p.expectedVbd : DeepHistory.predictExpectedVBD(p.pickNo, model);
-            if (expected == null) return;
+            if (p.ungraded !== false || !Number.isFinite(p.valueOverSlot)) return;
             facts.draftPicks.push({
               key,
               season: String(p.season),
@@ -296,7 +298,10 @@ const RecordBook = (function () {
               pickNo: p.pickNo,
               pickInRound: p.pickInRound,
               isKeeper: !!p.isKeeper,
-              delta: actual - expected,
+              // kickers and defenses are capped on the Draft page and are never a steal there
+              lowImpact: p.position === "K" || p.position === "DEF",
+              grade: p.grade || null,
+              delta: p.valueOverSlot,
             });
           });
         });
@@ -898,10 +903,10 @@ const RecordBook = (function () {
       return memo.get(name);
     };
     const inEra = (r) => set.has(r.season);
-    // A draft pick is only judged on how its player did over the whole year,
-    // so a draft class joins the books once its season is over (league status
-    // "complete") — not while the season is still being played.
-    const overSeasons = new Set(facts.seasons.filter((s) => s.complete).map((s) => s.season));
+    // A draft pick is judged on its player's whole regular season, so a draft
+    // class joins the books once that regular season is over (the same moment
+    // the Draft page grades it), not while it is still being played.
+    const overSeasons = new Set(facts.seasons.filter((s) => s.regularComplete).map((s) => s.season));
     const ctx = {
       facts,
       eraId: eraId || "all",

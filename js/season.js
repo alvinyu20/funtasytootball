@@ -1174,7 +1174,7 @@ function buildSeasonMetrics(analysis, season) {
 function buildTotalMetrics(analysis) {
   const seasons = analysis.contexts.map((c) => c.season);
   const awards = seasons.map((s) => analysis.awards(s)).filter(Boolean);
-  const done = awards.filter((a) => a.complete);
+  const done = awards.filter((a) => a.regularComplete);
   const byValue = (field, dir) => done.flatMap((a) => a[field]).sort((a, b) => dir * (a.valueOverSlot - b.valueOverSlot)).slice(0, 5);
   const injuries = seasons.map((s) => analysis.injury(s));
   return {
@@ -1208,8 +1208,8 @@ function applyMetricsToRecap(summary) {
       vbd: null,
       season: r.season,
     };
-  summary.bestValuePick = awards.complete ? asPick(awards.steals[0]) || null : null;
-  summary.worstValuePick = awards.complete ? asPick(awards.busts[0]) || null : null;
+  summary.bestValuePick = awards.regularComplete ? asPick(awards.steals[0]) || null : null;
+  summary.worstValuePick = awards.regularComplete ? asPick(awards.busts[0]) || null : null;
   summary.leagueMvp = awards.mvp.All[0] || null;
 }
 
@@ -1290,7 +1290,7 @@ function renderAwardsMetricsSection(s) {
     const rows = [...m.awards]
       .reverse()
       .filter((a) => a.mvp.All.length)
-      .map((a) => ({ ...a.mvp.All[0], season: a.season, inProgress: !a.complete }));
+      .map((a) => ({ ...a.mvp.All[0], season: a.season, inProgress: !a.regularComplete }));
     return snSection(
       "sn-mvp",
       "MVP & Draft Awards",
@@ -1305,15 +1305,15 @@ function renderAwardsMetricsSection(s) {
   }
 
   const a = m.awards;
-  const mvpPanel = snPanel(`League MVP${a.complete ? "" : ` · Through Week ${a.regularWeeks}`}`, `<div id="metric-mvp-list">${mvpRowsHtml(a.mvp.All)}</div>${mvpNote(m)}`, { side: metricPillsHtml("mvp", "All"), cls: "sn-mvp-panel" });
-  const draftHtml = a.complete
+  const mvpPanel = snPanel(`League MVP${a.regularComplete ? "" : ` · Through Week ${a.regularWeeks}`}`, `<div id="metric-mvp-list">${mvpRowsHtml(a.mvp.All)}</div>${mvpNote(m)}`, { side: metricPillsHtml("mvp", "All"), cls: "sn-mvp-panel" });
+  const draftHtml = a.regularComplete
     ? `
       <div class="sn-three">
         ${snPanel('<span class="sn-tone-good">Biggest Steals</span>', draftValueRowsHtml(a.steals))}
         ${snPanel('<span class="sn-tone-bad">Biggest Busts</span>', draftValueRowsHtml(a.busts) + `<p class="sn-note">Picks who missed two or fewer weeks to the injury report.</p>`)}
         ${a.cursed.length ? snPanel('<span class="sn-tone-bad">Cursed Picks</span>', draftValueRowsHtml(a.cursed) + `<p class="sn-note">Missed three or more weeks to the injury report and still came in below their slot. Not counted as busts.</p>`) : ""}
       </div>`
-    : snPanel("Draft Awards", `<div class="empty-state">Steals, busts and cursed picks are handed out when the season ends.</div>`);
+    : snPanel("Draft Awards", `<div class="empty-state">Steals, busts and cursed picks are handed out when the regular season ends.</div>`);
   return snSection(
     "sn-mvp",
     "MVP & Draft Awards",

@@ -79,10 +79,12 @@ function loadArchives() {
 }
 
 function buildFeed({ keep = DEFAULT_KEEP, quiet = false } = {}) {
-  const ctx = loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "record-book.js", "record-defs.js"]);
+  const ctx = loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "metrics.js", "record-book.js", "record-defs.js"]);
   const base = {
     RecordBook: ctx.RecordBook,
     DeepHistory: ctx.DeepHistory,
+    Metrics: ctx.Metrics, // Draft records use the Draft page's grading (see applyDraftGradesAt)
+    injuries: readJson("data/injuries.json", { players: {} }),
     archives: loadArchives(),
     playerDirectory: readJson("data/sleeper-archive/players.json", {}),
     manual: readJson("data/manual-history.json", null),

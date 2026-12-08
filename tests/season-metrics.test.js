@@ -84,8 +84,8 @@ function totalMetrics() {
   return {
     kind: "total",
     awards: [
-      { season: "2025", complete: true, mvp: { All: [mvp({ season: undefined })] } },
-      { season: "2026", complete: false, mvp: { All: [mvp({ player: "Jaxon Smith-Njigba", position: "WR" })] } },
+      { season: "2025", complete: true, regularComplete: true, mvp: { All: [mvp({ season: undefined })] } },
+      { season: "2026", complete: false, regularComplete: false, mvp: { All: [mvp({ player: "Jaxon Smith-Njigba", position: "WR" })] } },
     ],
     steals: [pick()],
     busts: [],
@@ -106,16 +106,30 @@ test("renderAwardsMetricsSection: a season in progress gets the MVP list with fi
   const metrics = {
     kind: "season",
     constants: { pointsPerWin: 85.76 },
-    awards: { complete: false, regularWeeks: 7, mvp: { All: [mvp()] }, championsAce: null, steals: [], busts: [], cursed: [] },
+    awards: { complete: false, regularComplete: false, regularWeeks: 7, mvp: { All: [mvp()] }, championsAce: null, steals: [], busts: [], cursed: [] },
   };
   const html = ctx.renderAwardsMetricsSection({ metrics });
   assert.ok(html.includes("Through Week 7"));
   assert.ok(html.includes('id="metric-mvp-list"'));
   assert.ok(html.includes('data-metric-group="mvp"'));
-  assert.ok(html.includes("handed out when the season ends"));
+  assert.ok(html.includes("handed out when the regular season ends"));
   assert.ok(!html.includes("Biggest Steals"));
 });
 
 test("renderAwardsMetricsSection: nothing when the season has no metrics", () => {
   assert.strictEqual(ctx.renderAwardsMetricsSection({}), "");
+});
+
+test("renderAwardsMetricsSection: once the regular season is over the MVP is final and steals / busts show, before the champion is crowned", () => {
+  const metrics = {
+    kind: "season",
+    constants: { pointsPerWin: 85.76 },
+    awards: { complete: false, regularComplete: true, regularWeeks: 14, mvp: { All: [mvp()] }, championsAce: null, steals: [pick()], busts: [], cursed: [] },
+  };
+  const html = ctx.renderAwardsMetricsSection({ metrics });
+  assert.ok(!html.includes("Through Week 14"), "the MVP race is over");
+  assert.ok(html.includes("Biggest Steals") && !html.includes("handed out when"));
+  const total = totalMetrics();
+  total.awards[1].regularComplete = true;
+  assert.ok(!ctx.renderAwardsMetricsSection({ metrics: total }).includes("2026 (in progress)"));
 });

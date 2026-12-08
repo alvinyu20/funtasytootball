@@ -402,9 +402,11 @@ const TeamsData = (function () {
 
   // ---- Draft ---------------------------------------------------------------
 
-  // A season's grades are published once the season is over; ESPN seasons have no draft data at all.
+  // A season's grades are published once its regular season is over (Metrics grades the picks then;
+  // the champion doesn't have to be crowned yet); ESPN seasons have no draft data at all.
   function isGraded(season) {
-    return season.isSeasonComplete !== false;
+    if (season.isSeasonComplete !== false) return true;
+    return (season.draftPicks || []).some((p) => p.ungraded === false);
   }
 
   /*

@@ -582,13 +582,16 @@ test("seasonFacts: teams, rounds, weeks played, whether the season is over and w
   const c = setup();
   c.__A__ = {
     contexts: [
-      { season: "2025", numTeams: 12, picks: [{ round: 1 }, { round: 16 }, { round: 3 }], regWeeks: Array.from({ length: 14 }, (_, i) => i + 1), complete: true, injuries: { abc: { 1: "Out" } } },
-      { season: "2026", numTeams: 10, picks: [], regWeeks: [1, 2, 3], complete: false, injuries: {} },
+      { season: "2025", numTeams: 12, picks: [{ round: 1 }, { round: 16 }, { round: 3 }], regWeeks: Array.from({ length: 14 }, (_, i) => i + 1), complete: true, regularComplete: true, injuries: { abc: { 1: "Out" } } },
+      { season: "2026", numTeams: 10, picks: [], regWeeks: [1, 2, 3], complete: false, regularComplete: false, injuries: {} },
+      // regular season over, playoffs still on: the draft is graded
+      { season: "2027", numTeams: 12, picks: [{ round: 1 }], regWeeks: Array.from({ length: 14 }, (_, i) => i + 1), complete: false, regularComplete: true, injuries: {} },
     ],
   };
   const facts = json(c, "DraftData.seasonFacts(__A__)");
   assert.deepStrictEqual(facts["2025"], { season: "2025", teams: 12, rounds: 16, weeksPlayed: 14, complete: true, injuryKnown: true });
   assert.deepStrictEqual(facts["2026"], { season: "2026", teams: 10, rounds: 0, weeksPlayed: 3, complete: false, injuryKnown: false });
+  assert.strictEqual(json(c, "DraftData.seasonFacts(__A__)")["2027"].complete, true, "`complete` means graded, which is the regular season being over");
   assert.deepStrictEqual(json(c, "DraftData.seasonFacts(null)"), {});
   assert.deepStrictEqual(json(c, "DraftData.seasonFacts({})"), {});
 });

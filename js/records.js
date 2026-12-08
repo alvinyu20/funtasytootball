@@ -272,14 +272,15 @@ function rbCategoryHtml(opts) {
   if (hasPartialSeason) {
     notices.push("The current season is still in progress. It counts toward career totals, streaks and weekly records, but single-season records unlock once its regular season ends.");
   }
-  // Records flagged needsFinishedSeason wait for the champion to be crowned; each
+  // Records flagged needsFinishedSeason wait for the champion to be crowned, and
+  // Draft records (needsRegularSeason) for the regular season to end; each
   // section that has some says why in its own words.
   const waitingSections = new Set();
-  sections.forEach((sec) => sec.records.forEach((r) => r.def.needsFinishedSeason && waitingSections.add(r.def.section)));
+  sections.forEach((sec) => sec.records.forEach((r) => (r.def.needsFinishedSeason || r.def.needsRegularSeason) && waitingSections.add(r.def.section)));
+  if (hasPartialSeason && waitingSections.has("Draft")) {
+    notices.push("Draft records leave out the current season’s draft until its regular season is over — a pick can’t be judged before its player has played the whole year.");
+  }
   if (hasUnfinishedSeason) {
-    if (waitingSections.has("Draft")) {
-      notices.push("Draft records leave out the current season’s draft until that season is over — a pick can’t be judged before its player has played the whole year.");
-    }
     if (waitingSections.has("Playoff Picture")) {
       notices.push("Playoff Picture records leave out the current season until it is over — who makes the playoffs and who wins them isn’t settled before then.");
     }
@@ -419,13 +420,14 @@ async function renderRecords() {
   }
 
   try {
-    const [seasonChain, playerDirectory, rawStats, manual, powerRanks, history] = await Promise.all([
+    const [seasonChain, playerDirectory, rawStats, manual, powerRanks, history, injuriesData] = await Promise.all([
       SleeperAPI.getSeasonChain(LEAGUE_ID),
       SleeperAPI.getPlayerDirectory(),
       fetchJsonSafe(TEAM_RAW_STATS_FILE, null),
       fetchJsonSafe(MANUAL_HISTORY_FILE, null),
       fetchJsonSafe(POWER_RANK_CSV_HISTORY_FILE, null),
       fetchJsonSafe(RECORDS_HISTORY_FILE, null),
+      fetchJsonSafe(INJURIES_FILE, { players: {} }),
     ]);
     RB_STATE.history = history && history.records ? history : null;
     rbShowHistoryFreshness(RB_STATE.history);
@@ -444,6 +446,8 @@ async function renderRecords() {
     progressBox.style.display = "none";
 
     const stats = DeepHistory.computeStats(seasonChain, deepSeasons, playerDirectory);
+    // Draft records use the Draft page's own grading, so the same pick has the same value on both pages.
+    if (typeof Metrics !== "undefined") Metrics.applyDraftGrades(stats.managers, Metrics.analyze(seasonChain, deepSeasons, playerDirectory, injuriesData));
     // The Sleeper era has weekly scores, lineups, transactions and drafts;
     // the pre-Sleeper (ESPN) seasons in manual-history.json only have season
     // totals, so only Careers and Seasons use them (see rbContext).

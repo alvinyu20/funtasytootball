@@ -377,9 +377,9 @@ test("earliest playoff clinch: a week the odds weren't recorded doesn't undo a c
 
 // ---- Draft records leave out a season that isn't over --------------------------------------
 // Draft picks in the fixture's 2022 (complete) and 2023 (still being played) drafts. Each pick's
-// value is gradingVbd - expectedVbd.
+// value is Metrics' valueOverSlot (the Draft page's "vs slot"), set here as vbd - expected.
 const DRAFT_STATS = `
-  const pick = (season, player, pickNo, vbd, expected, extra) => Object.assign({ season, player, playerId: "x", position: "QB", round: 1, pickNo, pickInRound: pickNo, isKeeper: false, gradingVbd: vbd, expectedVbd: expected }, extra || {});
+  const pick = (season, player, pickNo, vbd, expected, extra) => Object.assign({ season, player, playerId: "x", position: "QB", round: 1, pickNo, pickInRound: pickNo, isKeeper: false, ungraded: false, valueOverSlot: vbd - expected }, extra || {});
   input.stats = { draftGradeModel: null, managers: [
     { userId: "u1", seasons: [{ draftPicks: [pick("2022", "Steal 22", 1, 10, 5), pick("2023", "Steal 23", 2, 80, 5)] }] },
     { userId: "u2", seasons: [{ draftPicks: [pick("2022", "Bust 22", 3, -5, 10), pick("2023", "Bust 23", 4, -60, 10)] }] },
@@ -411,11 +411,34 @@ test("draft records: the class joins as soon as its season is marked complete", 
   assert.deepStrictEqual(top(run(ctx, "greatest-draft-pick", "2023", done)), ["a:+75.0"]);
 });
 
-test("draft records: every Draft-section record is flagged so the page can explain the wait", () => {
+test("draft records: the class joins once its last regular-season week is played, before the playoffs are", () => {
   const ctx = setup();
-  const defs = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(RecordBook.DEFS.filter((d) => d.section === "Draft").map((d) => [d.id, !!d.needsFinishedSeason]))`));
+  // the fixture's playoffs start in Week 4, so Week 3 is the last regular-season week
+  const regDone = DRAFT_STATS + "input.deepSeasons[1].weeks.push({ ...input.deepSeasons[1].weeks[1], week: 3 });";
+  assert.deepStrictEqual(top(run(ctx, "greatest-draft-pick", "all", regDone)), ["a:+75.0", "a:+5.0"]);
+  assert.deepStrictEqual(top(run(ctx, "biggest-draft-bust", "2023", regDone)), ["b:" + "\u221270.0"]);
+});
+
+test("draft records: the value is Metrics' vs slot; a pick Metrics left ungraded holds no record", () => {
+  const ctx = setup();
+  const ungraded = DRAFT_STATS + 'input.stats.managers[0].seasons[0].draftPicks[0].ungraded = true;';
+  assert.strictEqual(run(ctx, "greatest-draft-pick", "all", ungraded).status, "empty", "the only finished steal is ungraded");
+  const oldFields = DRAFT_STATS + 'input.stats.managers.forEach((m) => m.seasons[0].draftPicks.forEach((p) => { delete p.valueOverSlot; p.gradingVbd = 500; p.expectedVbd = 0; }));';
+  assert.strictEqual(run(ctx, "greatest-draft-pick", "all", oldFields).status, "empty", "the retired DeepHistory curve is not read any more");
+});
+
+test("draft records: kickers and defenses never hold Greatest Draft Pick (as on the Draft page), but still count as busts", () => {
+  const ctx = setup();
+  const kick = DRAFT_STATS + 'input.stats.managers[1].seasons[0].draftPicks.push({ season: "2022", player: "Big Leg", playerId: "k", position: "K", round: 9, pickNo: 90, pickInRound: 9, isKeeper: false, ungraded: false, valueOverSlot: 150 }, { season: "2022", player: "Bad Leg", playerId: "k2", position: "DEF", round: 9, pickNo: 91, pickInRound: 9, isKeeper: false, ungraded: false, valueOverSlot: -40 });';
+  assert.deepStrictEqual(top(run(ctx, "greatest-draft-pick", "all", kick)), ["a:+5.0"]);
+  assert.deepStrictEqual(top(run(ctx, "biggest-draft-bust", "all", kick)), ["b:" + "\u221240.0", "b:" + "\u221215.0"]);
+});
+
+test("draft records: every Draft-section record is flagged so the page can explain the wait (regular season, not the playoffs)", () => {
+  const ctx = setup();
+  const defs = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(RecordBook.DEFS.filter((d) => d.section === "Draft").map((d) => [d.id, !!d.needsRegularSeason, !!d.needsFinishedSeason]))`));
   assert.ok(defs.length >= 6);
-  defs.forEach(([id, flagged]) => assert.ok(flagged, id));
+  defs.forEach(([id, regular, finished]) => assert.ok(regular && !finished, id));
 });
 
 // ---- Starters by position, Superflex, postseason starts ------------------------------------
@@ -530,7 +553,7 @@ test("regular-season and playoff meetings are counted separately and tie in rank
 test("best drafter by position: one record per position, defenses called D/ST, keepers left out", () => {
   const ctx = setup();
   const stats = `
-    const pick = (season, player, pos, vbd, extra) => Object.assign({ season, player, playerId: "x", position: pos, round: 1, pickNo: 1, pickInRound: 1, isKeeper: false, gradingVbd: vbd, expectedVbd: 5 }, extra || {});
+    const pick = (season, player, pos, vbd, extra) => Object.assign({ season, player, playerId: "x", position: pos, round: 1, pickNo: 1, pickInRound: 1, isKeeper: false, ungraded: false, valueOverSlot: vbd - 5 }, extra || {});
     input.stats = { draftGradeModel: null, managers: [
       { userId: "u1", seasons: [{ draftPicks: [pick("2022", "QB A", "QB", 15), pick("2022", "DEF A", "DEF", 25), pick("2022", "QB keeper", "QB", 95, { isKeeper: true })] }] },
       { userId: "u2", seasons: [{ draftPicks: [pick("2022", "QB B", "QB", 9), pick("2022", "DEF B", "DEF", 1)] }] },
@@ -690,7 +713,7 @@ test("blockbuster trades: most players in one completed trade, draft picks break
 test("earliest kicker and defense drafted: every pick counts, graded or not, once the season is over", () => {
   const ctx = setup();
   const stats = `
-    const pick = (season, player, pos, pickNo, vbd) => ({ season, player, playerId: "x", position: pos, round: 8, pickNo, pickInRound: 5, isKeeper: false, gradingVbd: vbd, vbd, expectedVbd: 5 });
+    const pick = (season, player, pos, pickNo, vbd) => ({ season, player, playerId: "x", position: pos, round: 8, pickNo, pickInRound: 5, isKeeper: false, ungraded: vbd == null, valueOverSlot: vbd == null ? null : vbd - 5 });
     input.stats = { draftGradeModel: null, managers: [
       { userId: "u1", seasons: [{ draftPicks: [pick("2022", "Kick A", "K", 95, 10), pick("2022", "Def A", "DEF", 120, 4), pick("2022", "QB A", "QB", 1, 20)] }] },
       { userId: "u2", seasons: [{ draftPicks: [pick("2022", "Kick B", "K", 70, null), pick("2022", "Def B", "DEF", 85, 8)] }] },
@@ -701,6 +724,6 @@ test("earliest kicker and defense drafted: every pick counts, graded or not, onc
   assert.strictEqual(kick.entries[0].detail, "Kick B · 8.05 · 2022");
   assert.deepStrictEqual(top(run(ctx, "earliest-defense-drafted", "all", stats)), ["b:Pick #85", "a:Pick #120"]);
   assert.strictEqual(run(ctx, "earliest-kicker-drafted", "2023", stats).status, "empty");
-  const flags = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(["earliest-kicker-drafted", "earliest-defense-drafted"].map((id) => RecordBook.DEFS.find((d) => d.id === id).needsFinishedSeason))`));
+  const flags = JSON.parse(runInLoadedContext(ctx, `JSON.stringify(["earliest-kicker-drafted", "earliest-defense-drafted"].map((id) => RecordBook.DEFS.find((d) => d.id === id).needsRegularSeason))`));
   assert.deepStrictEqual(flags, [true, true]);
 });

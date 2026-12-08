@@ -34,7 +34,8 @@
   const defs = [];
 
   // Optional flags on a definition:
-  //   needsFinishedSeason  waits for a season to be over (draft picks, the playoff field, the champion)
+  //   needsFinishedSeason  waits for a season to be over (the playoff field, the champion)
+  //   needsRegularSeason   waits for a season's regular season to be over (draft classes)
   //   rate                 a running average or percentage whose leader shuffles every week;
   //                        the Home page's "Latest Records" list skips these
   //   grows                a running career total per manager that only ever goes up; the Home
@@ -1139,22 +1140,23 @@
   });
 
   // Draft
-  // Every Draft record reads ctx.draftPicks(), which leaves out the draft of a
-  // season still in progress (see context() in record-book.js) — the picks
-  // haven't had a full year to prove themselves. `needsFinishedSeason` is what
-  // lets the page say "Unlocks after the season ends" instead of "No qualifying entries".
-  const DRAFT_NOTE = "Pick value = a player's value over replacement (injury-adjusted) minus what that draft slot historically returns in this league. A draft class counts once its season is over.";
+  // Every Draft record reads ctx.draftPicks(): the Draft page's own grading
+  // (Metrics' value over slot), and only for draft classes whose regular season
+  // is over (see context() in record-book.js). `needsRegularSeason` lets the page
+  // say "Unlocks after the regular season" and explain the wait in a banner.
+  const DRAFT_NOTE = "Pick value = vs slot on the Draft page: the player's regular-season points above a replacement player at his position (a week on the injury report counts at half his healthy rate), minus what picks from nearby draft slots returned. A draft class counts once its regular season is over.";
   const pickDetail = (p) => `${p.player} · ${p.round}.${String(p.pickInRound).padStart(2, "0")} · ${p.season}`;
   add({
-    id: "greatest-draft-pick", cat: FO, section: "Draft", needsFinishedSeason: true, title: "Greatest Draft Pick", desc: "One pick measured against what its slot historically returns.", fmt: "signed1", dir: "desc",
-    compute: (ctx) => ({ rows: ctx.draftPicks().filter((p) => p.delta > 0).map((p) => ({ key: p.key, raw: p.delta, when: Number(p.season) * 1000 + p.pickNo, detail: pickDetail(p) })), note: DRAFT_NOTE }),
+    id: "greatest-draft-pick", cat: FO, section: "Draft", needsRegularSeason: true, title: "Greatest Draft Pick", desc: "One pick measured against what its slot historically returns.", fmt: "signed1", dir: "desc",
+    // Kickers and defenses are left off, as on the Draft page (capped at B, never a steal).
+    compute: (ctx) => ({ rows: ctx.draftPicks().filter((p) => p.delta > 0 && !p.lowImpact).map((p) => ({ key: p.key, raw: p.delta, when: Number(p.season) * 1000 + p.pickNo, detail: pickDetail(p) })), note: `${DRAFT_NOTE} Kickers and defenses are left out.` }),
   });
   add({
-    id: "biggest-draft-bust", cat: FO, section: "Draft", needsFinishedSeason: true, title: "Biggest Draft Bust", desc: "The picks that missed their league-specific slot expectation by the most.", fmt: "signed1", dir: "asc", tone: "low",
+    id: "biggest-draft-bust", cat: FO, section: "Draft", needsRegularSeason: true, title: "Biggest Draft Bust", desc: "The picks that missed their league-specific slot expectation by the most.", fmt: "signed1", dir: "asc", tone: "low",
     compute: (ctx) => ({ rows: ctx.draftPicks().filter((p) => p.delta < 0).map((p) => ({ key: p.key, raw: p.delta, when: Number(p.season) * 1000 + p.pickNo, detail: pickDetail(p) })), note: DRAFT_NOTE }),
   });
   add({
-    id: "best-career-drafter", cat: FO, section: "Draft", needsFinishedSeason: true, rate: true, title: "Best Career Drafter", desc: "Average realized value per non-keeper pick.", fmt: "signed1", dir: "desc",
+    id: "best-career-drafter", cat: FO, section: "Draft", needsRegularSeason: true, rate: true, title: "Best Career Drafter", desc: "Average realized value per non-keeper pick.", fmt: "signed1", dir: "desc",
     compute(ctx) {
       const out = [];
       groupBy(ctx.draftPicks().filter((p) => !p.isKeeper), (p) => p.key).forEach((ps, key) => {
@@ -1166,7 +1168,7 @@
   });
   function draftSeason(id, title, desc, dir, tone) {
     add({
-      id, cat: FO, section: "Draft", needsFinishedSeason: true, title, desc, fmt: "signed1", dir, tone,
+      id, cat: FO, section: "Draft", needsRegularSeason: true, title, desc, fmt: "signed1", dir, tone,
       compute(ctx) {
         const out = [];
         groupBy(ctx.draftPicks().filter((p) => !p.isKeeper), (p) => `${p.key}|${p.season}`).forEach((ps, k) => {
@@ -1185,7 +1187,7 @@
   const minPositionPicks = (ctx) => (ctx.seasons.length >= 3 ? 3 : 1);
   [["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["K", "K"], ["DEF", "D/ST"]].forEach(([pos, label]) => {
     add({
-      id: `best-drafter-${label.replace("/", "").toLowerCase()}`, cat: FO, section: "Draft", needsFinishedSeason: true, rate: true,
+      id: `best-drafter-${label.replace("/", "").toLowerCase()}`, cat: FO, section: "Draft", needsRegularSeason: true, rate: true,
       title: `Best ${label} Drafter`, desc: `Career average pick value on ${label === "D/ST" ? "defenses" : label + "s"}.`, fmt: "signed1", dir: "desc",
       compute(ctx) {
         const min = minPositionPicks(ctx);
@@ -1199,13 +1201,13 @@
     });
   });
   // Earliest Kicker / Defense Drafted — pure draft position, so every pick counts
-  // (graded or not); the season just has to be over like the rest of this section.
+  // (graded or not); the regular season just has to be over like the rest of this section.
   function earliestPick(id, title, desc, pos) {
     add({
-      id, cat: FO, section: "Draft", needsFinishedSeason: true, title, desc, fmt: (n) => `Pick #${Math.round(n)}`, dir: "asc", tone: "low",
+      id, cat: FO, section: "Draft", needsRegularSeason: true, title, desc, fmt: (n) => `Pick #${Math.round(n)}`, dir: "asc", tone: "low",
       compute: (ctx) => ({
         rows: ctx.draftSlots().filter((p) => p.position === pos).map((p) => ({ key: p.key, raw: p.pickNo, when: Number(p.season) * 1000 + p.pickNo, detail: pickDetail(p) })),
-        note: "Overall pick number; the season counts once it is over.",
+        note: "Overall pick number; a draft counts once its regular season is over.",
       }),
     });
   }

@@ -126,6 +126,8 @@ const DraftData = (function () {
 
   // The per-season facts the page needs, from a Metrics.analyze() result: season -> { season, teams, rounds,
   // weeksPlayed (regular-season weeks with scores), complete, injuryKnown (the season has injury data on record) }.
+  // `complete` here means "graded": a draft is graded once its regular season is over (Metrics' regularComplete),
+  // since every number on this page comes from regular-season weeks.
   function seasonFacts(analysis) {
     const out = {};
     ((analysis && analysis.contexts) || []).forEach((ctx) => {
@@ -135,7 +137,7 @@ const DraftData = (function () {
         teams: ctx.numTeams,
         rounds,
         weeksPlayed: (ctx.regWeeks || []).length,
-        complete: !!ctx.complete,
+        complete: !!ctx.regularComplete,
         injuryKnown: Object.keys(ctx.injuries || {}).length > 0,
       };
     });

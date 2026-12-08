@@ -122,6 +122,7 @@ function inputAt(base, point) {
     return { leagueId: a.league.league_id, season: a.league.season, weeks, scheduleWeeks: a.weeks, transactions, draft: a.draft || null };
   });
   const stats = base.DeepHistory.computeStats(seasonChain, deepSeasons, base.playerDirectory);
+  applyDraftGradesAt(base, seasonChain, deepSeasons, stats);
   return {
     seasonChain,
     deepSeasons,
@@ -131,6 +132,33 @@ function inputAt(base, point) {
     rawStats: rawStatsAsOf(base.rawStats, point.seasonIdx, archives, point.week),
     powerRanks: powerRanksAsOf(base.powerRanks, point.seasonIdx, archives, point.week),
   };
+}
+
+/*
+  Draft records read the Draft page's own grading (Metrics), so the replay puts
+  the same grades on the pick entries the Records page does. Grades only use
+  regular-season weeks and a draft class is graded once its regular season is
+  over, so they change only when another season's regular season finishes:
+  one grading is kept per set of finished regular seasons instead of grading
+  every season again for every replayed week. Without base.Metrics (an older
+  caller) the picks stay ungraded and the Draft records stay empty.
+*/
+function applyDraftGradesAt(base, seasonChain, deepSeasons, stats) {
+  if (!base.Metrics || !stats || !stats.managers) return;
+  const key = seasonChain
+    .map((e, i) => {
+      const start = e.league.settings && e.league.settings.playoff_week_start;
+      const weeks = (deepSeasons[i] && deepSeasons[i].weeks) || [];
+      const done = e.league.status === "complete" || (start != null && weeks.some((w) => w.week === Number(start) - 1));
+      return `${e.league.season}:${done ? 1 : 0}`;
+    })
+    .join(",");
+  if (!base._draftGrades) base._draftGrades = new Map();
+  if (!base._draftGrades.has(key)) {
+    const drafts = base.Metrics.analyze(seasonChain, deepSeasons, base.playerDirectory, base.injuries || { players: {} }).drafts();
+    base._draftGrades.set(key, { drafts: () => drafts });
+  }
+  base.Metrics.applyDraftGrades(stats.managers, base._draftGrades.get(key));
 }
 
 // Every record's #1 entry (all tied leaders) with the era set to "all seasons",
@@ -348,4 +376,5 @@ function replay(base, onProgress) {
   return { events, current, asOf: last ? { season: last.season, week: last.week } : null, points: points.length, finalFacts: lastFacts };
 }
 
-module.exports = { timePoints, bracketAsOf, powerRanksAsOf, rawStatsAsOf, inputAt, snapshot, changeBetween, carryReign, replay, playedWeeks, whenScope, eventDate, RECENT_WEEKS };
+module.exports = {
+  applyDraftGradesAt, timePoints, bracketAsOf, powerRanksAsOf, rawStatsAsOf, inputAt, snapshot, changeBetween, carryReign, replay, playedWeeks, whenScope, eventDate, RECENT_WEEKS };

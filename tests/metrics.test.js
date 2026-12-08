@@ -117,7 +117,7 @@ const ROUNDS = ["QB", "RB", "WR", "K", "DEF"]; // picks 1-4, 5-8, 9-12, 13-16, 1
 
 // One draft per season: pick n scores a smooth, falling ppg so nothing is a
 // standout except the two picks the tests plant.
-function draftSeason(season, status, planted) {
+function draftSeason(season, status, planted, weeks) {
   const players = {};
   const picks = [];
   const ppg = {};
@@ -139,7 +139,7 @@ function draftSeason(season, status, planted) {
   }
   const byRoster = { 1: [], 2: [], 3: [], 4: [] };
   picks.forEach((p) => p.player_id !== "RB-ghost" && byRoster[p.roster_id].push(p.player_id));
-  return buildLeague({ season, status, players, picks, rosterOf: (rid) => byRoster[rid], pointsOf: (pid) => ppg[pid] });
+  return buildLeague({ season, status, players, picks, rosterOf: (rid) => byRoster[rid], pointsOf: (pid) => ppg[pid], ...(weeks ? { weeks } : {}) });
 }
 
 function draftHistory() {
@@ -150,7 +150,7 @@ function draftHistory() {
     draftSeason("2021", "complete", { 14: 40 }), // a kicker having the year of his life
     draftSeason("2022", "complete", { 11: 50 }), // a round-3 receiver far above anything near his slot
     draftSeason("2023", "complete"),
-    draftSeason("2024", "in_season"),
+    draftSeason("2024", "in_season", null, [1, 2, 3, 4, 5]), // Week 6 (the last regular week) not played yet
   ];
 }
 
@@ -386,6 +386,7 @@ function tradeLeague(opts) {
   const after = { 1: ["qA", "rS", "wA", "wA2"], 2: ["qB", "rA1", "rA2", "rB", "wB", "wB2"] };
   return buildLeague({
     status: o.status,
+    ...(o.weeks ? { weeks: o.weeks } : {}),
     teams: 2,
     rosterPositions: ["QB", "RB", "WR", "FLEX", "BN"],
     players,
@@ -447,10 +448,25 @@ test("trades: a traded player on the injury report is credited half his healthy 
   close(sideOf(trade, 2).lineupPoints, -10 + 2.5 + 2.5);
 });
 
-test("trades: a trade in a season that is still going is pending", () => {
-  const ctx = prepare(tradeLeague({ status: "in_season" }));
+test("trades: a trade is pending until the regular season is over, then judged (the playoffs don't have to be played)", () => {
+  const ctx = prepare(tradeLeague({ status: "in_season", weeks: [1, 2, 3, 4, 5] }));
   const [trade] = Metrics.trades(ctx, { pointsPerWin: 100, faabPointsPerDollar: 0 });
   assert.strictEqual(trade.pending, true);
+  // Week 6 is the last regular-season week (playoffs start Week 7): once it is played the verdict is final
+  const over = prepare(tradeLeague({ status: "in_season" }));
+  assert.strictEqual(over.complete, false);
+  assert.strictEqual(over.regularComplete, true);
+  const [judged] = Metrics.trades(over, { pointsPerWin: 100, faabPointsPerDollar: 0 });
+  assert.strictEqual(judged.pending, false);
+  close(sideOf(judged, 1).lineupPoints, 24); // same numbers as the finished season
+});
+
+test("regularComplete: true once the last regular-season week is played, or the league is complete; a playoff week alone doesn't count", () => {
+  const at = (status, weeks) => prepare(tradeLeague({ status, weeks })).regularComplete;
+  assert.strictEqual(at("in_season", [1, 2, 3, 4, 5]), false);
+  assert.strictEqual(at("in_season", [1, 2, 3, 4, 5, 6]), true);
+  assert.strictEqual(at("in_season", [1, 2, 3, 4, 5, 6, 7]), true);
+  assert.strictEqual(at("complete", [1, 2, 3]), true);
 });
 
 // ------------------------------------------------------------------
@@ -560,4 +576,20 @@ test("mvpRace: with no weeks left it is settled", () => {
   assert.strictEqual(race.rows[0].player, "q1");
   assert.strictEqual(race.rows[0].chance, 100);
   assert.strictEqual(race.rows[1].chance, 0);
+});
+
+test("gradeDrafts: a season whose regular season is over is graded before the champion is crowned, and joins the comparison pool", () => {
+  const hist = draftHistory();
+  hist[6] = draftSeason("2024", "in_season", { 10: 45 }); // all 6 regular weeks played; status still in_season
+  const ctxs = hist.map((l) => prepare(l));
+  assert.strictEqual(ctxs[6].complete, false);
+  assert.strictEqual(ctxs[6].regularComplete, true);
+  const graded = Metrics.gradeDrafts(ctxs);
+  const r = graded.bySeason.get("2024").get(10);
+  assert.strictEqual(r.ungraded, false);
+  assert.ok(["S", "S+", "A"].includes(r.grade), r.grade);
+  // and the identical season with status complete grades every pick the same way
+  hist[6] = draftSeason("2024", "complete", { 10: 45 });
+  const done = Metrics.gradeDrafts(hist.map((l) => prepare(l)));
+  graded.bySeason.forEach((picks, season) => picks.forEach((p, n) => assert.strictEqual(done.bySeason.get(season).get(n).grade, p.grade, `${season} #${n}`)));
 });

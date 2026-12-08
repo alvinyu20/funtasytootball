@@ -63,8 +63,8 @@ function renderFilterPills(activeKey) {
 // Each trade gets its verdict from Metrics: what the trade did to each roster's
 // best possible lineup from the trade on (the roster as it was against the roster
 // without the players it received and with the ones it sent), plus FAAB at the
-// league's own dollars-to-points rate. A trade in a season still being played is
-// "Pending".
+// league's own dollars-to-points rate. A trade is "Pending" until its season's
+// regular season is over (the verdict only counts regular-season weeks).
 function attachTradeVerdicts(trades, analysis) {
   const byId = new Map();
   analysis.contexts.forEach((ctx) => analysis.trades(ctx.season).forEach((t) => byId.set(String(t.transactionId), t)));
@@ -94,7 +94,7 @@ function tradePlayerLine(p, verdict) {
 function tradeVerdictHtml(team, trade) {
   const v = team.verdict;
   if (!v) return "";
-  if (trade.verdict.pending) return `<div class="trade-verdict pending">Pending <span class="muted-inline">· graded when the season ends</span></div>`;
+  if (trade.verdict.pending) return `<div class="trade-verdict pending">Pending <span class="muted-inline">· graded when the regular season ends</span></div>`;
   const sign = (n, d) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(d)}`;
   const cls = v.wins > 0.005 ? "up" : v.wins < -0.005 ? "down" : "flat";
   const parts = [`lineup ${sign(v.lineupPoints, 1)} pts`];

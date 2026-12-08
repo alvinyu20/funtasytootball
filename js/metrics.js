@@ -247,6 +247,14 @@ const Metrics = {
       rosterInfo,
       status: league.status,
       complete: league.status === "complete",
+      // The regular season is over once its last week (the one before the playoffs) has
+      // been played; `weeks` only ever holds finished weeks. Draft grades, steals / busts
+      // and trade verdicts use regular-season weeks only, so they are final from here on
+      // (decided 2026-12-08: grades show right after the last regular-season week).
+      // Wire value (counts playoff games), Champion's Ace and the league-wide rates
+      // still wait for `complete`.
+      regularComplete:
+        league.status === "complete" || (playoffStart != null && regWeeks.includes(Number(playoffStart) - 1)),
       superflex: roster_positions.includes("SUPER_FLEX") || roster_positions.includes("SUPERFLEX"),
       numTeams: rosters.length,
       playoffStart,
@@ -413,7 +421,7 @@ const Metrics = {
           base.healthyPpg = v.healthyPpg;
           base.totalPoints = v.total;
         }
-        if (v && ctx.complete) {
+        if (v && ctx.regularComplete) {
           base.value = Math.max(0, v.value); // a dead roster spot is worth zero, not a debt
           base.ungraded = false;
           graded.push(base);
@@ -578,8 +586,8 @@ const Metrics = {
       }
     }
 
-    const out = { season: ctx.season, regularWeeks: ctx.regWeeks.length, complete: ctx.complete, mvp, championsAce, steals: [], busts: [], cursed: [] };
-    if (ctx.complete && draftResults) {
+    const out = { season: ctx.season, regularWeeks: ctx.regWeeks.length, complete: ctx.complete, regularComplete: ctx.regularComplete, mvp, championsAce, steals: [], busts: [], cursed: [] };
+    if (ctx.regularComplete && draftResults) {
       const picks = [...draftResults.values()].filter((r) => !r.ungraded && r.grade && !Metrics.LOW_IMPACT_POSITIONS.includes(r.position));
       out.steals = [...picks].sort((a, b) => b.valueOverSlot - a.valueOverSlot).slice(0, 5);
       out.busts = picks.filter((r) => r.injuredWeeks <= 2).sort((a, b) => a.valueOverSlot - b.valueOverSlot).slice(0, 5);
@@ -824,7 +832,7 @@ const Metrics = {
         season: ctx.season,
         week: leg,
         transactionId: tx.transaction_id,
-        pending: !ctx.complete,
+        pending: !ctx.regularComplete,
         weeksCounted: weeks.length,
         winnerRosterId: ranked[0].wins - ranked[1].wins > 0.005 ? ranked[0].rosterId : null,
         margin: ranked[0].wins - ranked[ranked.length - 1].wins,
