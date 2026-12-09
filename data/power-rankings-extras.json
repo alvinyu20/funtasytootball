@@ -1,201 +1,201 @@
 {
   "_instructions": "The Power Rankings page's Strength of Schedule, Weekly Scores and Lineup Slot sections read this file. scripts/update-power-rankings.js writes it next to the snapshot (same week); never edit it by hand.",
-  "generatedAt": "2026-12-02T20:02:07.243Z",
+  "generatedAt": "2026-12-09T17:59:23.108Z",
   "season": "2026",
-  "week": 12,
+  "week": 13,
   "sos": {
-    "leagueAvgPpg": 124.81,
+    "leagueAvgPpg": 124.34,
     "remaining": {
-      "fromWeek": 13,
+      "fromWeek": 14,
       "toWeek": 14,
-      "games": 2,
+      "games": 1,
       "rosWeight": 0.8
     },
     "rows": [
       {
-        "rosterId": 8,
-        "teamName": "mayshisha",
-        "record": "3-9",
-        "games": 12,
-        "paPerGame": 134.82,
-        "trueSos": 127.6,
-        "paRank": 2,
-        "trueRank": 1,
-        "ahead": {
-          "games": 2,
-          "oppPpg": 112.41,
-          "delta": -12.4
-        }
-      },
-      {
-        "rosterId": 10,
-        "teamName": "evangonnerman",
-        "record": "6-6",
-        "games": 12,
-        "paPerGame": 115.62,
-        "trueSos": 127.2,
-        "paRank": 12,
-        "trueRank": 2,
-        "ahead": {
-          "games": 2,
-          "oppPpg": 114.59,
-          "delta": -10.22
-        }
-      },
-      {
         "rosterId": 6,
         "teamName": "paty23",
-        "record": "4-8",
-        "games": 12,
-        "paPerGame": 117.45,
-        "trueSos": 126.24,
-        "paRank": 11,
-        "trueRank": 3,
+        "record": "4-9",
+        "games": 13,
+        "paPerGame": 118.26,
+        "trueSos": 126.68,
+        "paRank": 10,
+        "trueRank": 1,
         "ahead": {
-          "games": 2,
-          "oppPpg": 123.14,
-          "delta": -1.67
+          "games": 1,
+          "oppPpg": 109.12,
+          "delta": -15.22
         }
       },
       {
-        "rosterId": 9,
-        "teamName": "YuWillLose",
-        "record": "8-4",
-        "games": 12,
-        "paPerGame": 119.5,
-        "trueSos": 124.76,
-        "paRank": 9,
-        "trueRank": 4,
+        "rosterId": 8,
+        "teamName": "mayshisha",
+        "record": "3-10",
+        "games": 13,
+        "paPerGame": 132.62,
+        "trueSos": 126.35,
+        "paRank": 3,
+        "trueRank": 2,
         "ahead": {
-          "games": 2,
-          "oppPpg": 124.63,
-          "delta": -0.18
-        }
-      },
-      {
-        "rosterId": 2,
-        "teamName": "sofarrsogood",
-        "record": "8-4",
-        "games": 12,
-        "paPerGame": 122,
-        "trueSos": 124.69,
-        "paRank": 8,
-        "trueRank": 5,
-        "ahead": {
-          "games": 2,
-          "oppPpg": 120.64,
-          "delta": -4.17
-        }
-      },
-      {
-        "rosterId": 4,
-        "teamName": "tduchow",
-        "record": "4-8",
-        "games": 12,
-        "paPerGame": 126.68,
-        "trueSos": 124.69,
-        "paRank": 4,
-        "trueRank": 6,
-        "ahead": {
-          "games": 2,
-          "oppPpg": 137.55,
-          "delta": 12.74
+          "games": 1,
+          "oppPpg": 110.61,
+          "delta": -13.73
         }
       },
       {
         "rosterId": 1,
         "teamName": "yulovesyou",
-        "record": "6-6",
-        "games": 12,
-        "paPerGame": 126.08,
-        "trueSos": 124.64,
-        "paRank": 5,
-        "trueRank": 7,
+        "record": "7-6",
+        "games": 13,
+        "paPerGame": 123.47,
+        "trueSos": 125.61,
+        "paRank": 7,
+        "trueRank": 3,
         "ahead": {
-          "games": 2,
-          "oppPpg": 126.4,
-          "delta": 1.59
+          "games": 1,
+          "oppPpg": 115.29,
+          "delta": -9.05
         }
       },
       {
-        "rosterId": 12,
-        "teamName": "jspar279879",
-        "record": "6-6",
-        "games": 12,
-        "paPerGame": 133.18,
-        "trueSos": 124.42,
-        "paRank": 3,
-        "trueRank": 8,
+        "rosterId": 4,
+        "teamName": "tduchow",
+        "record": "4-9",
+        "games": 13,
+        "paPerGame": 124.89,
+        "trueSos": 125.1,
+        "paRank": 5,
+        "trueRank": 4,
         "ahead": {
-          "games": 2,
-          "oppPpg": 122.54,
-          "delta": -2.27
+          "games": 1,
+          "oppPpg": 141.68,
+          "delta": 17.34
         }
       },
       {
         "rosterId": 11,
         "teamName": "LyDaniel",
-        "record": "5-7",
-        "games": 12,
-        "paPerGame": 135.06,
-        "trueSos": 124.41,
+        "record": "5-8",
+        "games": 13,
+        "paPerGame": 138.89,
+        "trueSos": 124.98,
         "paRank": 1,
-        "trueRank": 9,
+        "trueRank": 5,
         "ahead": {
-          "games": 2,
-          "oppPpg": 139.42,
-          "delta": 14.61
+          "games": 1,
+          "oppPpg": 136.47,
+          "delta": 12.13
+        }
+      },
+      {
+        "rosterId": 10,
+        "teamName": "evangonnerman",
+        "record": "7-6",
+        "games": 13,
+        "paPerGame": 113.96,
+        "trueSos": 124.9,
+        "paRank": 12,
+        "trueRank": 6,
+        "ahead": {
+          "games": 1,
+          "oppPpg": 121.54,
+          "delta": -2.81
+        }
+      },
+      {
+        "rosterId": 2,
+        "teamName": "sofarrsogood",
+        "record": "9-4",
+        "games": 13,
+        "paPerGame": 119.48,
+        "trueSos": 124.4,
+        "paRank": 8,
+        "trueRank": 7,
+        "ahead": {
+          "games": 1,
+          "oppPpg": 110.05,
+          "delta": -14.29
         }
       },
       {
         "rosterId": 5,
         "teamName": "artmane",
-        "record": "5-7",
-        "games": 12,
-        "paPerGame": 122.78,
-        "trueSos": 124.23,
-        "paRank": 7,
+        "record": "5-8",
+        "games": 13,
+        "paPerGame": 125.76,
+        "trueSos": 124.27,
+        "paRank": 4,
+        "trueRank": 8,
+        "ahead": {
+          "games": 1,
+          "oppPpg": 135.18,
+          "delta": 10.84
+        }
+      },
+      {
+        "rosterId": 9,
+        "teamName": "YuWillLose",
+        "record": "9-4",
+        "games": 13,
+        "paPerGame": 118.06,
+        "trueSos": 123.68,
+        "paRank": 11,
+        "trueRank": 9,
+        "ahead": {
+          "games": 1,
+          "oppPpg": 138.86,
+          "delta": 14.51
+        }
+      },
+      {
+        "rosterId": 12,
+        "teamName": "jspar279879",
+        "record": "7-6",
+        "games": 13,
+        "paPerGame": 133.33,
+        "trueSos": 123.46,
+        "paRank": 2,
         "trueRank": 10,
         "ahead": {
-          "games": 2,
-          "oppPpg": 137.13,
-          "delta": 12.32
+          "games": 1,
+          "oppPpg": 128.28,
+          "delta": 3.94
         }
       },
       {
         "rosterId": 3,
         "teamName": "hmart92",
-        "record": "8-4",
-        "games": 12,
-        "paPerGame": 125.7,
-        "trueSos": 123.17,
+        "record": "9-4",
+        "games": 13,
+        "paPerGame": 124.67,
+        "trueSos": 121.47,
         "paRank": 6,
         "trueRank": 11,
         "ahead": {
-          "games": 2,
-          "oppPpg": 112.54,
-          "delta": -12.27
+          "games": 1,
+          "oppPpg": 113.1,
+          "delta": -11.24
         }
       },
       {
         "rosterId": 7,
         "teamName": "JoeSifBoreDough",
-        "record": "9-3",
-        "games": 12,
-        "paPerGame": 118.86,
-        "trueSos": 121.66,
-        "paRank": 10,
+        "record": "9-4",
+        "games": 13,
+        "paPerGame": 118.7,
+        "trueSos": 121.2,
+        "paRank": 9,
         "trueRank": 12,
         "ahead": {
-          "games": 2,
-          "oppPpg": 126.72,
-          "delta": 1.91
+          "games": 1,
+          "oppPpg": 131.93,
+          "delta": 7.58
         }
       }
     ]
   },
   "scores": {
-    "leagueAvgPpg": 124.81,
+    "leagueAvgPpg": 124.34,
     "rows": [
       {
         "rosterId": 7,
@@ -212,32 +212,12 @@
           170.13,
           149.83,
           139.33,
-          148.69
+          148.69,
+          92.12
         ],
-        "avg": 144.56,
-        "low": 109.68,
+        "avg": 140.53,
+        "low": 92.12,
         "high": 176.42
-      },
-      {
-        "rosterId": 3,
-        "teamName": "hmart92",
-        "scores": [
-          128.95,
-          110.69,
-          114.07,
-          146.67,
-          137.15,
-          115.88,
-          115.8,
-          130.03,
-          172.93,
-          171.68,
-          177.25,
-          129.44
-        ],
-        "avg": 137.54,
-        "low": 110.69,
-        "high": 177.25
       },
       {
         "rosterId": 2,
@@ -254,32 +234,34 @@
           112,
           120.65,
           110.39,
-          174.04
+          174.04,
+          184.79
         ],
-        "avg": 136.27,
+        "avg": 140,
         "low": 104.25,
-        "high": 180.8
+        "high": 184.79
       },
       {
-        "rosterId": 9,
-        "teamName": "YuWillLose",
+        "rosterId": 3,
+        "teamName": "hmart92",
         "scores": [
-          199.45,
-          146.8,
+          128.95,
+          110.69,
           114.07,
-          137.75,
-          143.79,
-          132.9,
-          157.34,
-          122.1,
-          95.76,
-          82.46,
-          121.57,
-          161.76
+          146.67,
+          137.15,
+          115.88,
+          115.8,
+          130.03,
+          172.93,
+          171.68,
+          177.25,
+          129.44,
+          127.92
         ],
-        "avg": 134.65,
-        "low": 82.46,
-        "high": 199.45
+        "avg": 136.8,
+        "low": 110.69,
+        "high": 177.25
       },
       {
         "rosterId": 12,
@@ -296,11 +278,34 @@
           118.93,
           130.76,
           122.03,
-          146.33
+          146.33,
+          161.6
         ],
-        "avg": 132.18,
+        "avg": 134.45,
         "low": 95.31,
         "high": 167.2
+      },
+      {
+        "rosterId": 9,
+        "teamName": "YuWillLose",
+        "scores": [
+          199.45,
+          146.8,
+          114.07,
+          137.75,
+          143.79,
+          132.9,
+          157.34,
+          122.1,
+          95.76,
+          82.46,
+          121.57,
+          161.76,
+          103.4
+        ],
+        "avg": 132.24,
+        "low": 82.46,
+        "high": 199.45
       },
       {
         "rosterId": 11,
@@ -317,10 +322,11 @@
           124.55,
           175.22,
           151.21,
-          103.44
+          103.44,
+          89.24
         ],
-        "avg": 128.79,
-        "low": 96.8,
+        "avg": 125.74,
+        "low": 89.24,
         "high": 175.22
       },
       {
@@ -338,9 +344,10 @@
           106.24,
           151.7,
           114.04,
-          94.61
+          94.61,
+          106.31
         ],
-        "avg": 120.44,
+        "avg": 119.35,
         "low": 71.13,
         "high": 152.87
       },
@@ -359,32 +366,12 @@
           124.05,
           159.54,
           124.3,
-          123.34
+          123.34,
+          116.88
         ],
-        "avg": 118.49,
+        "avg": 118.37,
         "low": 75.48,
         "high": 159.54
-      },
-      {
-        "rosterId": 4,
-        "teamName": "tduchow",
-        "scores": [
-          98.38,
-          126.86,
-          133.61,
-          107.43,
-          106.54,
-          107.28,
-          151.21,
-          149.77,
-          78.52,
-          136.13,
-          106.48,
-          112.51
-        ],
-        "avg": 117.89,
-        "low": 78.52,
-        "high": 151.21
       },
       {
         "rosterId": 5,
@@ -401,11 +388,34 @@
           112.1,
           96.18,
           121.48,
-          120.71
+          120.71,
+          135.11
         ],
-        "avg": 115.7,
+        "avg": 117.19,
         "low": 68.14,
         "high": 168.09
+      },
+      {
+        "rosterId": 4,
+        "teamName": "tduchow",
+        "scores": [
+          98.38,
+          126.86,
+          133.61,
+          107.43,
+          106.54,
+          107.28,
+          151.21,
+          149.77,
+          78.52,
+          136.13,
+          106.48,
+          112.51,
+          100.78
+        ],
+        "avg": 116.58,
+        "low": 78.52,
+        "high": 151.21
       },
       {
         "rosterId": 6,
@@ -422,9 +432,10 @@
           84.02,
           89.94,
           73.27,
-          127.69
+          127.69,
+          112.37
         ],
-        "avg": 107.31,
+        "avg": 107.7,
         "low": 73.27,
         "high": 138.67
       },
@@ -443,9 +454,10 @@
           129.82,
           97.21,
           91.21,
-          85.68
+          85.68,
+          94.12
         ],
-        "avg": 103.91,
+        "avg": 103.15,
         "low": 65.81,
         "high": 153.94
       }
@@ -495,227 +507,227 @@
       }
     ],
     "leagueAvg": {
-      "QB": 19.83,
-      "RB1": 20.46,
-      "RB2": 10.95,
-      "WR1": 18.48,
-      "WR2": 8.83,
-      "TE": 12.08,
-      "FLEX": 6.72,
-      "SUPER_FLEX": 11.41,
-      "K": 8.9,
-      "DEF": 7.21
+      "QB": 19.88,
+      "RB1": 20.18,
+      "RB2": 10.82,
+      "WR1": 18.45,
+      "WR2": 8.93,
+      "TE": 12.03,
+      "FLEX": 6.78,
+      "SUPER_FLEX": 11.3,
+      "K": 8.81,
+      "DEF": 7.25
     },
     "rows": [
       {
         "rosterId": 7,
         "teamName": "JoeSifBoreDough",
         "cells": {
-          "QB": 0.37,
-          "RB1": 4.7,
-          "RB2": 6.56,
-          "WR1": 2.82,
-          "WR2": 2.2,
-          "TE": -2.07,
-          "FLEX": 2.28,
-          "SUPER_FLEX": 2.01,
-          "K": 0.93,
-          "DEF": -0.13
+          "QB": 0.56,
+          "RB1": 4.13,
+          "RB2": 6.31,
+          "WR1": 1.99,
+          "WR2": 1.5,
+          "TE": -2.79,
+          "FLEX": 2.37,
+          "SUPER_FLEX": 2.02,
+          "K": 0.42,
+          "DEF": -0.4
         },
-        "total": 19.67
-      },
-      {
-        "rosterId": 3,
-        "teamName": "hmart92",
-        "cells": {
-          "QB": 4.79,
-          "RB1": 1.95,
-          "RB2": 2.88,
-          "WR1": -1,
-          "WR2": -1.55,
-          "TE": 2.84,
-          "FLEX": 0.13,
-          "SUPER_FLEX": 4.75,
-          "K": 0.35,
-          "DEF": -2.46
-        },
-        "total": 12.66
+        "total": 16.12
       },
       {
         "rosterId": 2,
         "teamName": "sofarrsogood",
         "cells": {
-          "QB": 0.03,
-          "RB1": 12.39,
-          "RB2": 6.84,
-          "WR1": -3.26,
-          "WR2": -2.06,
-          "TE": -1.3,
-          "FLEX": 3.14,
-          "SUPER_FLEX": -1.13,
-          "K": -1.74,
-          "DEF": -1.55
+          "QB": 0.09,
+          "RB1": 12.2,
+          "RB2": 7.32,
+          "WR1": -2.27,
+          "WR2": -1.55,
+          "TE": -1.19,
+          "FLEX": 3.77,
+          "SUPER_FLEX": -0.19,
+          "K": -1.42,
+          "DEF": -1.17
         },
-        "total": 11.38
+        "total": 15.59
       },
       {
-        "rosterId": 9,
-        "teamName": "YuWillLose",
+        "rosterId": 3,
+        "teamName": "hmart92",
         "cells": {
-          "QB": 3.75,
-          "RB1": -1.87,
-          "RB2": 1.26,
-          "WR1": -3.78,
-          "WR2": -3.36,
-          "TE": 5.67,
-          "FLEX": -1.71,
-          "SUPER_FLEX": 4.42,
-          "K": 1.43,
-          "DEF": 3.95
+          "QB": 5.05,
+          "RB1": 1.8,
+          "RB2": 2.95,
+          "WR1": -1.58,
+          "WR2": -1.77,
+          "TE": 3.24,
+          "FLEX": 0.03,
+          "SUPER_FLEX": 4.35,
+          "K": 0.27,
+          "DEF": -1.94
         },
-        "total": 9.76
+        "total": 12.4
       },
       {
         "rosterId": 12,
         "teamName": "jspar279879",
         "cells": {
-          "QB": -0.85,
-          "RB1": 3.71,
-          "RB2": -0.12,
-          "WR1": 3.96,
-          "WR2": 0.35,
-          "TE": 0.85,
-          "FLEX": 2.09,
-          "SUPER_FLEX": -0.58,
-          "K": 0.26,
-          "DEF": -2.38
+          "QB": -0.36,
+          "RB1": 3.96,
+          "RB2": 0.19,
+          "WR1": 5.07,
+          "WR2": 1.02,
+          "TE": 0.34,
+          "FLEX": 2.31,
+          "SUPER_FLEX": -0.28,
+          "K": 0.27,
+          "DEF": -2.48
         },
-        "total": 7.3
+        "total": 10.04
+      },
+      {
+        "rosterId": 9,
+        "teamName": "YuWillLose",
+        "cells": {
+          "QB": 3.56,
+          "RB1": -2.73,
+          "RB2": 0.44,
+          "WR1": -3.27,
+          "WR2": -3.05,
+          "TE": 5.41,
+          "FLEX": -1.69,
+          "SUPER_FLEX": 4.45,
+          "K": 1.04,
+          "DEF": 3.68
+        },
+        "total": 7.83
       },
       {
         "rosterId": 11,
         "teamName": "LyDaniel",
         "cells": {
-          "QB": 4.83,
-          "RB1": -5.61,
-          "RB2": -3.82,
-          "WR1": 1.43,
-          "WR2": 2.69,
-          "TE": 0.72,
-          "FLEX": -0.57,
-          "SUPER_FLEX": 3.76,
-          "K": 0.26,
-          "DEF": 0.2
+          "QB": 3.58,
+          "RB1": -5.18,
+          "RB2": -3.86,
+          "WR1": 1.73,
+          "WR2": 2.35,
+          "TE": 0.3,
+          "FLEX": -0.79,
+          "SUPER_FLEX": 2.72,
+          "K": 0.42,
+          "DEF": 0.06
         },
-        "total": 3.9
+        "total": 1.33
       },
       {
         "rosterId": 10,
         "teamName": "evangonnerman",
         "cells": {
-          "QB": -4.13,
-          "RB1": -1.97,
-          "RB2": -1.45,
-          "WR1": 0.63,
-          "WR2": 0.33,
-          "TE": 2.56,
-          "FLEX": 1,
-          "SUPER_FLEX": -1.96,
-          "K": 0.6,
-          "DEF": -0.05
+          "QB": -3.82,
+          "RB1": -2.27,
+          "RB2": -1.33,
+          "WR1": 1.13,
+          "WR2": 0.27,
+          "TE": 2.64,
+          "FLEX": 0.49,
+          "SUPER_FLEX": -1.89,
+          "K": 0.27,
+          "DEF": -0.55
         },
-        "total": -4.45
+        "total": -5.06
       },
       {
         "rosterId": 1,
         "teamName": "yulovesyou",
         "cells": {
-          "QB": -3.69,
-          "RB1": 1.69,
-          "RB2": -0.01,
-          "WR1": -1.29,
-          "WR2": -0.5,
-          "TE": 4,
-          "FLEX": -3.31,
-          "SUPER_FLEX": -3.26,
-          "K": -0.49,
-          "DEF": 0.45
+          "QB": -3.48,
+          "RB1": 2.08,
+          "RB2": -0.35,
+          "WR1": -2.26,
+          "WR2": -0.96,
+          "TE": 4.11,
+          "FLEX": -3.42,
+          "SUPER_FLEX": -2.71,
+          "K": 0.35,
+          "DEF": 0.6
         },
-        "total": -6.39
-      },
-      {
-        "rosterId": 4,
-        "teamName": "tduchow",
-        "cells": {
-          "QB": -4.44,
-          "RB1": -5.78,
-          "RB2": -2.43,
-          "WR1": 4.33,
-          "WR2": 2.05,
-          "TE": -0.01,
-          "FLEX": 0.23,
-          "SUPER_FLEX": -1.66,
-          "K": -0.4,
-          "DEF": 1.12
-        },
-        "total": -6.99
+        "total": -6.04
       },
       {
         "rosterId": 5,
         "teamName": "artmane",
         "cells": {
-          "QB": -1.02,
-          "RB1": 1.36,
-          "RB2": -0.68,
-          "WR1": 0.4,
-          "WR2": 0.44,
-          "TE": -7.36,
-          "FLEX": -0.6,
-          "SUPER_FLEX": -2.27,
-          "K": 1.01,
-          "DEF": -0.46
+          "QB": -0.8,
+          "RB1": 1.53,
+          "RB2": -1.19,
+          "WR1": 1.19,
+          "WR2": 1.21,
+          "TE": -7.08,
+          "FLEX": -0.89,
+          "SUPER_FLEX": -2.13,
+          "K": 1.35,
+          "DEF": -0.4
         },
-        "total": -9.19
+        "total": -7.22
+      },
+      {
+        "rosterId": 4,
+        "teamName": "tduchow",
+        "cells": {
+          "QB": -4.12,
+          "RB1": -5.54,
+          "RB2": -2.17,
+          "WR1": 3.22,
+          "WR2": 1.5,
+          "TE": 0,
+          "FLEX": 0,
+          "SUPER_FLEX": -1.83,
+          "K": -0.35,
+          "DEF": 1.45
+        },
+        "total": -7.83
       },
       {
         "rosterId": 6,
         "teamName": "paty23",
         "cells": {
-          "QB": -1.89,
-          "RB1": -0.68,
-          "RB2": -3,
-          "WR1": -4.28,
-          "WR2": -3.88,
-          "TE": -1.76,
-          "FLEX": -1.88,
-          "SUPER_FLEX": -2.15,
-          "K": -0.74,
-          "DEF": 3.6
+          "QB": -1.67,
+          "RB1": -0.05,
+          "RB2": -2.34,
+          "WR1": -5.14,
+          "WR2": -4.23,
+          "TE": -1.4,
+          "FLEX": -1.38,
+          "SUPER_FLEX": -1.98,
+          "K": -0.96,
+          "DEF": 3.25
         },
-        "total": -16.67
+        "total": -15.9
       },
       {
         "rosterId": 8,
         "teamName": "mayshisha",
         "cells": {
-          "QB": 2.25,
-          "RB1": -9.89,
-          "RB2": -6.05,
-          "WR1": 0.04,
-          "WR2": 3.28,
-          "TE": -4.13,
-          "FLEX": -0.79,
-          "SUPER_FLEX": -1.91,
-          "K": -1.49,
-          "DEF": -2.3
+          "QB": 1.4,
+          "RB1": -9.93,
+          "RB2": -5.95,
+          "WR1": 0.19,
+          "WR2": 3.7,
+          "TE": -3.59,
+          "FLEX": -0.8,
+          "SUPER_FLEX": -2.53,
+          "K": -1.65,
+          "DEF": -2.09
         },
-        "total": -20.98
+        "total": -21.26
       }
     ]
   },
   "mvpRace": {
-    "throughWeek": 12,
-    "remainingWeeks": 2,
+    "throughWeek": 13,
+    "remainingWeeks": 1,
     "sims": 40000,
     "rows": [
       {
@@ -723,10 +735,10 @@
         "player": "Jahmyr Gibbs",
         "position": "RB",
         "owner": "sofarrsogood",
-        "par": 226.84583333333336,
-        "wins": 2.6451305725487333,
-        "ppg": 29.468181818181822,
-        "gamesPlayed": 11,
+        "par": 244.9076923076923,
+        "wins": 2.855740459748809,
+        "ppg": 28.86666666666667,
+        "gamesPlayed": 12,
         "weekly": [
           34.35,
           21.8,
@@ -739,20 +751,21 @@
           14.4,
           42.95,
           27.3,
-          47.45
+          47.45,
+          22.25
         ],
-        "projectedPar": 253.17497236920008,
-        "chance": 99.32
+        "projectedPar": 258.4150197294223,
+        "chance": 100
       },
       {
         "playerId": "6770",
         "player": "Joe Burrow",
         "position": "QB",
         "owner": "LyDaniel",
-        "par": 173.635,
-        "wins": 2.0246668859445625,
-        "ppg": 24.189999999999998,
-        "gamesPlayed": 11,
+        "par": 176.4123076923077,
+        "wins": 2.057051617805619,
+        "ppg": 22.923333333333332,
+        "gamesPlayed": 12,
         "weekly": [
           13.91,
           14.93,
@@ -765,20 +778,21 @@
           29.04,
           32.91,
           19.15,
-          18.64
+          18.64,
+          8.99
         ],
-        "projectedPar": 196.5517178076398,
-        "chance": 0.4275
+        "projectedPar": 187.7021880985486,
+        "chance": 0
       },
       {
         "playerId": "9488",
         "player": "Jaxon Smith-Njigba",
         "position": "WR",
         "owner": "tduchow",
-        "par": 174.27249999999998,
-        "wins": 2.032100439892728,
-        "ppg": 23.655454545454543,
-        "gamesPlayed": 11,
+        "par": 173.06384615384619,
+        "wins": 2.0180069597828587,
+        "ppg": 22.075833333333332,
+        "gamesPlayed": 12,
         "weekly": [
           23.2,
           39.25,
@@ -791,113 +805,10 @@
           9.1,
           28.35,
           0,
-          24.05
+          24.05,
+          4.7
         ],
-        "projectedPar": 195.21692830924187,
-        "chance": 0.235
-      },
-      {
-        "playerId": "3294",
-        "player": "Dak Prescott",
-        "position": "QB",
-        "owner": "hmart92",
-        "par": 157.94,
-        "wins": 1.8416557028599316,
-        "ppg": 21.566666666666666,
-        "gamesPlayed": 12,
-        "weekly": [
-          14.4,
-          29.26,
-          18.69,
-          17.35,
-          12.64,
-          10.77,
-          23.28,
-          18.8,
-          18.75,
-          34.17,
-          35.9,
-          24.79
-        ],
-        "projectedPar": 178.61757185778242,
-        "chance": 0.0075
-      },
-      {
-        "playerId": "7594",
-        "player": "Chuba Hubbard",
-        "position": "RB",
-        "owner": "JoeSifBoreDough",
-        "par": 151.24583333333334,
-        "wins": 1.7635985278722053,
-        "ppg": 22.595454545454547,
-        "gamesPlayed": 11,
-        "weekly": [
-          22.7,
-          14.4,
-          14,
-          27.15,
-          0,
-          20.35,
-          9,
-          22.65,
-          13.1,
-          33.7,
-          27.5,
-          44
-        ],
-        "projectedPar": 171.18553865180672,
-        "chance": 0.01
-      },
-      {
-        "playerId": "6786",
-        "player": "CeeDee Lamb",
-        "position": "WR",
-        "owner": "jspar279879",
-        "par": 145.1,
-        "wins": 1.691935180986299,
-        "ppg": 19.904166666666665,
-        "gamesPlayed": 12,
-        "weekly": [
-          13.9,
-          32.55,
-          17.95,
-          35.3,
-          1.9,
-          12.5,
-          22.65,
-          10.3,
-          29.25,
-          17.45,
-          26.7,
-          18.4
-        ],
-        "projectedPar": 162.9895588986043,
-        "chance": 0
-      },
-      {
-        "playerId": "4984",
-        "player": "Josh Allen",
-        "position": "QB",
-        "owner": "YuWillLose",
-        "par": 140.015,
-        "wins": 1.632641656552699,
-        "ppg": 21.133636363636363,
-        "gamesPlayed": 11,
-        "weekly": [
-          35.16,
-          40.32,
-          15.96,
-          18.27,
-          30.25,
-          17.8,
-          0,
-          26.31,
-          11.86,
-          22.09,
-          11.41,
-          3.04
-        ],
-        "projectedPar": 160.2323828910913,
+        "projectedPar": 183.388687796546,
         "chance": 0
       },
       {
@@ -905,10 +816,10 @@
         "player": "Brock Purdy",
         "position": "QB",
         "owner": "hmart92",
-        "par": 137.60999999999999,
-        "wins": 1.6045982098933467,
-        "ppg": 22.166,
-        "gamesPlayed": 10,
+        "par": 159.7846153846154,
+        "wins": 1.8631647977229182,
+        "ppg": 22.748181818181816,
+        "gamesPlayed": 11,
         "weekly": [
           21.1,
           28.48,
@@ -921,9 +832,118 @@
           25.03,
           30.41,
           21.95,
-          0
+          0,
+          28.57
         ],
-        "projectedPar": 158.47762333451655,
+        "projectedPar": 170.89447438566654,
+        "chance": 0
+      },
+      {
+        "playerId": "7594",
+        "player": "Chuba Hubbard",
+        "position": "RB",
+        "owner": "JoeSifBoreDough",
+        "par": 159.5076923076923,
+        "wins": 1.859935742614213,
+        "ppg": 21.75,
+        "gamesPlayed": 12,
+        "weekly": [
+          22.7,
+          14.4,
+          14,
+          27.15,
+          0,
+          20.35,
+          9,
+          22.65,
+          13.1,
+          33.7,
+          27.5,
+          44,
+          12.45
+        ],
+        "projectedPar": 169.535411691569,
+        "chance": 0
+      },
+      {
+        "playerId": "3294",
+        "player": "Dak Prescott",
+        "position": "QB",
+        "owner": "hmart92",
+        "par": 159.23000000000002,
+        "wins": 1.8566977179079838,
+        "ppg": 20.470769230769232,
+        "gamesPlayed": 13,
+        "weekly": [
+          14.4,
+          29.26,
+          18.69,
+          17.35,
+          12.64,
+          10.77,
+          23.28,
+          18.8,
+          18.75,
+          34.17,
+          35.9,
+          24.79,
+          7.32
+        ],
+        "projectedPar": 169.38548544311578,
+        "chance": 0
+      },
+      {
+        "playerId": "6786",
+        "player": "CeeDee Lamb",
+        "position": "WR",
+        "owner": "jspar279879",
+        "par": 158.49999999999997,
+        "wins": 1.8481855698575353,
+        "ppg": 19.846153846153847,
+        "gamesPlayed": 13,
+        "weekly": [
+          13.9,
+          32.55,
+          17.95,
+          35.3,
+          1.9,
+          12.5,
+          22.65,
+          10.3,
+          29.25,
+          17.45,
+          26.7,
+          18.4,
+          19.15
+        ],
+        "projectedPar": 167.74029326520292,
+        "chance": 0
+      },
+      {
+        "playerId": "4984",
+        "player": "Josh Allen",
+        "position": "QB",
+        "owner": "YuWillLose",
+        "par": 155.4823076923077,
+        "wins": 1.8129978387701728,
+        "ppg": 21.179166666666667,
+        "gamesPlayed": 12,
+        "weekly": [
+          35.16,
+          40.32,
+          15.96,
+          18.27,
+          30.25,
+          17.8,
+          0,
+          26.31,
+          11.86,
+          22.09,
+          11.41,
+          3.04,
+          21.68
+        ],
+        "projectedPar": 166.12980690632202,
         "chance": 0
       }
     ],
