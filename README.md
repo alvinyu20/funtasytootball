@@ -3102,6 +3102,16 @@ mockup). Changed: `js/season.js` (drawing code rewritten; data loading unchanged
 `history-data.js`, `season-data.js`, `season.css`), `tests/helpers/site-env.js` (`SeasonData` export) and
 the Seasons tests, rewritten for the new markup. `js/deep-history.js` and `js/metrics.js` are unchanged.
 
+## Zero-Point Starts (Seasons page) — 2026-12-13
+
+Asked for by a leaguemate ("receivers posting blanks"): how many times each team started a player who
+scored exactly 0, by position, by season. On every Sleeper season, after Points By Starting Slot: a grid of
+team x position (QB RB WR TE K DEF, plus Empty when a starting slot was left empty), Total, and the share of
+all starts; tap a team for the list (week, player). The All-Time view has two grids: manager x season and
+manager x position over every season. Regular season, finished weeks only; the player's own position (a
+FLEX tight end is a TE); negative scores (kickers, defenses) are not blanks. `SeasonData.zeroStarts` /
+`zeroStartsAllTime`, tests in `tests/season-data.test.js`.
+
 ## Test Suite Clean-Up — 2026-11-26
 
 The suite is green (1,099 passing, 0 failing). Removed: tests for functions the page redesigns replaced

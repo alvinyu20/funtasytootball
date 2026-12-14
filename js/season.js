@@ -83,6 +83,7 @@ function buildSeasonView(summary, seasonEntry, deep) {
   return {
     standings,
     grid: SeasonData.seasonGrid(summary, seasonEntry, deep),
+    zero: SeasonData.zeroStarts(seasonEntry, deep, PLAYER_DIRECTORY, new Map((summary.standings || []).map((t) => [t.rosterId, t.teamName]))),
     bracket,
     champRow,
     playoffStart: (seasonEntry.league.settings && seasonEntry.league.settings.playoff_week_start) || null,
@@ -138,6 +139,7 @@ async function renderSelectedSeason() {
       const summary = DeepHistory.computeTotalSummary(SEASON_CHAIN, deepSeasons, PLAYER_DIRECTORY, INJURIES_DATA, ManualHistory.computeAllSeasonLuck(MANUAL_HISTORY));
       progressBox.textContent = "Scoring the awards…";
       summary.metrics = buildTotalMetrics(await getMetricsAnalysis());
+      summary.zeroAllTime = SeasonData.zeroStartsAllTime(SEASON_CHAIN, deepSeasons, PLAYER_DIRECTORY);
 
       progressBox.style.display = "none";
       content.style.display = "";
@@ -616,6 +618,95 @@ function renderBracket(bracketData, opts = {}) {
 // ===============================================================================================
 // Points by starting slot (mockup page 8, without the league-average row and the notes)
 // ===============================================================================================
+
+// ===============================================================================================
+// Zero-point starts: every started player who scored exactly 0, by position
+// ===============================================================================================
+
+// A count's shade: 0 is quiet, then darker blue the more blanks (blanks are bad).
+function zeroCell(n, max) {
+  if (!n) return `<span class="sn-z sn-z-0">0</span>`;
+  const band = max <= 1 ? 2 : n >= max ? 3 : n / max >= 0.5 ? 2 : 1;
+  return `<span class="sn-z sn-z-${band}">${n}</span>`;
+}
+
+function zeroListHtml(list) {
+  if (!list.length) return `<p class="sn-dim sn-z-empty">No zero-point starts.</p>`;
+  return `<div class="sn-z-list">${list
+    .map((x) =>
+      x.empty
+        ? `<span class="sn-z-item"><span class="sn-chip">Wk ${x.week}</span><span class="sn-dim">Empty ${escapeHtml(x.slot || "")} slot</span></span>`
+        : `<span class="sn-z-item"><span class="sn-chip">Wk ${x.week}</span>${playerLinkHtml(x.playerId, playerPhotoHtml(x.playerId, x.player, "player-photo-xs"))}<span class="sn-pos-mini">${escapeHtml(x.position)}</span>${playerLinkHtml(x.playerId, escapeHtml(x.player))}</span>`
+    )
+    .join("")}</div>`;
+}
+
+function zeroStartsHtml(z) {
+  if (!z || !z.weeks || !z.rows.length) return "";
+  const cols = z.positions.filter((p) => z.league.counts[p] > 0 || ["QB", "RB", "WR", "TE", "K", "DEF"].includes(p));
+  const max = Math.max(1, ...z.rows.flatMap((r) => cols.map((p) => r.counts[p] || 0)));
+  const maxTotal = Math.max(1, ...z.rows.map((r) => r.total));
+  const span = cols.length + (z.hasEmpty ? 1 : 0) + 3;
+  const rows = z.rows
+    .map(
+      (r) => `
+      <tr class="sn-z-row" data-sn-toggle>
+        <th class="sn-slot-team" scope="row"><span data-username="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span></th>
+        ${cols.map((p) => `<td class="sn-num" data-label="${escapeHtml(p)}">${zeroCell(r.counts[p] || 0, max)}</td>`).join("")}
+        ${z.hasEmpty ? `<td class="sn-num">${zeroCell(r.empty, max)}</td>` : ""}
+        <td class="sn-num">${zeroCell(r.total, maxTotal)}</td>
+        <td class="sn-num sn-opt sn-dim">${r.blankRate != null ? (100 * r.blankRate).toFixed(1) + "%" : "–"}</td>
+        <td class="sn-z-caret" aria-hidden="true">›</td>
+      </tr>
+      <tr class="sn-st-more sn-z-more" aria-hidden="true"><td colspan="${span}">${zeroListHtml(r.list)}</td></tr>`
+    )
+    .join("");
+  const foot = `<tr class="sn-z-foot"><th class="sn-slot-team" scope="row">League</th>${cols.map((p) => `<td class="sn-num">${z.league.counts[p] || 0}</td>`).join("")}${z.hasEmpty ? `<td class="sn-num">${z.league.empty}</td>` : ""}<td class="sn-num">${z.league.total}</td><td class="sn-opt"></td><td></td></tr>`;
+  return snPanel(
+    "",
+    `<div class="sn-table-wrap">
+      <table class="sn-table sn-zero">
+        <thead><tr><th class="sn-slot-team">Team</th>${cols.map((p) => `<th class="sn-num">${escapeHtml(p)}</th>`).join("")}${z.hasEmpty ? `<th class="sn-num" title="A starting slot left empty">Empty</th>` : ""}<th class="sn-num">Total</th><th class="sn-num sn-opt" title="Share of all starts that scored 0">Of starts</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot>${foot}</tfoot>
+      </table>
+    </div>`,
+    { cls: "sn-slots-panel sn-zero-panel", side: `Started players who scored exactly 0 · regular season${z.weeks ? ` · ${z.weeks} week${z.weeks === 1 ? "" : "s"}` : ""} · tap a team for the list` }
+  );
+}
+
+function zeroStartsAllTimeHtml(z) {
+  if (!z || !z.rows.length || !z.seasons.length) return "";
+  const max = Math.max(1, ...z.rows.flatMap((r) => z.seasons.map((y) => r.bySeason[y] || 0)));
+  const maxTotal = Math.max(1, ...z.rows.map((r) => r.total));
+  const maxPos = Math.max(1, ...z.rows.flatMap((r) => z.positions.map((p) => r.counts[p] || 0)));
+  const bySeason = `
+    <div class="sn-table-wrap">
+      <table class="sn-table sn-zero">
+        <thead><tr><th class="sn-slot-team">Manager</th>${z.seasons.map((y) => `<th class="sn-num">${escapeHtml(y)}</th>`).join("")}<th class="sn-num">Total</th><th class="sn-num sn-opt">Of starts</th></tr></thead>
+        <tbody>${z.rows
+          .map(
+            (r) => `<tr><th class="sn-slot-team" scope="row"><span data-username="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span></th>${z.seasons
+              .map((y) => `<td class="sn-num">${r.bySeason[y] == null ? `<span class="sn-z sn-z-none">–</span>` : zeroCell(r.bySeason[y], max)}</td>`)
+              .join("")}<td class="sn-num">${zeroCell(r.total, maxTotal)}</td><td class="sn-num sn-opt sn-dim">${r.blankRate != null ? (100 * r.blankRate).toFixed(1) + "%" : "–"}</td></tr>`
+          )
+          .join("")}</tbody>
+      </table>
+    </div>`;
+  const byPos = `
+    <div class="sn-table-wrap">
+      <table class="sn-table sn-zero">
+        <thead><tr><th class="sn-slot-team">Manager</th>${z.positions.map((p) => `<th class="sn-num">${escapeHtml(p)}</th>`).join("")}<th class="sn-num">Total</th></tr></thead>
+        <tbody>${z.rows
+          .map((r) => `<tr><th class="sn-slot-team" scope="row"><span data-username="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span></th>${z.positions.map((p) => `<td class="sn-num">${zeroCell(r.counts[p] || 0, maxPos)}</td>`).join("")}<td class="sn-num">${zeroCell(r.total, maxTotal)}</td></tr>`)
+          .join("")}</tbody>
+      </table>
+    </div>`;
+  return (
+    snPanel("By Season", bySeason, { cls: "sn-slots-panel sn-zero-panel", side: "started players who scored exactly 0 · regular season" }) +
+    snPanel("By Position, All Seasons", byPos, { cls: "sn-slots-panel sn-zero-panel" })
+  );
+}
 
 function renderPositionTable(positionTable) {
   const t = SeasonData.slotTable(positionTable);
@@ -1685,6 +1776,8 @@ function renderSummary(s) {
     ${isTotal ? "" : renderPowerRankHistorySection(s.season)}
 
     ${snSection("sn-slots", "Points By Starting Slot", snPanel("", renderPositionTable(s.positionTable), { cls: "sn-slots-panel" }))}
+
+    ${isTotal ? snSection("sn-zero", "Zero-Point Starts", zeroStartsAllTimeHtml(s.zeroAllTime)) : v.zero ? snSection("sn-zero", "Zero-Point Starts", zeroStartsHtml(v.zero)) : ""}
 
     ${snSection("sn-extremes", "Season Extremes", extremes)}
 

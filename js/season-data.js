@@ -604,6 +604,124 @@ const SeasonData = (function () {
     return { weeks: standingsHistory.map((s) => s.week), lines, stories, teams: ids.length };
   }
 
+  // ---- zero-point starts ("blanks") -------------------------------------------------------------------
+
+  const ZERO_POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"];
+  const SLOT_POSITIONS = new Set(ZERO_POSITIONS);
+
+  // A starter's real position: the player directory's, else the lineup slot when it names one
+  // (a FLEX / SUPER_FLEX slot does not), else "?".
+  function positionOf(directory, playerId, slot) {
+    const p = directory && directory[playerId];
+    const pos = p && (p.position || (p.fantasy_positions || [])[0]);
+    if (pos === "DST") return "DEF";
+    if (pos) return pos;
+    return SLOT_POSITIONS.has(slot) ? slot : "?";
+  }
+  function nameOf(directory, playerId) {
+    const p = directory && directory[playerId];
+    if (!p) return String(playerId);
+    return [p.first_name, p.last_name].filter(Boolean).join(" ") || String(playerId);
+  }
+
+  /*
+    Every started player who scored exactly 0 in a finished regular-season week, per team, by the
+    player's position. An empty starting slot (Sleeper's "0") is counted on its own as Empty. Negative
+    scores (a kicker's missed kicks, a defense) are not blanks. Rows: most blanks first.
+      { positions, hasEmpty, rows: [{ rosterId, name, counts, empty, total, starts, list }], league }
+  */
+  function zeroStarts(seasonEntry, deep, directory, names) {
+    const league = (seasonEntry && seasonEntry.league) || {};
+    const start = playoffStartOf(league);
+    const slots = (league.roster_positions || []).filter((x) => x !== "BN" && x !== "IR" && x !== "TAXI");
+    const byRoster = new Map();
+    const rowFor = (rid) => {
+      if (!byRoster.has(rid)) {
+        byRoster.set(rid, { rosterId: rid, name: (names && names.get(rid)) || `Roster ${rid}`, counts: {}, starts: {}, empty: 0, total: 0, startsTotal: 0, list: [] });
+      }
+      return byRoster.get(rid);
+    };
+    ((deep && deep.weeks) || []).forEach((w) => {
+      if (start && w.week >= start) return;
+      (w.matchups || []).forEach((m) => {
+        if (!m.starters || !m.starters.length || m.matchup_id == null) return;
+        const row = rowFor(m.roster_id);
+        m.starters.forEach((pid, i) => {
+          if (!pid || pid === "0") {
+            row.empty += 1;
+            row.list.push({ week: w.week, empty: true, slot: slots[i] || "" });
+            return;
+          }
+          const pos = positionOf(directory, pid, slots[i]);
+          const pts = m.starters_points ? m.starters_points[i] : m.players_points ? m.players_points[pid] : null;
+          row.starts[pos] = (row.starts[pos] || 0) + 1;
+          row.startsTotal += 1;
+          if (pts === 0 || (pts == null && m.starters_points == null && m.players_points && !(pid in m.players_points))) {
+            row.counts[pos] = (row.counts[pos] || 0) + 1;
+            row.total += 1;
+            row.list.push({ week: w.week, playerId: pid, player: nameOf(directory, pid), position: pos, slot: slots[i] || "" });
+          }
+        });
+      });
+    });
+    if (names) names.forEach((_, rid) => rowFor(rid));
+    const rows = [...byRoster.values()];
+    rows.forEach((r) => {
+      r.list.sort((a, b) => a.week - b.week);
+      r.blankRate = r.startsTotal ? r.total / r.startsTotal : null;
+    });
+    rows.sort((a, b) => b.total + b.empty - (a.total + a.empty) || b.total - a.total || a.name.localeCompare(b.name));
+    const extra = [...new Set(rows.flatMap((r) => Object.keys(r.counts)))].filter((p) => !SLOT_POSITIONS.has(p)).sort();
+    const positions = [...ZERO_POSITIONS, ...extra];
+    const leagueCounts = {};
+    positions.forEach((p) => {
+      leagueCounts[p] = rows.reduce((t, r) => t + (r.counts[p] || 0), 0);
+    });
+    return {
+      positions,
+      hasEmpty: rows.some((r) => r.empty > 0),
+      rows,
+      league: { counts: leagueCounts, empty: rows.reduce((t, r) => t + r.empty, 0), total: rows.reduce((t, r) => t + r.total, 0) },
+      weeks: ((deep && deep.weeks) || []).filter((w) => !start || w.week < start).length,
+    };
+  }
+
+  // The same count across every Sleeper season, one row per manager (by Sleeper user id, named by
+  // their latest name): blanks per season, total, and blanks by position over all seasons.
+  function zeroStartsAllTime(seasonChain, deepSeasons, directory) {
+    const managers = new Map();
+    const seasons = [];
+    (seasonChain || []).forEach((entry, i) => {
+      const deep = deepSeasons && deepSeasons[i];
+      if (!entry || !deep) return;
+      const year = String(entry.league.season);
+      const userName = new Map((entry.users || []).map((u) => [u.user_id, u.display_name || u.username || u.user_id]));
+      const owner = new Map((entry.rosters || []).map((r) => [r.roster_id, r.owner_id]));
+      const names = new Map((entry.rosters || []).map((r) => [r.roster_id, userName.get(r.owner_id) || `Roster ${r.roster_id}`]));
+      const z = zeroStarts(entry, deep, directory, names);
+      if (!z.weeks) return;
+      seasons.push(year);
+      z.rows.forEach((r) => {
+        const key = owner.get(r.rosterId) || `${year}-${r.rosterId}`;
+        if (!managers.has(key)) managers.set(key, { key, name: r.name, bySeason: {}, counts: {}, total: 0, startsTotal: 0 });
+        const m = managers.get(key);
+        m.name = r.name;
+        m.bySeason[year] = r.total;
+        m.total += r.total;
+        m.startsTotal += r.startsTotal;
+        Object.entries(r.counts).forEach(([p, n]) => {
+          m.counts[p] = (m.counts[p] || 0) + n;
+        });
+      });
+    });
+    const rows = [...managers.values()];
+    rows.forEach((m) => {
+      m.blankRate = m.startsTotal ? m.total / m.startsTotal : null;
+    });
+    rows.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    return { seasons, rows, positions: ZERO_POSITIONS };
+  }
+
   return {
     abbr,
     recordOf,
@@ -623,5 +741,7 @@ const SeasonData = (function () {
     oddsBand,
     oddsGrid,
     bumpModel,
+    zeroStarts,
+    zeroStartsAllTime,
   };
 })();

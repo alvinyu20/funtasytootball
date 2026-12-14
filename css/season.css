@@ -411,6 +411,28 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
 .sn-mvp .sn-player { gap: 10px; }
 .sn-line-chart { margin-top: 4px; }
 
+/* ---- zero-point starts ---------------------------------------------------------------------------- */
+.sn-zero th, .sn-zero td { padding: 6px 5px; }
+.sn-zero .sn-num { text-align: center !important; }
+.sn-z { display: inline-grid; place-items: center; min-width: 40px; height: 30px; padding: 0 6px; font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; border-radius: 7px; }
+.sn-z-0 { color: var(--chalk-dim); font-weight: 400; background: rgba(20, 38, 28, 0.55); }
+.sn-z-none { color: var(--chalk-dim); font-weight: 400; }
+.sn-z-1 { color: var(--chalk); background: var(--heat-low); }
+.sn-z-2 { color: var(--chalk); background: #2C5F73; }
+.sn-z-3 { color: var(--turf-dark); background: var(--bad); }
+.sn-z-row { cursor: pointer; }
+.sn-z-row:hover th, .sn-z-row:hover td { background: rgba(232, 178, 61, 0.05); }
+.sn-z-caret { width: 16px; color: var(--chalk-dim); text-align: center; transition: transform 0.15s; }
+.sn-z-row.sn-open .sn-z-caret { transform: rotate(90deg); }
+.sn-z-more[aria-hidden="false"] { display: table-row; }
+.sn-z-more td { padding: 4px 10px 12px !important; background: rgba(20, 38, 28, 0.5); }
+.sn-z-list { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.sn-z-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; }
+.sn-z-item a { color: var(--chalk); text-decoration: none; }
+.sn-z-empty { margin: 4px 0; font-size: 13px; }
+.sn-z-foot th, .sn-z-foot td { font-family: var(--font-mono); font-size: 12px; color: var(--chalk-dim); border-top: 1px solid var(--turf-line); }
+.sn-zero-panel + .sn-zero-panel { margin-top: 14px; }
+
 /* my team, in the rows and cards this page draws */
 .page-season .sn-li.mine, .page-season .sn-inj-row.mine { background: rgba(232, 178, 61, 0.1); box-shadow: inset 3px 0 0 var(--gold); }
 .page-season .mine-name { color: var(--gold) !important; }
@@ -464,6 +486,15 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-g-team { font-size: 13px; max-width: 108px; overflow: hidden; text-overflow: ellipsis; }
   .sn-slot-team { max-width: 104px; overflow: hidden; text-overflow: ellipsis; font-size: 13px !important; }
   .sn-slot { min-width: 50px; padding: 4px 4px; }
+  .sn-zero .sn-opt { display: none; }
+  .sn-z { min-width: 26px; height: 26px; font-size: 12px; padding: 0 3px; border-radius: 6px; }
+  .sn-zero th, .sn-zero td { padding: 4px 1px; }
+  .sn-zero thead th { font-size: 9.5px; letter-spacing: 0.02em; }
+  .sn-zero .sn-slot-team { max-width: 84px; padding-left: 4px !important; padding-right: 4px !important; }
+  .sn-z-caret { display: none; }
+  .sn-zero-panel { padding-left: 6px !important; padding-right: 6px !important; }
+  .sn-z-more td { padding: 4px 6px 10px !important; }
+  .sn-z-list { flex-direction: column; gap: 6px; }
 
   .sn-bracket-side { grid-template-columns: minmax(0, 1fr); }
   .sn-bracket { grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 18px; }

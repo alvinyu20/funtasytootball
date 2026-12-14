@@ -169,3 +169,60 @@ test("a tied game is a T in the grid, not a loss", () => {
   const games = JSON.parse(runInLoadedContext(c, "JSON.stringify([...SeasonData.teamGames(__E__, __D__).entries()])"));
   assert.deepStrictEqual(games.map(([rid, g]) => [rid, g.map((x) => x.result).join("")]), [[1, "TW"], [2, "TL"]]);
 });
+
+// ---- zero-point starts --------------------------------------------------------------------------------
+
+test("zeroStarts: a started player on exactly 0 counts at his own position; negatives, bench players and playoff weeks do not; an empty slot counts as Empty", () => {
+  const c = loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "season-data.js"]);
+  c.__E__ = { league: { settings: { playoff_week_start: 3 }, roster_positions: ["QB", "WR", "FLEX", "K", "DEF", "BN"] } };
+  c.__DIR__ = { q: { position: "QB", first_name: "Q", last_name: "Back" }, w: { position: "WR", first_name: "Wide", last_name: "Out" }, t: { position: "TE", first_name: "Tight", last_name: "End" }, k: { position: "K", first_name: "Kick", last_name: "Er" }, SEA: { position: "DEF", first_name: "Seattle", last_name: "Seahawks" }, b: { position: "WR", first_name: "Bench", last_name: "Guy" } };
+  const m = (rid, starters, pts) => ({ roster_id: rid, matchup_id: 1, points: 50, starters, starters_points: pts, players: [...starters, "b"], players_points: { b: 0 } });
+  c.__D__ = {
+    weeks: [
+      // week 1: roster 1's WR and FLEX tight end both blank (the TE counts as a TE, not a FLEX); the kicker's -1 is not a blank; the benched 0 is ignored
+      { week: 1, matchups: [m(1, ["q", "w", "t", "k", "SEA"], [20, 0, 0, -1, 4]), m(2, ["q", "w", "t", "k", "SEA"], [10, 5, 5, 5, 5])] },
+      // week 2: roster 2 left its DEF slot empty and its defense... was not there; roster 1 clean
+      { week: 2, matchups: [m(1, ["q", "w", "t", "k", "SEA"], [1, 1, 1, 1, 1]), m(2, ["q", "w", "t", "k", "0"], [0, 3, 3, 3, 0])] },
+      // week 3 is a playoff week: not counted
+      { week: 3, matchups: [m(1, ["q", "w", "t", "k", "SEA"], [0, 0, 0, 0, 0]), m(2, ["q", "w", "t", "k", "SEA"], [0, 0, 0, 0, 0])] },
+    ],
+  };
+  const z = JSON.parse(runInLoadedContext(c, "JSON.stringify(SeasonData.zeroStarts(__E__, __D__, __DIR__, new Map([[1, 'alvin'], [2, 'beth']])))"));
+  assert.strictEqual(z.weeks, 2);
+  const row = (n) => z.rows.find((r) => r.name === n);
+  assert.deepStrictEqual(row("alvin").counts, { WR: 1, TE: 1 });
+  assert.strictEqual(row("alvin").total, 2);
+  assert.strictEqual(row("alvin").empty, 0);
+  assert.deepStrictEqual(row("alvin").list.map((x) => `${x.week} ${x.player} ${x.position}`), ["1 Wide Out WR", "1 Tight End TE"]);
+  assert.deepStrictEqual(row("beth").counts, { QB: 1 });
+  assert.strictEqual(row("beth").empty, 1, "the empty DEF slot");
+  assert.strictEqual(row("beth").list.find((x) => x.empty).slot, "DEF");
+  assert.strictEqual(row("alvin").startsTotal, 10, "two weeks of five starters");
+  assert.deepStrictEqual(z.league, { counts: { QB: 1, RB: 0, WR: 1, TE: 1, K: 0, DEF: 0 }, empty: 1, total: 3 });
+  assert.deepStrictEqual(z.rows.map((r) => r.name), ["alvin", "beth"], "most blanks first (2 + 0 against 1 + 1, then blanks alone)");
+});
+
+test("zeroStarts on the real 2026 season: sofarrsogood's receiver blanks are Ladd McConkey in weeks 4 and 9", () => {
+  const z = s2026("SeasonData.zeroStarts(__E__, __D__, __P__, new Map(S.standings.map((t) => [t.rosterId, t.teamName])))");
+  const sofar = z.rows.find((r) => r.name === "sofarrsogood");
+  const wr = sofar.list.filter((x) => x.position === "WR").map((x) => `${x.week} ${x.player}`);
+  assert.ok(wr.includes("4 Ladd McConkey") && wr.includes("9 Ladd McConkey"), wr.join(", "));
+  assert.strictEqual(z.rows.reduce((t, r) => t + r.total, 0), z.league.total);
+});
+
+test("zeroStartsAllTime: one row per manager across seasons, by season and by position, totals adding up", () => {
+  const c = loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "season-data.js"]);
+  const chain = [2025, 2026].map((y) => archive(y));
+  c.__C__ = chain.map((d) => ({ league: d.league, rosters: d.rosters, users: d.users, bracket: d.bracket }));
+  c.__DS__ = chain.map((d) => ({ weeks: d.weeks.filter(({ matchups }) => matchups.some((m) => (m.points || 0) > 0)) }));
+  c.__P__ = PLAYERS;
+  const z = JSON.parse(runInLoadedContext(c, "JSON.stringify(SeasonData.zeroStartsAllTime(__C__, __DS__, __P__))"));
+  assert.deepStrictEqual(z.seasons, ["2025", "2026"]);
+  for (const r of z.rows) {
+    assert.strictEqual(Object.values(r.bySeason).reduce((a, b) => a + b, 0), r.total, r.name);
+    assert.strictEqual(Object.values(r.counts).reduce((a, b) => a + b, 0), r.total, r.name);
+  }
+  const sofar = z.rows.find((r) => r.name === "sofarrsogood");
+  assert.ok(sofar && sofar.bySeason["2026"] >= 2);
+  assert.ok(z.rows.every((r, i) => i === 0 || z.rows[i - 1].total >= r.total), "most blanks first");
+});
