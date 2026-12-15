@@ -617,3 +617,14 @@ test("the page's tunable numbers are the ones the mockups were built around", ()
   assert.strictEqual(DraftData.HURT_MIN_INJ, 3);
   assert.strictEqual(DraftData.POSITIONS.join(), "QB,RB,WR,TE,K,DEF");
 });
+
+test("points: a graded pick shows his regular-season points (what the grade is built on), not the playoff-inclusive total", () => {
+  const c = setup();
+  const picks = [
+    pick({ owner: "u1", pickNo: 1, round: 1, player: "Playoff Hero", value: 150, typical: 60, grade: "S", points: 334.4, regularPoints: 291.5 }),
+    pick({ owner: "u2", pickNo: 2, round: 1, pickInRound: 2, player: "No Metrics Yet", value: 50, typical: 55, grade: "C", points: 120 }),
+  ];
+  c.__S__ = stats({ 2025: picks }, META);
+  const d = json(c, "DraftData.buildDraft(__S__, 2025).picks.map((p) => [p.player, p.points])");
+  assert.deepStrictEqual(d, [["Playoff Hero", 291.5], ["No Metrics Yet", 120]]);
+});

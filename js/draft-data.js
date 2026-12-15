@@ -75,7 +75,9 @@ const DraftData = (function () {
 
   // `facts` is this season's entry in draftSeasons (weeks played, whether injuries are on record).
   function shapePick(entry, manager, season, graded, facts) {
-    const points = entry.points || 0;
+    // Regular-season points (what the grade is built on), so a finished year's playoff games don't make a
+    // pick look better than his grade; falls back to the season total when Metrics didn't run.
+    const points = (entry.regularPoints != null ? entry.regularPoints : entry.points) || 0;
     // Metrics leaves a pick ungraded when the season is not over, or when he has no position or no peers to compare with
     const scored = graded && entry.ungraded === false && entry.value != null;
     const value = scored ? round(entry.value) : null;

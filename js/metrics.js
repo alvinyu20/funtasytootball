@@ -42,6 +42,10 @@ const Metrics = {
   // either way) in the same lineup era, and the share of those it beat sets
   // the letter. S+ is reserved for the best SPLUS_SHARE of all graded picks
   // in league history, by points over what the slot normally returns.
+  // Every draft is valued against the replacement level of the smallest league
+  // in the history (10 teams), so a bigger league's deeper replacement level
+  // does not inflate its picks: in 2026 (12 teams) it lifted every pick by
+  // about 8 points and every team's draft by about 130.
   PEER_SHARE: 0.12,
   PEER_FLOOR: 3,
   PEER_MIN: 8,
@@ -266,6 +270,7 @@ const Metrics = {
       started,
       matchupByRoster,
       pairsByWeek,
+      regTotals,
       replacement,
       replacementPerWeek,
       playoffGameWeeks,
@@ -323,9 +328,11 @@ const Metrics = {
   // A player's value over the regular season with the injury credit applied.
   //   value = Σ over healthy weeks (points − replacement/wk)
   //         + credit × (injured weeks) × max(0, his healthy surplus per game played)
-  playerValue(ctx, pid, position, credit) {
+  // `replacementPerWeek` overrides the season's own (draft grades pass one
+  // measured at a common league size).
+  playerValue(ctx, pid, position, credit, replacementPerWeek) {
     const c = credit == null ? Metrics.INJURY_CREDIT : credit;
-    const rw = ctx.replacementPerWeek[position];
+    const rw = (replacementPerWeek || ctx.replacementPerWeek)[position];
     if (rw == null) return null;
     let val = 0;
     let injuredWeeks = 0;
@@ -368,10 +375,12 @@ const Metrics = {
   gradeDrafts(ctxs) {
     const bySeason = new Map();
     const graded = [];
+    const referenceTeams = Metrics.draftReferenceTeams(ctxs);
     ctxs.forEach((ctx) => {
       const results = new Map();
       bySeason.set(ctx.season, results);
       const par = Metrics.parTable(ctx);
+      const draftReplacement = Metrics.replacementAtSize(ctx, referenceTeams);
       const ordered = [...ctx.picks].sort((a, b) => a.pick_no - b.pick_no);
       const posCount = {};
       ordered.forEach((pk) => {
@@ -414,7 +423,7 @@ const Metrics = {
           totalPoints: 0,
           superflex: ctx.superflex,
         };
-        const v = position ? Metrics.playerValue(ctx, pid, position) : null;
+        const v = position ? Metrics.playerValue(ctx, pid, position, null, draftReplacement) : null;
         if (v) {
           base.injuredWeeks = v.injuredWeeks;
           base.gamesPlayed = v.gamesPlayed;
@@ -476,6 +485,31 @@ const Metrics = {
       r.grade = "S+";
     });
     return { bySeason, splus };
+  },
+
+  // The league size every draft is valued at: the smallest league among the
+  // seasons being graded (10 for this league; 2026 onward is 12).
+  draftReferenceTeams(ctxs) {
+    const sizes = ctxs.filter((c) => c.regularComplete && c.numTeams > 0).map((c) => c.numTeams);
+    return sizes.length ? Math.min(...sizes) : null;
+  },
+
+  // Replacement level per regular-season week, measured as if the league had
+  // `teams` teams (the weakest player who would win a starting slot in a league
+  // that size). The season's own numbers when its size already matches.
+  replacementAtSize(ctx, teams) {
+    if (!teams || teams === ctx.numTeams || !ctx.regTotals || !ctx.regWeeks.length) return ctx.replacementPerWeek;
+    const starterPoints = DeepHistory._computeStarterPointsByPosition(ctx.league.roster_positions, teams, ctx.regTotals, ctx.playerDirectory);
+    const out = {};
+    Object.entries(starterPoints).forEach(([pos, list]) => {
+      if (!Metrics.KNOWN_POSITIONS.includes(pos) || !list.length) return;
+      out[pos] = Math.min(...list) / ctx.regWeeks.length;
+    });
+    // a position the smaller league never fills keeps the season's own level
+    Object.keys(ctx.replacementPerWeek).forEach((pos) => {
+      if (out[pos] == null) out[pos] = ctx.replacementPerWeek[pos];
+    });
+    return out;
   },
 
   // ----------------------------------------------------------
@@ -1138,6 +1172,7 @@ const Metrics = {
           p.valueOverSlot = r.valueOverSlot;
           p.injuredWeeks = r.injuredWeeks;
           p.gamesPlayed = r.gamesPlayed;
+          p.regularPoints = r.totalPoints; // regular season only, the points the grade is built on
           p.startedWeeks = r.startedWeeks;
           p.heldWeeks = r.heldWeeks;
           p.positionDraftRank = r.positionDraftRank;

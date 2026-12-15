@@ -593,3 +593,58 @@ test("gradeDrafts: a season whose regular season is over is graded before the ch
   const done = Metrics.gradeDrafts(hist.map((l) => prepare(l)));
   graded.bySeason.forEach((picks, season) => picks.forEach((p, n) => assert.strictEqual(done.bySeason.get(season).get(n).grade, p.grade, `${season} #${n}`)));
 });
+
+// ------------------------------------------------------------------
+// leagues of different sizes (2026 grew from 10 to 12 teams)
+// ------------------------------------------------------------------
+// The k-th player taken at each position scores the same in both leagues, so
+// the same talent sits at the same draft depth; only the league size differs.
+function sizedSeason(season, teams) {
+  const players = {};
+  const picks = [];
+  const ppg = {};
+  const byRoster = {};
+  const base = { QB: 24, RB: 18, WR: 16 };
+  ["QB", "RB", "WR"].forEach((pos, r) => {
+    for (let k = 1; k <= teams; k++) {
+      const pid = `${pos}${k}-${season}`;
+      const pickNo = r * teams + k;
+      players[pid] = { position: pos, name: `${pos}${k} ${season}` };
+      ppg[pid] = base[pos] - 1.5 * k;
+      picks.push({ pick_no: pickNo, round: r + 1, roster_id: k, player_id: pid, metadata: { position: pos } });
+      (byRoster[k] = byRoster[k] || []).push(pid);
+    }
+  });
+  return buildLeague({ season, teams, rosterPositions: ["QB", "RB", "WR", "BN"], players, picks, rosterOf: (rid) => byRoster[rid], pointsOf: (pid) => ppg[pid] });
+}
+
+test("draft value: a bigger league is valued at the smallest league's replacement level, so its picks are not inflated", () => {
+  const small = prepare(sizedSeason("2024", 4));
+  const big = prepare(sizedSeason("2025", 6));
+  // the bigger league's own replacement level is deeper (lower)...
+  assert.ok(big.replacementPerWeek.QB < small.replacementPerWeek.QB);
+  assert.strictEqual(Metrics.draftReferenceTeams([small, big]), 4);
+  // ...but measured at 4 teams it is the same as the 4-team league's
+  close(Metrics.replacementAtSize(big, 4).QB, small.replacementPerWeek.QB);
+  assert.strictEqual(Metrics.replacementAtSize(small, 4), small.replacementPerWeek);
+  const graded = Metrics.gradeDrafts([small, big]);
+  // the first QB taken is the same player-quality in both: same value
+  close(graded.bySeason.get("2025").get(1).value, graded.bySeason.get("2024").get(1).value);
+  // the 6-team league's own replacement level would have made him worth more
+  assert.ok(Metrics.playerValue(big, "QB1-2025", "QB").value > graded.bySeason.get("2025").get(1).value + 1);
+});
+
+test("draft value: one league size throughout changes nothing", () => {
+  const a = prepare(sizedSeason("2024", 4));
+  const b = prepare(sizedSeason("2025", 4));
+  const graded = Metrics.gradeDrafts([a, b]);
+  close(graded.bySeason.get("2025").get(1).value, Metrics.playerValue(b, "QB1-2025", "QB").value);
+});
+
+test("applyDraftGrades: carries the regular-season points the grade is built on", () => {
+  const history = [sizedSeason("2024", 4)];
+  const analysis = Metrics.analyze(history.map((l) => l.seasonEntry), history.map((l) => l.deep), history[0].playerDirectory, null);
+  const managers = [{ seasons: [{ season: "2024", draftPicks: [{ pickNo: 1, points: 999 }] }] }];
+  Metrics.applyDraftGrades(managers, analysis);
+  close(managers[0].seasons[0].draftPicks[0].regularPoints, 6 * 22.5);
+});
