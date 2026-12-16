@@ -1,10 +1,190 @@
 {
- "generatedAt": "2026-12-08T23:41:41.117Z",
+ "generatedAt": "2026-12-16T06:03:12.360Z",
  "asOf": {
   "season": "2026",
-  "week": 13
+  "week": 14
  },
  "events": [
+  {
+   "id": "points-titles",
+   "title": "Points Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "3",
+   "detail": "6 seasons",
+   "previous": {
+    "holder": "sofarrsogood",
+    "value": "2"
+   }
+  },
+  {
+   "id": "allplay-titles",
+   "title": "Overall Record Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "3",
+   "detail": "6 seasons",
+   "previous": {
+    "holder": "evangonnerman",
+    "value": "2"
+   }
+  },
+  {
+   "id": "most-allplay-wins-season",
+   "title": "Most Overall Wins in a Season",
+   "category": "seasons",
+   "categoryTitle": "Seasons",
+   "section": "Best Seasons",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "109",
+   "detail": "2026 · 10-4",
+   "previous": {
+    "holder": "yulovesyou",
+    "value": "90"
+   }
+  },
+  {
+   "id": "most-allplay-losses-season",
+   "title": "Most Overall Losses in a Season",
+   "category": "seasons",
+   "categoryTitle": "Seasons",
+   "section": "Lowlights",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "mayshisha",
+   "playerId": null,
+   "value": "115",
+   "detail": "2026 · 3-11",
+   "previous": {
+    "holder": "Alex",
+    "value": "101"
+   }
+  },
+  {
+   "id": "raw-season-pass_td",
+   "title": "Most Passing TDs in a Season",
+   "category": "players",
+   "categoryTitle": "Players & Lineups",
+   "section": "Team Raw Stats · Seasons",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "hmart92",
+   "playerId": null,
+   "value": "58",
+   "detail": "2026 · 14 weeks",
+   "previous": {
+    "holder": "artmane",
+    "value": "57"
+   }
+  },
+  {
+   "id": "costliest-trade-side",
+   "title": "Costliest Trade Side",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Trades",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "evangonnerman",
+   "playerId": null,
+   "value": "−1.93 W",
+   "detail": "2026 Wk 4 · got Ja'Marr Chase, sent Jameson Williams, Bo Nix, Bucky Irving",
+   "previous": {
+    "holder": "tduchow",
+    "value": "−1.22 W"
+   }
+  },
+  {
+   "id": "best-faab-acquisition",
+   "title": "Best FAAB Acquisition",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Waivers & FAAB",
+   "season": "2026",
+   "week": 14,
+   "kind": "took-over",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "+92.4",
+   "detail": "Jaxson Dart · 2025 Wk 3 · $6",
+   "previous": {
+    "holder": "sofarrsogood",
+    "value": "+97.5"
+   }
+  },
+  {
+   "id": "greatest-draft-pick",
+   "title": "Greatest Draft Pick",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "JoeSifBoreDough",
+   "playerId": null,
+   "value": "+156.8",
+   "detail": "Chuba Hubbard · 9.08 · 2026",
+   "previous": {
+    "holder": "sofarrsogood",
+    "value": "+123.8"
+   }
+  },
+  {
+   "id": "biggest-draft-bust",
+   "title": "Biggest Draft Bust",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Draft",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke",
+   "holder": "YuWillLose",
+   "playerId": null,
+   "value": "−109.7",
+   "detail": "Christian McCaffrey · 1.02 · 2024",
+   "previous": {
+    "holder": "artmane",
+    "value": "−109.4"
+   }
+  },
+  {
+   "id": "biggest-trade-heist",
+   "title": "Biggest Trade Heist",
+   "category": "front-office",
+   "categoryTitle": "Front Office",
+   "section": "Trades",
+   "season": "2026",
+   "week": 14,
+   "kind": "broke-own",
+   "holder": "artmane",
+   "playerId": null,
+   "value": "+2.68 W",
+   "detail": "2026 Wk 4 · got Jameson Williams, Bo Nix, Bucky Irving, sent Ja'Marr Chase",
+   "previous": {
+    "holder": "artmane",
+    "value": "+1.66 W"
+   }
+  },
   {
    "id": "best-position-season",
    "title": "Best Position Season",
@@ -904,186 +1084,6 @@
     "holder": "Dalton Schultz",
     "value": "0.0"
    }
-  },
-  {
-   "id": "top-half-streak",
-   "title": "Top-Half Streak",
-   "category": "streaks",
-   "categoryTitle": "Streaks & Milestones",
-   "section": "Weekly Streaks",
-   "season": "2025",
-   "week": 13,
-   "kind": "broke",
-   "holder": "yulovesyou",
-   "playerId": null,
-   "value": "10",
-   "detail": "10 weeks · 2025 Wk 4–13 · active",
-   "previous": {
-    "holder": "mayshisha",
-    "value": "9"
-   }
-  },
-  {
-   "id": "worst-faab-acquisition",
-   "title": "Worst FAAB Acquisition",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Waivers & FAAB",
-   "season": "2025",
-   "week": 13,
-   "kind": "broke",
-   "holder": "hmart92",
-   "playerId": null,
-   "value": "−16.0",
-   "detail": "Keenan Allen · 2025 Wk 1 · $25",
-   "previous": {
-    "holder": "yulovesyou",
-    "value": "−12.4"
-   }
-  },
-  {
-   "id": "raw-career-rec_yd",
-   "title": "Career Receiving Yards",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 12,
-   "kind": "broke",
-   "holder": "mayshisha",
-   "playerId": null,
-   "value": "23,878",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "YuWillLose",
-    "value": "23,569"
-   }
-  },
-  {
-   "id": "best-faab-acquisition",
-   "title": "Best FAAB Acquisition",
-   "category": "front-office",
-   "categoryTitle": "Front Office",
-   "section": "Waivers & FAAB",
-   "season": "2025",
-   "week": 12,
-   "kind": "broke",
-   "holder": "JoeSifBoreDough",
-   "playerId": null,
-   "value": "+80.4",
-   "detail": "Jaxson Dart · 2025 Wk 3 · $6",
-   "previous": {
-    "holder": "tduchow",
-    "value": "+78.6"
-   }
-  },
-  {
-   "id": "points-milestones",
-   "title": "Points Milestones",
-   "category": "streaks",
-   "categoryTitle": "Streaks & Milestones",
-   "section": "Milestone Wall",
-   "season": "2025",
-   "week": 11,
-   "kind": "broke",
-   "holder": "yulovesyou",
-   "playerId": null,
-   "value": "10,000 pts",
-   "detail": "first to reach it · 2025 Wk 11",
-   "previous": {
-    "holder": "mayshisha",
-    "value": "7,500 pts"
-   }
-  },
-  {
-   "id": "raw-career-rush_td",
-   "title": "Career Rushing TDs",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 10,
-   "kind": "broke",
-   "holder": "yulovesyou",
-   "playerId": null,
-   "value": "141",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "sofarrsogood",
-    "value": "138"
-   }
-  },
-  {
-   "id": "raw-career-rec_yd",
-   "title": "Career Receiving Yards",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Careers",
-   "season": "2025",
-   "week": 10,
-   "kind": "broke",
-   "holder": "YuWillLose",
-   "playerId": null,
-   "value": "23,217",
-   "detail": "6 seasons",
-   "previous": {
-    "holder": "mayshisha",
-    "value": "22,991"
-   }
-  },
-  {
-   "id": "raw-week-rush_yd",
-   "title": "Most Rushing Yards in a Week",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Team Raw Stats · Weeks",
-   "season": "2025",
-   "week": 10,
-   "kind": "broke-own",
-   "holder": "JoeSifBoreDough",
-   "playerId": null,
-   "value": "461",
-   "detail": "2025 Wk 10",
-   "previous": {
-    "holder": "JoeSifBoreDough",
-    "value": "447"
-   }
-  },
-  {
-   "id": "most-career-player-points",
-   "title": "Most Career Player Points",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Player Performances",
-   "season": "2025",
-   "week": 9,
-   "kind": "broke",
-   "holder": "Josh Allen",
-   "playerId": "4984",
-   "value": "1,807.4",
-   "detail": "83 weeks rostered",
-   "previous": {
-    "holder": "Patrick Mahomes",
-    "value": "1,787.7"
-   }
-  },
-  {
-   "id": "highest-te-starter",
-   "title": "Highest Scoring TE Starter",
-   "category": "players",
-   "categoryTitle": "Players & Lineups",
-   "section": "Starters by Position",
-   "season": "2025",
-   "week": 9,
-   "kind": "broke",
-   "holder": "Brock Bowers",
-   "playerId": "11604",
-   "value": "43.3",
-   "detail": "for yulovesyou · 2025 Wk 9",
-   "previous": {
-    "holder": "T.J. Hockenson",
-    "value": "39.9"
-   }
   }
  ],
  "reach": [
@@ -1095,11 +1095,11 @@
    "section": "Winning",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "699",
+   "current": "707",
    "holder": "yulovesyou",
-   "record": "708",
-   "gap": "9",
-   "ratio": 0.0127,
+   "record": "709",
+   "gap": "2",
+   "ratio": 0.0028,
    "primary": true
   },
   {
@@ -1110,11 +1110,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "evangonnerman",
-   "current": "18,327.6",
+   "current": "18,462.2",
    "holder": "yulovesyou",
-   "record": "18,703.3",
-   "gap": "375.8",
-   "ratio": 0.0201,
+   "record": "18,806.1",
+   "gap": "343.9",
+   "ratio": 0.0183,
    "primary": true
   },
   {
@@ -1140,11 +1140,26 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "tduchow",
-   "current": "18,132.7",
+   "current": "18,256.6",
    "holder": "yulovesyou",
-   "record": "18,703.3",
-   "gap": "570.6",
-   "ratio": 0.0305,
+   "record": "18,806.1",
+   "gap": "549.5",
+   "ratio": 0.0292,
+   "primary": false
+  },
+  {
+   "id": "career-wins",
+   "title": "Career Wins",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Winning",
+   "kind": "total",
+   "challenger": "evangonnerman",
+   "current": "93",
+   "holder": "yulovesyou",
+   "record": "96",
+   "gap": "3",
+   "ratio": 0.0313,
    "primary": false
   },
   {
@@ -1155,11 +1170,11 @@
    "section": "Scoring",
    "kind": "total",
    "challenger": "hmart92",
-   "current": "18,045.9",
+   "current": "18,149.0",
    "holder": "yulovesyou",
-   "record": "18,703.3",
-   "gap": "657.5",
-   "ratio": 0.0352,
+   "record": "18,806.1",
+   "gap": "657.1",
+   "ratio": 0.0349,
    "primary": false
   },
   {
@@ -1169,28 +1184,13 @@
    "categoryTitle": "Careers",
    "section": "Winning",
    "kind": "total",
-   "challenger": "JoeSifBoreDough",
+   "challenger": "evangonnerman",
    "current": "24",
    "holder": "sofarrsogood",
    "record": "25",
    "gap": "1",
    "ratio": 0.04,
    "primary": true
-  },
-  {
-   "id": "career-wins",
-   "title": "Career Wins",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Winning",
-   "kind": "total",
-   "challenger": "evangonnerman",
-   "current": "92",
-   "holder": "yulovesyou",
-   "record": "96",
-   "gap": "4",
-   "ratio": 0.0417,
-   "primary": false
   },
   {
    "id": "most-trades",
@@ -1208,6 +1208,21 @@
    "primary": true
   },
   {
+   "id": "high-score-weeks",
+   "title": "High-Score Weeks",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Scoring",
+   "kind": "total",
+   "challenger": "JoeSifBoreDough",
+   "current": "14",
+   "holder": "sofarrsogood",
+   "record": "15",
+   "gap": "1",
+   "ratio": 0.0667,
+   "primary": true
+  },
+  {
    "id": "playoff-appearances",
    "title": "Playoff Appearances",
    "category": "careers",
@@ -1238,6 +1253,51 @@
    "primary": false
   },
   {
+   "id": "allplay-titles",
+   "title": "Overall Record Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "kind": "total",
+   "challenger": "evangonnerman",
+   "current": "2",
+   "holder": "JoeSifBoreDough",
+   "record": "3",
+   "gap": "1",
+   "ratio": 0.3333,
+   "primary": true
+  },
+  {
+   "id": "points-titles",
+   "title": "Points Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "kind": "total",
+   "challenger": "yulovesyou",
+   "current": "2",
+   "holder": "JoeSifBoreDough",
+   "record": "3",
+   "gap": "1",
+   "ratio": 0.3333,
+   "primary": true
+  },
+  {
+   "id": "points-titles",
+   "title": "Points Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "kind": "total",
+   "challenger": "sofarrsogood",
+   "current": "2",
+   "holder": "JoeSifBoreDough",
+   "record": "3",
+   "gap": "1",
+   "ratio": 0.3333,
+   "primary": false
+  },
+  {
    "id": "regular-season-titles",
    "title": "Regular-Season Titles",
    "category": "careers",
@@ -1260,6 +1320,21 @@
    "section": "Hardware",
    "kind": "total",
    "challenger": "mayshisha",
+   "current": "2",
+   "holder": "yulovesyou",
+   "record": "3",
+   "gap": "1",
+   "ratio": 0.3333,
+   "primary": false
+  },
+  {
+   "id": "regular-season-titles",
+   "title": "Regular-Season Titles",
+   "category": "careers",
+   "categoryTitle": "Careers",
+   "section": "Hardware",
+   "kind": "total",
+   "challenger": "JoeSifBoreDough",
    "current": "2",
    "holder": "yulovesyou",
    "record": "3",
@@ -1307,171 +1382,6 @@
    "challenger": "JoeSifBoreDough",
    "current": "1",
    "holder": "artmane",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "most-last-place-finishes",
-   "title": "Most Last-Place Finishes",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "mayshisha",
-   "current": "1",
-   "holder": "artmane",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "allplay-titles",
-   "title": "Overall Record Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "yulovesyou",
-   "current": "1",
-   "holder": "evangonnerman",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": true
-  },
-  {
-   "id": "allplay-titles",
-   "title": "Overall Record Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "hmart92",
-   "current": "1",
-   "holder": "evangonnerman",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "allplay-titles",
-   "title": "Overall Record Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "sofarrsogood",
-   "current": "1",
-   "holder": "evangonnerman",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "allplay-titles",
-   "title": "Overall Record Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "mayshisha",
-   "current": "1",
-   "holder": "evangonnerman",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "allplay-titles",
-   "title": "Overall Record Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "YuWillLose",
-   "current": "1",
-   "holder": "evangonnerman",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "points-titles",
-   "title": "Points Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "tduchow",
-   "current": "1",
-   "holder": "yulovesyou",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": true
-  },
-  {
-   "id": "points-titles",
-   "title": "Points Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "hmart92",
-   "current": "1",
-   "holder": "yulovesyou",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "points-titles",
-   "title": "Points Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "evangonnerman",
-   "current": "1",
-   "holder": "yulovesyou",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "points-titles",
-   "title": "Points Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "mayshisha",
-   "current": "1",
-   "holder": "yulovesyou",
-   "record": "2",
-   "gap": "1",
-   "ratio": 0.5,
-   "primary": false
-  },
-  {
-   "id": "points-titles",
-   "title": "Points Titles",
-   "category": "careers",
-   "categoryTitle": "Careers",
-   "section": "Hardware",
-   "kind": "total",
-   "challenger": "YuWillLose",
-   "current": "1",
-   "holder": "yulovesyou",
    "record": "2",
    "gap": "1",
    "ratio": 0.5,
