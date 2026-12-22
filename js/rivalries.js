@@ -215,7 +215,7 @@ function tilesHtml(model) {
   const c = s.closest;
   return `
     <div class="riv-tile"><span class="rt-l">Playoffs</span><span class="rt-v">${poRecord}</span><span class="rt-s">${poSub}</span></div>
-    <div class="riv-tile"><span class="rt-l">Avg score</span><span class="rt-v good">${RivalriesData.fmt1(s.avgA)}</span><span class="rt-s">${esc(model.nameB)} ${RivalriesData.fmt1(s.avgB)}</span></div>
+    <div class="riv-tile"><span class="rt-l">Avg score</span><span class="rt-v${s.avgA > s.avgB ? " good" : s.avgA < s.avgB ? " bad" : ""}">${RivalriesData.fmt1(s.avgA)}</span><span class="rt-s">${esc(model.nameB)} ${RivalriesData.fmt1(s.avgB)}</span></div>
     <div class="riv-tile"><span class="rt-l">Avg margin</span><span class="rt-v${marginClass}">${RivalriesData.signed1(margin)}</span><span class="rt-s">per game, ${esc(model.labelA)} view</span></div>
     <div class="riv-tile"><span class="rt-l">Closest</span><span class="rt-v">${RivalriesData.fmt1(c.margin)}</span><span class="rt-s">${c.season} wk ${c.week}${c.isPlayoff ? " · playoffs" : ""}</span></div>`;
 }

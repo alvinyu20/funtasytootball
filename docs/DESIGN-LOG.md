@@ -19,7 +19,7 @@ Jump with `sed -n 'START,ENDp' docs/DESIGN-LOG.md`, or `grep -n '^## ' docs/DESI
 - **Power Rankings:** Power Rankings (L1883), Current-season Power Rank History (and From the Archives removed) (L2377), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Power Rankings Run Only When You Say So (L2493), Power Rank History Fixed, One-Line Power Rankings — 2026-10-28 (L2777)
 - **Record Book / Records page:** Record Book (L1968), Record dates, NEW badges and the timeline (Records page) (L2087), Latest Records (Home page) (L2102), Records in Reach (Home page) (L2121)
 - **Rivalries and Trades:** Trade History, Rivalries, Trophy Room & Standings Replay (L1814), Rivalries Page Redesign (from the mockup PDF) — 2026-10-30 (L2869)
-- **Look, motion, layout, photos:** Site-Wide UI Refresh — 2026-12-22 (search for the heading), Toot Effect: Fixed Overlap With the Wordmark (L694), Toot Effect Redesign (L707), Layout Round: Draft Width, Nav Drawer, Mobile-Compact Tables, Header Font (L889), Tier 2 Motion & Interactivity, Plus Dropdowns Everywhere (L1109), Tier 1 Motion & Interactivity — Charts, Numbers, Dropdowns (L1169), Bug Fixes & Mobile Polish (L1670), Player Photos, Everywhere Sensible (L1704), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Compact Layout Pass (Home, History, Teams) — 2026-10-28 (L2693)
+- **Look, motion, layout, photos:** Site-Wide UI Refresh — 2026-12-22 (search for the heading), Night Game Palette — 2026-12-22 (search for the heading), Toot Effect: Fixed Overlap With the Wordmark (L694), Toot Effect Redesign (L707), Layout Round: Draft Width, Nav Drawer, Mobile-Compact Tables, Header Font (L889), Tier 2 Motion & Interactivity, Plus Dropdowns Everywhere (L1109), Tier 1 Motion & Interactivity — Charts, Numbers, Dropdowns (L1169), Bug Fixes & Mobile Polish (L1670), Player Photos, Everywhere Sensible (L1704), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Compact Layout Pass (Home, History, Teams) — 2026-10-28 (L2693)
 - **Tests:** Automated Regression Tests, and Automating the Injuries Pipeline (L428), Test Suite Clean-Up — 2026-11-26 (L3143)
 - **Mixed fix rounds:** Second Round of Fixes + First Newsletter (L1401), Follow-up Fixes (L1435), Bug Fixes & Mobile Polish (L1670)
 - **Known limitations:** Known limitations / ideas for later (L3154)
@@ -3170,6 +3170,21 @@ Asked for: a sleeker look, 13 ideas approved together, on the current palette (A
 13. **Champion:** `championBannerHtml`. Home shows "Defending champ" in the header until this season's bracket has a winner, then a gold banner (with confetti once per visit) for the rest of the league year. History's Trophy Room opens with the newest champion.
 
 Year pills swipe sideways on a phone and keep the picked year in view.
+
+## Night Game Palette — 2026-12-22
+
+Alvin picked "Night Game" from three mockups (the others were Midnight, navy and violet, and Daylight, a light theme). It replaces turf green and gold everywhere. Yellow = good and blue = bad did not change.
+
+- **Surfaces:** page `--bg` #0B0E0D, `--card` #141918, `--line` #262D2B, `--line-strong` #39423F. These replace `--turf-dark`, `--turf-mid` and `--turf-line`. Tiles inside a card are 4% white.
+- **Text:** `--chalk` #F3F2ED, `--chalk-dim` #949E9A.
+- **Gold is saved for good or champion.** `--good` and `--gold` are both #FFB938. Selected pills, links, focus rings and "You" tags use the white `--accent`; bars with no good or bad side use the gray `--accent-dim`.
+- **Bad:** `--bad` #5AB0F2.
+- **Heat scales:** #1F4A66, #1B2221, #6B4C14, the same in `styles.css` and `js/utils.js`.
+- **Position chips:** QB is violet, because its old gold read as "good".
+- **MVP race:** only the leader's bars are gold.
+- **Rivalries:** the average score tile is gold or blue by who scores more. The records list is white, since "most even" is not good or bad.
+
+`tests/color-scheme.test.js` checks text contrast (4.5:1 or better), that selected and "you" styles are not gold, and that no turf green is left. Earlier sections name the old hexes and token names.
 
 ## Known limitations / ideas for later
 

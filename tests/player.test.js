@@ -290,7 +290,7 @@ test("careerArcSvg: 'all' mode plots free-agent stretches with a neutral gray ba
   const ctx = setup();
   const svg = ctx.careerArcSvg(fakePlayerWithFA(), "all");
   assert.ok(!svg.includes("UNOWNED"), "no text should be printed for an unowned stretch -- the legend already explains the gray band");
-  assert.ok(svg.includes('fill="#5A5A52" opacity="0.12"'), "the neutral gray band itself should still render, just without a text label");
+  assert.ok(svg.includes('fill="#55605C" opacity="0.12"'), "the neutral gray band itself should still render, just without a text label");
 });
 
 test("careerArcSvg: two consecutive narrow bands with long owner names get staggered onto different vertical positions", () => {

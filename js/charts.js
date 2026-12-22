@@ -333,7 +333,7 @@ const Charts = {
         const y = yFor(pt.y);
         const dir = ann.direction === "down" ? 1 : -1;
         const labelY = y + dir * 34;
-        const color = ann.color || "#E8B23D";
+        const color = ann.color || "#FFB938";
         const seriesAttr = escapeHtml(ann.seriesName);
         return `
       <line class="lc-annotation-connector" data-series="${seriesAttr}" x1="${x.toFixed(1)}" y1="${(y + dir * 6).toFixed(1)}" x2="${x.toFixed(

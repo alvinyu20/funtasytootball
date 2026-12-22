@@ -52,9 +52,9 @@ function interpolateColor(hexLow, hexHigh, t) {
 // and a dark neutral in the middle that melts into the panel so only the
 // extremes pull the eye. Same three hexes as --heat-low / --heat-mid /
 // --heat-high in styles.css (sampled from the lineup-slot mockup).
-const HEAT_LOW = "#336B7A";
-const HEAT_MID = "#1C4036";
-const HEAT_HIGH = "#7C5D31";
+const HEAT_LOW = "#1F4A66";
+const HEAT_MID = "#1B2221";
+const HEAT_HIGH = "#6B4C14";
 
 // Maps a value to a color scaled to that value's own min/max range — used
 // so each heatmap column is standardized independently rather than
@@ -221,9 +221,9 @@ function findPlayerIdByName(rawName, nameIndex) {
 // look different rather than sharing one color. Brighter than the heatmap
 // fills because the pill carries dark text instead of sitting behind light text.
 const GRADE_ORDER = ["S+", "S", "A", "B", "C", "D", "F"];
-const GRADE_BEST = "#F0A340";
-const GRADE_MID = "#BCC9C6";
-const GRADE_WORST = "#4EA8DD";
+const GRADE_BEST = "#FFB938";
+const GRADE_MID = "#C6CCC9";
+const GRADE_WORST = "#5AB0F2";
 const GRADE_SPLUS = "#FFD58A"; // S+ is its own, brighter gold: the outstanding picks in league history
 function gradeBadgeHtml(grade) {
   if (!grade) return "";

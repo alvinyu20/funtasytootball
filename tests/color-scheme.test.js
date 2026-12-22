@@ -18,8 +18,6 @@ const jsFiles = fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith("
 const IDENTITY = new Set([
   "#4F8F6B" /* --pos-wr, the WR color on the draft board */,
   "#8FBF9E" /* the mascot's toot puff */,
-  "#2F5A47" /* --odds-s1 and #4A5E39 --odds-s5: the low end of the finish-probability grid's ramp (how likely, not good or bad) */,
-  "#4A5E39",
 ]);
 const CATEGORICAL_PALETTE_FILES = new Set(["charts.js"]); // team line colors: a different team, a different color
 
@@ -77,8 +75,8 @@ test("Seasons: good is the yellow token and bad the blue one, in every shaded th
   assert.match(css, /\.sn-tone-bad \{ color: var\(--bad\); \}/);
   assert.match(css, /\.sn-slot-best \{ background: var\(--good\); \}/, "a slot column's best is yellow");
   assert.match(css, /\.sn-slot-worst \{ background: var\(--bad\); \}/, "and its worst is blue");
-  assert.match(css, /\.sn-g-top \{ color: var\(--turf-dark\); background: var\(--good\);/, "the week's top score is yellow");
-  assert.match(css, /\.sn-g-low \{ color: var\(--turf-dark\); background: var\(--bad\);/, "the week's lowest is blue");
+  assert.match(css, /\.sn-g-top \{ color: var\(--bg\); background: var\(--good\);/, "the week's top score is yellow");
+  assert.match(css, /\.sn-g-low \{ color: var\(--bg\); background: var\(--bad\);/, "the week's lowest is blue");
   assert.match(css, /\.sn-luck-2 \{ background: var\(--good\);/, "very lucky is yellow");
   assert.match(css, /\.sn-luck-m2 \{ background: var\(--bad\);/, "very unlucky is blue");
 });
@@ -89,8 +87,8 @@ test("Draft: a steal is yellow and a costly pick is blue, from the shared tokens
   assert.match(css, /\.dr-tone-bad:not\(\.dr-tile\) \{ color: var\(--bad\); \}/);
   assert.match(css, /\.dr-tile\.dr-tone-good \.dr-tile-main \{ color: var\(--good\); \}/);
   assert.match(css, /\.dr-tile\.dr-tone-bad \.dr-tile-main \{ color: var\(--bad\); \}/);
-  assert.match(css, /\.page-draft \.gr-S \{ background: #F0A340;/, "an S is the good yellow");
-  assert.match(css, /\.page-draft \.gr-F \{ background: #2E6794;/, "an F is a blue, never red");
+  assert.match(css, /\.page-draft \.gr-S \{ background: #FFB938;/, "an S is the good yellow");
+  assert.match(css, /\.page-draft \.gr-F \{ background: #2A6396;/, "an F is a blue, never red");
   assert.match(css, /\.page-draft \.gr-Splus \{ background: #FFD58A;/, "an S+ is the brighter gold the Teams and Seasons pages use");
 });
 
@@ -103,8 +101,8 @@ test("no green or red left in the page scripts (the team line palette in charts.
 
 test("good and bad are one pair of tokens, and every good/bad style uses them", () => {
   const css = read("css/styles.css");
-  assert.match(css, /--good: #F0A340;/);
-  assert.match(css, /--bad: #4EA8DD;/);
+  assert.match(css, /--good: #FFB938;/);
+  assert.match(css, /--bad: #5AB0F2;/);
   assert.match(css, /\.luck-positive \{ color: var\(--good\);/);
   assert.match(css, /\.luck-negative \{ color: var\(--bad\);/);
   assert.match(css, /\.matchup-status\.st-progress \{ color: var\(--good\); \}/);
@@ -136,4 +134,37 @@ test("playoff odds chart callouts: clinched is the good color and eliminated is 
   const src = read("js/season.js");
   assert.match(src, /Clinched — Wk \$\{i \+ 1\}`, color: "var\(--good\)"/);
   assert.match(src, /Eliminated — Wk \$\{i \+ 1\}`, color: "var\(--bad\)"/);
+});
+
+// ---- Night Game: near-black, white text, gold saved for what is good ----
+const token = (name) => read("css/styles.css").match(new RegExp(`--${name}: (#[0-9A-F]{6});`))[1];
+const lum = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+test("every text color is readable on the page and on a card (4.5:1 or better)", () => {
+  for (const name of ["chalk", "chalk-dim", "accent", "gold", "good", "bad"]) {
+    for (const surface of ["bg", "card"]) assert.ok(contrast(token(name), token(surface)) >= 4.5, `${name} on ${surface}`);
+  }
+  for (const fill of ["accent", "good", "bad"]) assert.ok(contrast(token("bg"), token(fill)) >= 4.5, `dark text on ${fill}`);
+});
+
+test("gold means good or champion: what is selected, linked or yours uses the white accent", () => {
+  const css = ["styles", "draft", "rivalries", "season"].map((n) => read(`css/${n}.css`)).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  const golden = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/var\(--(gold|good)(-dim)?\)|rgba\(255, 184, 56/.test(m[2])) continue;
+    for (const sel of m[1].split(",").map((s) => s.trim())) {
+      if (/pill\.(on|active)|\.nav-|\.tab-item|chart-tab|\.dr-(year|tab|pill|ychip)\.active|you-tag|mt-you|dr-you|tr\.mine|mine-name|eyebrow|:focus-visible|^a$/.test(sel) && !/hot-rivalry/.test(sel)) golden.push(sel);
+    }
+  }
+  assert.deepStrictEqual(golden, []);
+});
+
+test("no turf green left over: neutral surfaces are gray, and the two heat scales match", () => {
+  for (const n of ["styles", "draft", "rivalries", "season"]) assert.ok(!/turf-(dark|mid|line)|#14261C|#1F3B2C|#2A4A36/i.test(read(`css/${n}.css`)), n);
+  const utils = read("js/utils.js");
+  for (const [name, js] of [["heat-low", "HEAT_LOW"], ["heat-mid", "HEAT_MID"], ["heat-high", "HEAT_HIGH"]]) assert.ok(utils.includes(`${js} = "${token(name)}"`), name);
 });

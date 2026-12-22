@@ -32,7 +32,7 @@ const CAREER_SORTS = [
 ];
 
 // Titles by Owner: the leader is yellow, everyone after that a step lighter in blue.
-const TITLE_SEGMENT_COLORS = ["#F0A340", "#4EA8DD", "#7DBFE6", "#A8D3EE", "#CBE4F4"];
+const TITLE_SEGMENT_COLORS = ["#FFB938", "#5AB0F2", "#86C5F5", "#ADD8F8", "#CDE7FB"];
 
 function histIsMine(key) {
   return typeof MyTeam !== "undefined" && !!MyTeam.get() && MyTeam.isMine(key);

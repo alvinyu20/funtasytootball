@@ -608,7 +608,7 @@ function careerArcSvg(player, mode) {
     const x0 = Math.max(padL, x(cursor) - step / 2);
     const x1 = Math.min(W - padR, x(end) + step / 2);
     const bandW = x1 - x0;
-    const color = span ? ownerColors.get(span.ownerId) : "#5A5A52";
+    const color = span ? ownerColors.get(span.ownerId) : "#55605C";
     bandsHtml += `<rect x="${x0.toFixed(1)}" y="${padT}" width="${bandW.toFixed(1)}" height="${innerH}" fill="${color}" opacity="0.12"></rect>`;
     // A free-agent stretch keeps the neutral gray band but gets no text
     // label at all -- the legend already explains what an unlabeled
@@ -635,8 +635,8 @@ function careerArcSvg(player, mode) {
 
   let gridHtml = "";
   for (let v = 0; v <= yMax; v += 5) {
-    gridHtml += `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" stroke="#2A4A36" stroke-width="1" opacity="${v === 0 ? 0.85 : 0.5}"></line>`;
-    gridHtml += `<text x="${padL - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#9BAE9F">${v}</text>`;
+    gridHtml += `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" stroke="#262D2B" stroke-width="1" opacity="${v === 0 ? 0.85 : 0.5}"></line>`;
+    gridHtml += `<text x="${padL - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#949E9A">${v}</text>`;
   }
 
   // Same "computed against the visible sequence" reasoning as the
@@ -649,9 +649,9 @@ function careerArcSvg(player, mode) {
     let end = sCursor;
     while (end + 1 < visible.length && visible[end + 1].season === season) end++;
     if (sCursor > 0) {
-      xAxisHtml += `<line x1="${x(sCursor).toFixed(1)}" y1="${padT}" x2="${x(sCursor).toFixed(1)}" y2="${(padT + innerH).toFixed(1)}" stroke="#EDEAE0" stroke-width="1" stroke-dasharray="3,3" opacity="0.25"></line>`;
+      xAxisHtml += `<line x1="${x(sCursor).toFixed(1)}" y1="${padT}" x2="${x(sCursor).toFixed(1)}" y2="${(padT + innerH).toFixed(1)}" stroke="#F3F2ED" stroke-width="1" stroke-dasharray="3,3" opacity="0.25"></line>`;
     }
-    xAxisHtml += `<text x="${x(sCursor).toFixed(1)}" y="${padT + innerH + 18}" font-family="Inter, sans-serif" font-size="10" fill="#9BAE9F">${escapeHtml(String(season))}</text>`;
+    xAxisHtml += `<text x="${x(sCursor).toFixed(1)}" y="${padT + innerH + 18}" font-family="Inter, sans-serif" font-size="10" fill="#949E9A">${escapeHtml(String(season))}</text>`;
     sCursor = end + 1;
   }
 
@@ -660,14 +660,14 @@ function careerArcSvg(player, mode) {
 
   let dotsHtml = "";
   visible.forEach((w, idx) => {
-    const color = w.span ? ownerColors.get(w.span.ownerId) : "#5A5A52";
+    const color = w.span ? ownerColors.get(w.span.ownerId) : "#55605C";
     const isHigh = highKey && seasonWeekKey(w.season, w.week) === highKey;
     const cx = x(idx).toFixed(1);
     const cy = y(w.points).toFixed(1);
     if (isHigh) {
-      dotsHtml += `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#EDEAE0" stroke-width="2" opacity="0.85"></circle>`;
+      dotsHtml += `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#F3F2ED" stroke-width="2" opacity="0.85"></circle>`;
     }
-    dotsHtml += `<circle cx="${cx}" cy="${cy}" r="${isHigh ? 5.5 : 4}" fill="${w.started ? color : "#14261C"}" stroke="${color}" stroke-width="1.5"><title>${escapeHtml(
+    dotsHtml += `<circle cx="${cx}" cy="${cy}" r="${isHigh ? 5.5 : 4}" fill="${w.started ? color : "#0B0E0D"}" stroke="${color}" stroke-width="1.5"><title>${escapeHtml(
       String(w.season)
     )} Wk ${w.week}: ${w.points.toFixed(1)} pts (${w.started ? "started" : "benched"})</title></circle>`;
   });
@@ -680,7 +680,7 @@ function careerArcSvg(player, mode) {
           ${bandsHtml}
           ${gridHtml}
           ${xAxisHtml}
-          <path fill="none" stroke="#EDEAE0" stroke-width="1.5" opacity="0.6" d="${linePath}"></path>
+          <path fill="none" stroke="#F3F2ED" stroke-width="1.5" opacity="0.6" d="${linePath}"></path>
           ${dotsHtml}
         </svg>
       </div>

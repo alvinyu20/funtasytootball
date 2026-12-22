@@ -381,7 +381,7 @@ function teamsSeasonsHtml(name, rows) {
   return `
     <div class="panel">
       <div class="tm-sbs-head" aria-hidden="true">
-        <span>Year</span><span>Finish</span><span>Record</span><span>Points per game · for (gold), against (sage)</span><span>Vs everyone</span>
+        <span>Year</span><span>Finish</span><span>Record</span><span>Points per game · for (gold), against (gray)</span><span>Vs everyone</span>
         <span class="tm-luck-head"><i>Unlucky</i><i>Luck</i><i>Lucky</i></span>
       </div>
       <ol class="tm-sbs-rows">${rows.map((r) => teamsSeasonRowHtml(r, scale)).join("")}</ol>

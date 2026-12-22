@@ -88,7 +88,7 @@ test("titlesBarHtml: a segment per champion sized by titles, the leader yellow a
   ctx.__chain[0].bracket[0] = { r: 3, m: 7, p: 1, t1: 2, t2: 1, w: 2, l: 1 }; // bob 2020, alice 2019 + 2021
   const out = html(ctx, `return titlesBarHtml(HistoryData.titlesByOwner(ledger))`);
   const segs = [...out.matchAll(/class="tb-seg" style="flex-grow:(\d+);background:(#[0-9A-F]{6})"/g)].map((m) => [m[1], m[2]]);
-  assert.deepStrictEqual(segs, [["2", "#F0A340"], ["1", "#4EA8DD"]]);
+  assert.deepStrictEqual(segs, [["2", "#FFB938"], ["1", "#5AB0F2"]]);
   assert.match(out, /tb-name">alice · 2</);
   assert.match(out, /tb-name">bob</, "one title: just the name");
 });

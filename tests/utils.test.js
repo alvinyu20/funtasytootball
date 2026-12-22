@@ -55,9 +55,9 @@ test("heatColor: the lowest value in range gets the blue end of the scale, the h
   assert.ok(lb > lr, "the low end of the default scale should be blue-dominant");
   assert.ok(hr > hb, "the high end of the default scale should be yellow-dominant");
   // exactly the site's three scale colors at the ends and in the middle
-  assert.deepStrictEqual(channels(heatColor(0, 0, 100)).slice(0, 3), [0x33, 0x6b, 0x7a]);
-  assert.deepStrictEqual(channels(heatColor(50, 0, 100)).slice(0, 3), [0x1c, 0x40, 0x36]);
-  assert.deepStrictEqual(channels(heatColor(100, 0, 100)).slice(0, 3), [0x7c, 0x5d, 0x31]);
+  assert.deepStrictEqual(channels(heatColor(0, 0, 100)).slice(0, 3), [0x1f, 0x4a, 0x66]);
+  assert.deepStrictEqual(channels(heatColor(50, 0, 100)).slice(0, 3), [0x1b, 0x22, 0x21]);
+  assert.deepStrictEqual(channels(heatColor(100, 0, 100)).slice(0, 3), [0x6b, 0x4c, 0x14]);
 });
 
 test("heatColor: a middle value lands on the dark neutral, so only the extremes pull the eye", () => {
@@ -67,7 +67,7 @@ test("heatColor: a middle value lands on the dark neutral, so only the extremes 
 
 test("heatColor: a value a quarter of the way up sits between the blue end and the neutral", () => {
   const [, , b] = channels(heatColor(25, 0, 100));
-  assert.ok(b > 0x36 && b < 0x7a, `blue channel ${b} should be between the neutral and the blue end`);
+  assert.ok(b > 0x21 && b < 0x66, `blue channel ${b} should be between the neutral and the blue end`);
 });
 
 test("heatColor: swapping the low/high hex arguments inverts which end is 'good' -- used for metrics like Rank where lower is better", () => {
@@ -82,14 +82,14 @@ test("heatColor: swapping the low/high hex arguments inverts which end is 'good'
 
 test("divergingHeatColor: zero is the neutral, +limit is the full yellow, -limit the full blue, and it saturates beyond the limit", () => {
   const rgb = (c) => c.match(/\d+/g).map(Number);
-  assert.deepStrictEqual(rgb(divergingHeatColor(0, 10)), [0x1c, 0x40, 0x36]);
-  assert.deepStrictEqual(rgb(divergingHeatColor(10, 10)), [0x7c, 0x5d, 0x31]);
-  assert.deepStrictEqual(rgb(divergingHeatColor(-10, 10)), [0x33, 0x6b, 0x7a]);
+  assert.deepStrictEqual(rgb(divergingHeatColor(0, 10)), [0x1b, 0x22, 0x21]);
+  assert.deepStrictEqual(rgb(divergingHeatColor(10, 10)), [0x6b, 0x4c, 0x14]);
+  assert.deepStrictEqual(rgb(divergingHeatColor(-10, 10)), [0x1f, 0x4a, 0x66]);
   assert.deepStrictEqual(rgb(divergingHeatColor(25, 10)), rgb(divergingHeatColor(10, 10)), "beyond +limit stays at the full yellow");
   assert.deepStrictEqual(rgb(divergingHeatColor(-99, 10)), rgb(divergingHeatColor(-10, 10)), "beyond -limit stays at the full blue");
   const [r5] = rgb(divergingHeatColor(5, 10));
   const [r0] = rgb(divergingHeatColor(0, 10));
-  assert.ok(r5 > r0 && r5 < 0x7c, "half-way up is between the neutral and the full yellow");
+  assert.ok(r5 > r0 && r5 < 0x6b, "half-way up is between the neutral and the full yellow");
 });
 
 test("the site's heat scale in utils.js is the same trio as the CSS tokens", () => {
