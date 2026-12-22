@@ -16,10 +16,10 @@ A stats and history site for Alvin's 12-team Sleeper league (he is the commissio
 1. Edit. After any `js/` or `css/` edit: `npm run stamp`.
 2. While working, run only the tests that touch your files: `node --test tests/season-data.test.js`.
 3. Look at the changed pages in a real browser at 390 px and 1280 px: no script errors, no sideways scroll. Measure before changing sizes.
-4. `npm test` (about 8 s), and `npm run rehearse` (about 2 min) if pages or dates are involved.
+4. `npm test` (about 8 s), and `npm run rehearse` (about a minute and a half) if pages or dates are involved.
 5. `git push origin HEAD:ship`. The Ship workflow puts the work on the newest `main`, runs both again, and only then publishes. If it fails, the live site is untouched. A branch named `ship-anything` works too; the workflow deletes it when done.
 
-Push straight to `main` only for `.github/workflows/` changes GitHub refuses from the Ship workflow, and run step 4 first. A direct push is live before its tests finish. Alvin wants changes shipped from here, not sent as zips.
+A direct push to `main` is live before its tests finish, so don't, workflow files included. Alvin wants changes shipped from here, not sent as zips.
 
 ## Season rehearsal
 `npm run rehearse` opens all ten pages in Chrome at every stage of a season, pre-draft to next year's league (`tests/rehearsal/stages.js`). Anything that depends on the week, the league status or the bracket must pass it. New situation? Add a stage.
