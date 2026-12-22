@@ -1,9 +1,9 @@
 # Architecture and file map
 
-Purpose: where everything lives and what feeds what, so an agent can open the right file first. Checked against the repo on 2026-12-15. Start from `CLAUDE.md`.
+Purpose: where everything lives and what feeds what, so an agent can open the right file first. Checked against the repo on 2026-12-22. Start from `CLAUDE.md`.
 
 ## Runtime model
-- Static files served by GitHub Pages from `main`. No build, no bundler, no npm dependencies (`package.json` only holds `test` and `stamp` scripts).
+- Static files served by GitHub Pages from `main`. No build, no bundler, no npm dependencies (`package.json` only holds the `test`, `rehearse` and `stamp` scripts).
 - Each page loads its scripts with plain `<script src="js/...?v=hash">` tags; every file declares globals (`const DeepHistory = {...}`, `function escapeHtml`) that later files use. No ES modules.
 - The browser reads the season in progress live from Sleeper (`https://api.sleeper.app/v1`, via `js/sleeper-api.js`) and finished seasons from `data/sleeper-archive/` (a saved season is trusted only once its copy says `complete`). Precomputed files in `data/` cover what can't be done live (Power Rankings with hand-typed ROS ranks, injuries, records history, raw box-score stats, player ownership).
 - `fetchJsonSafe` (in `js/utils.js`) fetches `data/` files with `cache: "no-cache"`; JS/CSS URLs carry a content hash (`npm run stamp`). Player directory is cached in `localStorage` up to a week, a live-fetched finished season up to a day.
@@ -28,9 +28,9 @@ All pages use `css/styles.css` (theme variables in `:root`). Nav links are ident
 
 ## js/ modules
 - `config.js` — LEAGUE_ID (current season only; older seasons found through `previous_league_id`), every `data/` path, LAST_FANTASY_WEEK.
-- `utils.js` — HTML escaping, formatting (`luckBadge`, `num1`, `signed1`), `fetchJsonSafe`, `freshnessChipHtml`, heat colors, player photo helpers.
+- `utils.js` — HTML escaping, formatting (`luckBadge`, `num1`, `signed1`), `isLeagueLive`, `fetchJsonSafe`, `freshnessChipHtml`, heat colors, player photo helpers.
 - `nav.js` — drop-downs in the wide top bar; below 1000px the same links as a sheet opened from the tab bar's More button. `ui.js` — swaps avatar letters for Sleeper pictures, removes loading placeholders (or turns them into "Not available right now" on an error), grows bars and counts numbers up once per panel, champion confetti. `my-team.js` — "My team" picker saved in localStorage; highlights that manager everywhere.
-- `sleeper-api.js` — all Sleeper requests, season chain, archive fallback, slim player directory.
+- `sleeper-api.js` — all Sleeper requests, `seasonClock` (one week count for the whole season), season chain, archive fallback, slim player directory.
 - `deep-history.js` — loads every season's weeks, lineups, transactions and drafts; computes career, season and league stats (`computeStats`, `completedThroughWeek`, `luckPercent`).
 - `metrics.js` — `Metrics.analyze` / `prepareSeason`: draft grades (`applyDraftGrades`), MVP and MVP race, Champion's Ace, wire value, trade verdicts, injury luck, steals/busts/cursed.
 - `manual-history.js` — ESPN-era (2015–2019) `data/manual-history.json` into the shapes the Sleeper-era renderers expect (season cards, brackets, career totals, all-play Luck when `overallRecord` exists).
@@ -72,9 +72,15 @@ All pages use `css/styles.css` (theme variables in `:root`). Nav links are ident
 
 Sizes to respect: `sleeper-archive/players.json` 14 MB, `player-index.json` 3 MB, each season archive ~400 KB, `players-slim.json` ~430 KB. Query them with `node -e`/`python3`, don't read them.
 
-## Workflow order on Tuesdays (UTC)
-09:00 injuries → 10:00 Sleeper backup + fast data, then player index → 11:00 team raw stats → 12:30 records feed (needs the new week in the archive). Power Rankings run only on a push of `data/team-strength.json` to `main` or a manual run. Each workflow uses Node 24, checks out `github.ref`, and commits only if its files changed.
+## .github/
+- `workflows/weekly-update.yml` — Tuesdays 10:17 UTC or by hand. Calls, in order: `update-injuries.yml` → `sleeper-data-pipeline.yml` (backup, fast-load files, player index) → `build-team-raw-stats.yml` → `build-records-feed.yml` → `tests.yml`. Each can also be run on its own. A failed injury step doesn't stop the rest; a failed backup does.
+- `workflows/update-power-rankings.yml` — on a push of `data/team-strength.json` to `main`, or by hand.
+- `workflows/ship.yml` — on a push to `ship` or `ship-*`: rebase on `main`, `npm test`, `npm run rehearse`, then move `main` and delete the branch.
+- `workflows/tests.yml` — the same two checks on direct pushes to `main` (not data-only ones), on pull requests, by hand, and as the weekly update's last step.
+- `commit-data.sh` — how every data workflow saves: commits only a change, retries on top of someone else's push.
 
 ## tests/
-- Node built-in runner (`node --test`), 54 `*.test.js` files. `helpers/site-env.js` loads real `js/` files into a vm (`loadSiteModules([...])`); `KNOWN_EXPORTS` lists `const` globals promoted to the context. Fixtures: `helpers/*-fixture.js`, frozen Power Rankings JSON for Weeks 1–7.
-- Guard tests worth knowing: `asset-versions` (stamps fresh), `update-power-rankings` (no schedule on that workflow, trigger list), `layout-and-nav`, `fresh-home` (no builder words on pages), `color-scheme`, `compact-layout`.
+- `*.test.js` — Node's built-in runner. `helpers/site-env.js` loads real `js/` files into a vm (`loadSiteModules([...])`); `KNOWN_EXPORTS` lists the `const` globals promoted to the context. Made-up leagues in `helpers/*-fixture.js`.
+- `fixtures/` — the real 2026 season, Power Rankings snapshot and extras, frozen after Week 14.
+- `rehearsal/` — `stages.js` builds each point of a season from the fixtures; `run.js` serves the site locally with Sleeper's answers replaced and opens every page in Chrome. `npm run rehearse -- --stage=… --page=… --shots=dir`.
+- Guard tests worth knowing: `asset-versions` (stamps), `workflows` (one schedule, step order, the gate), `docs` (notes stay short and true), `layout-and-nav`, `fresh-home` (no builder words), `color-scheme`, `ui-polish`.

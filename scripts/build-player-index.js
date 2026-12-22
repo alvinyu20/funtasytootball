@@ -27,7 +27,7 @@
     node scripts/build-player-index.js
 
   Also runs automatically on a schedule via
-  .github/workflows/build-player-index.yml.
+  .github/workflows/sleeper-data-pipeline.yml.
 
   Node 18+ required (built-in global fetch — no dependencies).
 */

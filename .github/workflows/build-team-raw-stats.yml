@@ -4,13 +4,12 @@ name: Build Team Raw Stats
 # yards, receptions, TDs...) behind the "Team Raw Stats" records on the
 # Records page. Run it once by hand after first deploying (Actions tab ->
 # "Build Team Raw Stats" -> Run workflow) and those records fill in. After
-# that it refreshes every Tuesday, after the weekend's games are final and
-# an hour after the Sleeper backup (sleeper-data-pipeline.yml) has saved
-# the new week's matchups, which this script reads.
+# that weekly-update.yml refreshes it every Tuesday, once the Sleeper backup
+# (sleeper-data-pipeline.yml) has saved the new week's matchups, which this
+# script reads.
 on:
-  schedule:
-    - cron: "0 11 * * 2"
-  workflow_dispatch: {}
+  workflow_call: {} # weekly-update.yml runs it every Tuesday, in order with the others
+  workflow_dispatch: {} # the Run workflow button in the Actions tab, for this step on its own
 
 permissions:
   contents: write # needed to commit the regenerated data/team-raw-stats.json back to the repo
@@ -33,13 +32,4 @@ jobs:
         run: node scripts/build-team-raw-stats.js
 
       - name: Commit and push if data/team-raw-stats.json changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/team-raw-stats.json
-          if git diff --staged --quiet; then
-            echo "No changes to data/team-raw-stats.json — nothing to commit."
-          else
-            git commit -m "Update team raw stats [automated]"
-            git push
-          fi
+        run: .github/commit-data.sh "Update team raw stats" data/team-raw-stats.json

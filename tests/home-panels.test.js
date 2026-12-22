@@ -98,9 +98,14 @@ test("My Team card: bye week, and 'You are X-Y against…' once the all-time his
   assert.ok(card.includes("You are 3-6 against theirname all-time."), card);
   run(ctx, `HOME.h2h = { rec: new Map([[__a, new Map()]]), name: new Map() }; renderMyTeamCard();`);
   assert.ok(html(ctx, "my-team-card").includes("First-ever meeting."));
-  ctx.__bye = [{ roster_id: a.roster_id, matchup_id: null, points: 0 }];
+  const others = [2, 3].map((i) => ({ roster_id: archive.rosters[i].roster_id, matchup_id: 1, points: 0 }));
+  ctx.__bye = [{ roster_id: a.roster_id, matchup_id: null, points: 0 }, ...others];
   run(ctx, `HOME.rawMatchups = __bye; renderMyTeamCard();`);
   assert.ok(html(ctx, "my-team-card").includes("bye week"));
+  // Between playoff rounds Sleeper lists the teams before it pairs them: that is not a bye.
+  ctx.__unpaired = ctx.__bye.map((m) => ({ ...m, matchup_id: null }));
+  run(ctx, `HOME.week = 16; HOME.rawMatchups = __unpaired; renderMyTeamCard();`);
+  assert.ok(html(ctx, "my-team-card").includes("Week 16 matchups aren’t set yet."));
 });
 
 // ---- Hot & Cold --------------------------------------------------------------------------------------------------
@@ -252,10 +257,10 @@ test("Power Rankings chip: says how far the snapshot runs and, if it is behind, 
 test("league pulse: a finished season has no 'through Week N' chip; the header says the season is over", () => {
   const ctx = homeCtx();
   ctx.__arch = archive;
-  run(ctx, `HOME.league = { ...__arch.league, status: "complete" }; HOME.week = 14; HOME.completed = 14; HOME.rawMatchups = []; HOME.standings = []; renderLeaguePulse();`);
+  run(ctx, `HOME.league = { ...__arch.league, status: "complete" }; HOME.over = true; HOME.week = 17; HOME.completed = 17; HOME.rawMatchups = []; HOME.standings = []; renderLeaguePulse();`);
   assert.strictEqual(ctx.document.getElementById("sb-sub").textContent, "Season complete");
   assert.strictEqual(html(ctx, "home-fresh"), "");
-  run(ctx, `HOME.league = { ...__arch.league, status: "pre_draft" }; HOME.week = null; renderLeaguePulse();`);
+  run(ctx, `HOME.league = { ...__arch.league, status: "pre_draft" }; HOME.over = false; HOME.week = null; renderLeaguePulse();`);
   assert.strictEqual(ctx.document.getElementById("sb-sub").textContent, "Preseason");
 });
 

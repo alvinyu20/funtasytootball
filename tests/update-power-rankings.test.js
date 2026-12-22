@@ -314,13 +314,13 @@ test("the update script hands the season's saved history to the builder instead 
 
 test("update-power-rankings workflow stages every file the script writes (the Season charts' file was missing, so it was rebuilt every Tuesday and never saved)", () => {
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "update-power-rankings.yml"), "utf8");
-  const addLine = yml.split("\n").find((l) => l.trim().startsWith("git add"));
-  assert.ok(addLine, "the workflow has a git add step");
+  const addLine = yml.split("\n").find((l) => l.includes("commit-data.sh"));
+  assert.ok(addLine, "the workflow saves its files");
   const script = fs.readFileSync(path.join(ROOT, "scripts", "update-power-rankings.js"), "utf8");
   const written = [...script.matchAll(/writeJson\((\w+_PATH)/g)].map((m) => m[1]);
   assert.deepStrictEqual([...new Set(written)].sort(), ["CSV_HISTORY_PATH", "EXTRAS_PATH", "HISTORY_PATH", "SNAPSHOT_PATH"], "the script writes these four files");
   for (const file of ["power-rankings-snapshot.json", "power-rank-history.json", "power-rank-csv-history.json", "power-rankings-extras.json"]) {
-    assert.ok(addLine.includes(`data/${file}`), `${file} must be in the workflow's git add`);
+    assert.ok(addLine.includes(`data/${file}`), `${file} must be in the workflow's list of files to save`);
   }
 });
 

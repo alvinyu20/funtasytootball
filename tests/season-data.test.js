@@ -9,7 +9,8 @@ const path = require("node:path");
 const { loadSiteModules, runInLoadedContext } = require("./helpers/site-env.js");
 
 const ROOT = path.join(__dirname, "..");
-const archive = (y) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "sleeper-archive", `${y}.json`), "utf8"));
+// Finished seasons never change. 2026 is read as it stood after Week 14, frozen, because the live file moves on weekly.
+const archive = (y) => JSON.parse(fs.readFileSync(String(y) === "2026" ? path.join(__dirname, "fixtures", "season-2026-week-14.json") : path.join(ROOT, "data", "sleeper-archive", `${y}.json`), "utf8"));
 const PLAYERS = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "sleeper-archive", "players.json"), "utf8"));
 
 function season(year) {

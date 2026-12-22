@@ -1,0 +1,75 @@
+name: Ship
+
+# The gate in front of the live site. Push finished work to a branch called
+# `ship` (or ship-something):
+#
+#   git push origin HEAD:ship
+#
+# This puts it on top of the newest main, runs the tests and the season
+# rehearsal, and only if everything passes moves main forward, which publishes
+# the site. The branch is deleted afterwards. If anything fails, main and the
+# live site stay as they were.
+on:
+  push:
+    branches: ["ship", "ship-*"]
+
+permissions:
+  contents: write # to move main forward and delete the branch
+  actions: write # to start Power Rankings when the ROS file is part of the work
+
+concurrency:
+  group: ship
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Put the work on top of the newest main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rebase origin/main
+          echo "BEFORE=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: npm test
+
+      - name: Season rehearsal
+        run: npm run rehearse
+
+      - name: Go live
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main moved while the tests ran (try $attempt). Testing again on top of it."
+            git fetch origin main
+            git rebase origin/main
+            npm test
+          done
+          exit 1
+
+      # A push made with the workflow's own token doesn't start other workflows.
+      - name: Start Power Rankings if the ROS ranks changed
+        run: |
+          if ! git diff --quiet "$BEFORE" HEAD -- data/team-strength.json; then
+            gh workflow run update-power-rankings.yml --ref main
+          fi
+
+      - name: Delete the branch
+        run: git push origin --delete "$GITHUB_REF_NAME"

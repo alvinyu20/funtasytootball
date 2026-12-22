@@ -234,6 +234,16 @@ test("isLeagueLive: Sleeper's playoff word counts as in season, and only a seaso
   assert.strictEqual(run(c, "isLeagueLive(null)"), false);
 });
 
+test("seasonClock: one week count for the whole season, though Sleeper's starts over in the preseason and the NFL playoffs", () => {
+  const c = ctx();
+  const week = (state) => run(c, `SleeperAPI.seasonClock(${JSON.stringify(state)}).week`);
+  assert.strictEqual(week({ season_type: "regular", week: 16 }), 16);
+  assert.strictEqual(week({ season_type: "pre", week: 3 }), 1, "August: Week 1 is still to come");
+  assert.strictEqual(week({ season_type: "post", week: 1 }), 19, "January: every fantasy week is behind us");
+  assert.strictEqual(week({ season_type: "off", week: 0 }), 0);
+  assert.strictEqual(run(c, "SleeperAPI.seasonClock(null)"), null);
+});
+
 test("no page waits for the status \"in_season\" by name, so the playoffs can't empty one", () => {
   const fs = require("node:fs");
   const dir = path.join(__dirname, "..", "js");

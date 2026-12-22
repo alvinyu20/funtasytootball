@@ -1,29 +1,32 @@
-# Roadmap: end of the 2026 season and proposed work
+# Roadmap
 
-Purpose: what is scheduled, what is approved and what is only proposed, with the detail `CLAUDE.md` leaves out. Everything here comes from Alvin's past conversations (from chats) unless it names a file or commit, which were checked on 2026-12-15.
+What is coming, what is open and what is only an idea. Checked 2026-12-22.
 
-## League calendar (2026)
-Regular season Weeks 1–14 (`playoff_week_start` 15 in `data/sleeper-archive/2026.json`), playoffs Weeks 15–17, 6-team bracket, seeds 1–2 get a bye. Final game Mon 2027-01-04 (from chats).
+## End of the 2026 season (approved)
+The regular season is finished and its last Power Rankings are published. Still to do, by hand:
 
-## End-of-season checklist (approved; Alvin's hand steps, from chats, as of 2026-12-08)
-1. **After Week 14's Monday game (Tue 2026-12-15):** push `data/team-strength.json` with a new `asOf` once more. That run writes the final regular-season Power Rankings, locked playoff odds, title odds and the final MVP race. Draft grades, steals/busts, trade verdicts and the Record Book's draft and trade-value records unlock on their own once Week 14 is final (`regularComplete`). Optional: run "Build Records Feed" by hand once the Tuesday backup has saved Week 14, so Record Book dates and Home's Latest Records pick up the 2026 draft class and trades a week sooner.
-2. **Weeks 15–17:** no ROS updates needed. A push or manual run during the playoffs is harmless: `scripts/update-power-rankings.js` writes Week 14 if it was never published and otherwise exits without touching files (`capToRegularSeason`, `finalWeekAlreadyPublished`).
-3. **After the championship, once Sleeper shows the league `complete`:** run by hand, in this order: Sleeper Data Pipeline → Build Team Raw Stats → Build Records Feed. Status `complete` unlocks Final Standings badges, the Playoff Picture records, wire value with playoff games, Champion's Ace, and folds 2026 into league-wide rates (points per win, FAAB rate; trade verdicts that include FAAB shift slightly). The Tuesday crons can run before Sleeper flips the status, and GitHub has started them 7–21 hours late.
-4. **After the league's awards vote:** add the year to `data/season-awards.json` (hand-curated).
-5. **Offseason:** when Sleeper renews the league, put the new league id in `LEAGUE_ID` in `js/config.js`.
+1. **After the final (Mon 2027-01-04), once Sleeper shows the league `complete`:** Actions tab → **Weekly Update** → Run workflow. One run does every step in order. It unlocks Final Standings badges, Playoff Picture records, wire value with playoff games and Champion's Ace, and folds 2026 into the league-wide rates. If the Tuesday run comes after Sleeper has closed the season, it does the same by itself.
+2. **After the awards vote:** add 2026 to `data/season-awards.json`.
+3. **When Sleeper renews the league:** put the new league id in `LEAGUE_ID` in `js/config.js`.
+4. **Before the 2027 season:** enter preseason ranks (`preseason: true` in `data/power-rankings-snapshot.json`; see `scripts/update-power-rankings.js`), then ROS ranks weekly in `data/team-strength.json`.
 
-What an agent can check after each step: the Power Rankings snapshot reads Week 14 with `lastRegularWeek` 14; Draft, Trades and Records show 2026 graded / judged; no page errors at 390 and 1280 px.
+Nothing is needed during Weeks 15–17. `npm run rehearse` has already opened every page at each of these points.
 
-## Shipped end-of-season changes (for context)
-- 90cd4b6 (2026-12-08): Power Rankings stop at the last regular week; Home is playoff-aware (`playoffGameLabels` in `js/dashboard.js`); freshness chips read "final"; Record Book season-long records post once the last regular week is final.
-- 7f8463f (2026-12-08): grades and trade verdicts unlock on `regularComplete`; Record Book draft records use the Draft page's grading.
-- 266b533 (2026-12-08): Record Book trade-value records use the Trades page's verdicts (net wins).
-- c0070d3 (2026-12-14): draft grades value every draft at the smallest league size (10 teams), because 12-team 2026 inflated picks; Draft page shows regular-season points.
+## Open questions
+- Past draft grades can change a letter when 2026 joins the comparison pool (about 4% when measured on 2026-12-08, before the 10-team adjustment).
+- Record Book Waivers & FAAB records count points differently from the Seasons page's wire value (`Metrics.wire`). Never compared.
 
-## Open items (not scheduled)
-- Title odds on the Power Rankings page stay at the pre-playoff Week 14 numbers through the playoffs, by design. A live, bracket-aware version would be a new feature; not requested.
-- Record Book Waivers & FAAB records use their own started-points method, separate from the Seasons page's Wire Value (`Metrics.wire`, which also counts title-path playoff games). Not compared yet.
-- Past draft grades can change letters when 2026 joins the comparison pool (measured 2026-12-08: about 4% of past picks; this was before c0070d3, so re-measure). Injury weeks from the Week 14 report can shift grades slightly.
+## Ideas (ask Alvin first)
+- Title odds that follow the real playoff results.
+- A daily check that the live pages load and the weekly update ran, with a message if not.
+- A private preview link before big visual changes.
+- ROS ranks from a pasted list or a screenshot.
+
+## Known limits
+- The champion is read from Sleeper's bracket (the game marked `p: 1`).
+- Sleeper has no projections, so an unfinished game is "Upcoming" or "In progress".
+- Streaks run across seasons.
+- `js/2026.js` is loaded by no page, only by `tests/teams-2026.test.js`. Ask before removing it.
 
 ## Proposed: Year End Recap for the Seasons tab (not approved, nothing built)
 Mockups made 2026-12-09 in Alvin's claude.ai project (7 boards, site look, real 2025 data computed with the site's own code). Alvin has not chosen which boards to build. Ask before starting.

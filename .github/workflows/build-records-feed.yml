@@ -7,15 +7,14 @@ name: Build Records Feed
 # The script replays the league's whole saved history one week at a
 # time (data/sleeper-archive/) to work out when each Record Book record was
 # set, so it has to run AFTER the weekly Sleeper backup has saved the newest
-# week (sleeper-data-pipeline.yml, 10:00 UTC Tuesdays) and after the power
-# rankings and raw stats refresh (11:00 UTC). It takes about 20 seconds.
+# week. weekly-update.yml runs it in that order every Tuesday. It takes about
+# 20 seconds.
 #
 # Run it by hand any time from the Actions tab -> "Build Records Feed" ->
 # Run workflow, e.g. right after changing which records exist.
 on:
-  schedule:
-    - cron: "30 12 * * 2"
-  workflow_dispatch: {}
+  workflow_call: {} # weekly-update.yml runs it every Tuesday, in order with the others
+  workflow_dispatch: {} # the Run workflow button in the Actions tab, for this step on its own
 
 permissions:
   contents: write # needed to commit the regenerated data/records-*.json files back to the repo
@@ -38,13 +37,4 @@ jobs:
         run: node scripts/build-records-feed.js
 
       - name: Commit and push if the records files changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/records-feed.json data/records-history.json
-          if git diff --staged --quiet; then
-            echo "No new record changes — nothing to commit."
-          else
-            git commit -m "Update records feed [automated]"
-            git push
-          fi
+        run: .github/commit-data.sh "Update records feed" data/records-feed.json data/records-history.json

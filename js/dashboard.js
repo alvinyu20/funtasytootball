@@ -7,6 +7,7 @@
 const HOME = {
   league: null,
   week: null,
+  over: false, // the league's last week has been played, whether or not Sleeper has closed the season
   completed: 0, // weeks every roster's Record already includes (finished weeks only)
   standings: [], // Sleeper's own table: Record and Points For, in Sleeper's order
   rawMatchups: [],
@@ -133,13 +134,11 @@ async function renderDashboard() {
     document.getElementById("sb-eyebrow").textContent = `${league.season} season`;
     document.getElementById("sb-title").textContent = league.name || "Fantasy League";
 
-    let week = null;
-    if (isLeagueLive(league) && String(league.season) === String(nflState.season)) {
-      week = nflState.week;
-    } else if (league.status === "complete") {
-      const playoffStart = (league.settings && league.settings.playoff_week_start) || 15;
-      week = Math.max(1, playoffStart - 1); // last regular-season week as a reasonable default
-    }
+    // The week on Sleeper's clock while the season is played. Once the last fantasy week is
+    // behind us Home stays on it (the championship), however long Sleeper takes to close the season.
+    const clock = isLeagueLive(league) && String(league.season) === String(nflState.season) ? nflState.week : null;
+    HOME.over = league.status === "complete" || clock > LAST_FANTASY_WEEK;
+    const week = HOME.over ? LAST_FANTASY_WEEK : clock;
 
     const standings = SleeperAPI.buildStandings(rosters, users);
     HOME.league = league;
@@ -149,8 +148,8 @@ async function renderDashboard() {
     HOME.playoffTeams = (league.settings && league.settings.playoff_teams) || null;
     HOME.playoffStart = (league.settings && Number(league.settings.playoff_week_start)) || null;
     // Weeks that are final: the same rule every page uses (see DeepHistory.completedThroughWeek).
-    const finishedThrough = DeepHistory.completedThroughWeek({ league, rosters, nflWeek: week });
-    HOME.completed = Number.isFinite(finishedThrough) ? finishedThrough : week || 0;
+    const finishedThrough = DeepHistory.completedThroughWeek({ league, rosters, nflWeek: clock });
+    HOME.completed = HOME.over ? week : Number.isFinite(finishedThrough) ? finishedThrough : week || 0;
     HOME.nowMs = Date.now();
 
     renderLeaguePulse();
@@ -170,6 +169,7 @@ async function renderDashboard() {
     HOME.bracket = Array.isArray(bracket) ? bracket : [];
     renderMatchupsAndFeatured(HOME.rawMatchups, standings, week);
     renderLastWeekMatchups(HOME.rawMatchupsLast, standings, lastWeek);
+    nameWeekPanels(week);
     renderMatchupsFresh();
     renderLeaguePulse();
     renderMyTeamCard();
@@ -228,7 +228,7 @@ function defendingChampionHtml(c) {
 async function renderChampion(league, rosters, users) {
   try {
     // The final can only be decided once the playoffs are on (or the season is over).
-    const playoffsOn = league.status === "complete" || isPlayoffWeek(HOME.week, HOME.playoffStart);
+    const playoffsOn = HOME.over || isPlayoffWeek(HOME.week, HOME.playoffStart);
     const bracket = !playoffsOn ? [] : HOME.bracket.length ? HOME.bracket : await SleeperAPI.getWinnersBracket(LEAGUE_ID).catch(() => []);
     const now = seasonChampion({ league, rosters, users, bracket });
     if (now) {
@@ -298,14 +298,14 @@ function renderLeaguePulse() {
     subEl.textContent =
       league.status === "pre_draft"
         ? "Preseason"
-        : league.status === "complete"
+        : HOME.over
         ? "Season complete"
         : week
         ? `Week ${week}${isPlayoffWeek(week, HOME.playoffStart) ? " · Playoffs" : ""}`
         : "";
   }
 
-  const inSeason = isLeagueLive(league) && week;
+  const inSeason = isLeagueLive(league) && week && !HOME.over;
   setChip("home-fresh", inSeason ? freshnessChipHtml({ through: HOME.completed, current: week, note: "updates Tuesdays" }) : "");
 }
 
@@ -326,7 +326,7 @@ function homeLastRegularWeek() {
 // True once the regular season is over (a playoff week, or the season is complete):
 // the ROS ranks and the Power Rankings snapshot are final then, not stale.
 function regularSeasonOver() {
-  return !!HOME.league && (HOME.league.status === "complete" || isPlayoffWeek(HOME.week, HOME.playoffStart));
+  return !!HOME.league && (HOME.over || HOME.league.status === "complete" || isPlayoffWeek(HOME.week, HOME.playoffStart));
 }
 
 function renderStandingsNotes() {
@@ -351,10 +351,19 @@ function renderStandingsNotes() {
   setChip("ros-note", oddsChip + rosChip);
 }
 
+// "This Week" and "Last Week" only mean something while weeks are being played.
+function nameWeekPanels(week) {
+  if (!HOME.over) return;
+  [["this-week-title", week], ["last-week-title", week - 1]].forEach(([id, n]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = `Week ${n}`;
+  });
+}
+
 function renderMatchupsFresh() {
   const league = HOME.league;
   const week = HOME.week;
-  if (!isLeagueLive(league) || !week || !HOME.rawMatchups.length) {
+  if (!(HOME.over || isLeagueLive(league)) || !week || !HOME.rawMatchups.length) {
     setChip("matchups-fresh", "");
     return;
   }
@@ -919,7 +928,7 @@ function renderMatchupsAndFeatured(rawMatchups, standings, week) {
       html: matchupPreviewCardHtml(A, B, { status, idPrefix: "cur", order, byeTeams, playoff }),
     };
   });
-  matchupsEl.innerHTML = matchupDisplayOrder(cards, me).map((i) => cards[i].html).join("") || `<div class="empty-state">No matchups posted yet.</div>`;
+  matchupsEl.innerHTML = matchupDisplayOrder(cards, me).map((i) => cards[i].html).join("") || `<div class="empty-state">Week ${week} matchups aren’t set yet.</div>`;
 
   // In the playoffs the featured game is the biggest game on the road to the title
   // (the championship in the final week), not a consolation game with good records.
@@ -949,7 +958,7 @@ function renderMatchupsAndFeatured(rawMatchups, standings, week) {
     const why = topLabel ? (topLabel.label === "Championship" ? "Championship" : `${topLabel.label} · Best combined record`) : "Best combined record on the slate";
     setChip("featured-note", `${state}${escapeHtml(why)}`);
   } else {
-    featuredEl.innerHTML = `<div class="empty-state">No matchups to feature yet.</div>`;
+    featuredEl.innerHTML = `<div class="empty-state">Week ${week} matchups aren’t set yet.</div>`;
   }
 
   syncMatchupCards();
@@ -1301,11 +1310,12 @@ function myTeamModel() {
 // "Week 8 vs Big Ole Penix (6-1). You are 3-6 against YuWillLose all-time."
 function myTeamNextLine(m) {
   const week = HOME.week;
-  if (!week || !m.matchup) return "";
+  if (!week || !m.matchup || HOME.over) return "";
   const opp = m.matchup.opponent;
   const playoffs = isPlayoffWeek(week, HOME.playoffStart);
   if (!opp) {
     if (!m.matchup.mine) return "";
+    if (!matchupPairs(HOME.rawMatchups).length) return `Week ${week} matchups aren’t set yet.`;
     if (!playoffs) return `Week ${week} · bye week.`;
     const byes = HOME.bracket.length ? SleeperAPI.byeRosterIds(HOME.bracket) : [];
     return week === HOME.playoffStart && byes.includes(m.team.rosterId) ? `Week ${week} · first-round bye.` : `Week ${week} · no game this week.`;
@@ -1500,11 +1510,13 @@ function renderPowerRankingsSnapshot(snapshot, lastWeekRanks) {
 async function renderSeasonDetail(league, rosters, users, week, playerDirectory, teamStrength) {
   try {
     const seasonEntry = { league, rosters, users, bracket: [] };
-    const [deep, snapshot, powerRankHistory] = await Promise.all([
+    const [deep, savedSnapshot, powerRankHistory] = await Promise.all([
       DeepHistory.fetchSeasonDeep(seasonEntry, () => {}),
       fetchJsonSafe(POWER_RANKINGS_SNAPSHOT_FILE, null),
       fetchJsonSafe(POWER_RANK_HISTORY_FILE, { seasons: {} }),
     ]);
+    // Until a new season's first rankings are published the file still holds last season's.
+    const snapshot = savedSnapshot && String(savedSnapshot.season) === String(league.season) ? savedSnapshot : null;
 
     // Only finished weeks, so Overall, Luck, Avg and the form dots cover the same
     // weeks as the Record and PF beside them. Before any week is final there's nothing to add.

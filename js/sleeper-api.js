@@ -49,6 +49,9 @@ const SLIM_PLAYER_FIELDS = ["full_name", "first_name", "last_name", "position", 
 // build script passes those ids in as keepIds).
 const SLIM_PLAYER_POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF", "FB"];
 
+// Weeks in the NFL's regular season, for telling its playoffs apart (see seasonClock).
+const NFL_REGULAR_WEEKS = 18;
+
 const SleeperAPI = {
   getLeague: (leagueId) => sleeperGet(`/league/${leagueId}`),
   getRosters: (leagueId) => sleeperGet(`/league/${leagueId}/rosters`),
@@ -56,9 +59,20 @@ const SleeperAPI = {
   getMatchups: (leagueId, week) => sleeperGet(`/league/${leagueId}/matchups/${week}`),
   getWinnersBracket: (leagueId) => sleeperGet(`/league/${leagueId}/winners_bracket`),
   getTransactions: (leagueId, week) => sleeperGet(`/league/${leagueId}/transactions/${week}`),
-  getNflState: () => sleeperGet(`/state/nfl`),
+  getNflState: async () => SleeperAPI.seasonClock(await sleeperGet(`/state/nfl`)),
   getDrafts: (leagueId) => sleeperGet(`/league/${leagueId}/drafts`),
   getDraftPicks: (draftId) => sleeperGet(`/draft/${draftId}/picks`),
+
+  // Sleeper's week number starts over twice: it counts preseason games in August and
+  // playoff rounds in January, both from 1. Read as it stands, a finished season looks
+  // like one that has not started. This gives one count for the whole season: the
+  // preseason is Week 1 still to come, the NFL playoffs are Weeks 19 and on.
+  seasonClock(state) {
+    if (!state) return state;
+    if (state.season_type === "pre") return { ...state, week: 1 };
+    if (state.season_type === "post") return { ...state, week: NFL_REGULAR_WEEKS + Math.max(1, Number(state.week) || 1) };
+    return state;
+  },
 
   /*
     The player directory (player ID -> name/position/team) every page uses

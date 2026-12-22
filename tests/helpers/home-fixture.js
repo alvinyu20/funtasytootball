@@ -1,6 +1,7 @@
 /*
-  Shared set-up for the Home page tests: the real 2026 archive and Power Rankings
-  snapshot, a Home context with the page scripts loaded, and Home drawn in its
+  Shared set-up for the Home page tests: the 2026 season and Power Rankings
+  as saved after Week 14 (frozen in tests/fixtures/, so a new week of data never
+  changes what these tests describe), a Home context with the page scripts loaded, and Home drawn in its
   two passes (Sleeper's own table first, then the season's weekly data).
 */
 const fs = require("node:fs");
@@ -9,8 +10,8 @@ const { loadSiteModules, runInLoadedContext } = require("./site-env.js");
 
 const ROOT = path.join(__dirname, "..", "..");
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
-const archive = JSON.parse(read("data", "sleeper-archive", "2026.json"));
-const snapshotFile = JSON.parse(read("data", "power-rankings-snapshot.json"));
+const archive = JSON.parse(read("tests", "fixtures", "season-2026-week-14.json"));
+const snapshotFile = JSON.parse(read("tests", "fixtures", "power-rankings-2026-week-14.json"));
 const playedWeeks = archive.weeks.filter((w) => w.matchups.some((m) => m.points > 0)).map((w) => ({ week: w.week, matchups: w.matchups }));
 const FINISHED = playedWeeks.length;
 const TEAMS = archive.rosters.length;

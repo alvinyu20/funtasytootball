@@ -129,7 +129,7 @@ test("Head to Head and Records: a game still being played is in nobody's record"
 // The saved 2026 archive moves on every week, so these tests don't read it as it stands: they take it as it
 // stood after Week 5 (later weeks back to empty schedule shells, each roster's record rebuilt from Weeks 1-5,
 // Sleeper's clock on Week 6), which is the situation the assertions below describe.
-const liveArchive2026 = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "sleeper-archive", "2026.json"), "utf8"));
+const liveArchive2026 = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "season-2026-week-14.json"), "utf8"));
 const archive2026 = (() => {
   const { rostersAsOfWeek } = require("../scripts/update-power-rankings.js");
   const playedThroughFive = liveArchive2026.weeks.filter((w) => w.week <= 5);

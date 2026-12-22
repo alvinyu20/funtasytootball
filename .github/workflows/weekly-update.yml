@@ -1,0 +1,58 @@
+name: Weekly Update
+
+# Everything that refreshes after a week of games, in the order it has to
+# happen, each step starting when the one before it is done:
+#
+#   1. injuries        data/injuries.json
+#   2. Sleeper backup  data/sleeper-archive/, players-slim.json, player-index.json
+#   3. raw stats       data/team-raw-stats.json          (reads 2)
+#   4. records feed    data/records-feed.json, -history  (reads 1, 2 and 3)
+#   5. check           the full test suite and season rehearsal on the new data
+#
+# These used to be four schedules an hour apart. GitHub starts schedules late,
+# by up to most of a day, so the order was never certain.
+#
+# Runs on Tuesdays at 10:17 UTC (early morning in the US, after Monday night's
+# game is final; an odd minute because GitHub is most delayed on the hour).
+# The "Run workflow" button in the Actions tab does the same thing by hand,
+# e.g. once Sleeper marks the season complete.
+#
+# If step 5 fails the data is already saved and live; the red run (GitHub
+# emails about it) means a page or a test needs a look.
+# Power Rankings are not in here: they run when data/team-strength.json is
+# pushed (update-power-rankings.yml).
+on:
+  schedule:
+    - cron: "17 10 * * 2"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write # each step commits its regenerated files
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  injuries:
+    uses: ./.github/workflows/update-injuries.yml
+
+  sleeper:
+    needs: injuries
+    if: ${{ !cancelled() }} # the backup doesn't depend on the injury report
+    uses: ./.github/workflows/sleeper-data-pipeline.yml
+
+  raw-stats:
+    needs: sleeper
+    if: ${{ !cancelled() && needs.sleeper.result == 'success' }}
+    uses: ./.github/workflows/build-team-raw-stats.yml
+
+  records:
+    needs: [sleeper, raw-stats]
+    if: ${{ !cancelled() && needs.sleeper.result == 'success' }}
+    uses: ./.github/workflows/build-records-feed.yml
+
+  check:
+    needs: [injuries, sleeper, raw-stats, records]
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/tests.yml

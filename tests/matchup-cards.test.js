@@ -335,8 +335,8 @@ test("This Week's panel: nothing posted, no week, or a bye-only slate says so in
   assert.ok(c.document.getElementById("matchups-list").innerHTML.includes("No matchups to show right now."));
   c.__m = [{ roster_id: 1, matchup_id: null, points: 0 }];
   run(c, `HOME.completed = 0; renderMatchupsAndFeatured(__m, [], 5)`);
-  assert.ok(c.document.getElementById("matchups-list").innerHTML.includes("No matchups posted yet."));
-  assert.ok(c.document.getElementById("featured-matchup-panel").innerHTML.includes("No matchups to feature yet."));
+  assert.ok(c.document.getElementById("matchups-list").innerHTML.includes("Week 5 matchups aren’t set yet."));
+  assert.ok(c.document.getElementById("featured-matchup-panel").innerHTML.includes("Week 5 matchups aren’t set yet."));
 });
 
 // ---- phone: a card is folded until tapped --------------------------------------------------------------------------------------------------------------------

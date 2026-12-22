@@ -16,7 +16,7 @@
     node scripts/backup-sleeper-data.js
 
   Also wired up to run automatically on a schedule via
-  .github/workflows/backup-sleeper-data.yml, since GitHub Actions runs
+  .github/workflows/sleeper-data-pipeline.yml, since GitHub Actions runs
   on infrastructure with normal internet access (unlike some sandboxed
   environments, which may not be able to reach Sleeper's API directly).
 
@@ -26,6 +26,10 @@
 
 const fs = require("fs");
 const path = require("path");
+const { loadSiteModules } = require("./lib/load-site-modules");
+
+// The site's own reading of Sleeper's week number (it starts over in the NFL playoffs).
+const { seasonClock } = loadSiteModules(["utils.js", "sleeper-api.js"]).SleeperAPI;
 
 const REPO_ROOT = path.join(__dirname, "..");
 const CONFIG_PATH = path.join(REPO_ROOT, "js", "config.js");
@@ -137,7 +141,7 @@ async function fetchSeasonRaw(seasonEntry, lastFantasyWeek) {
   if (seasonEntry.league.status !== "complete") {
     try {
       const state = await sleeperGet(`/state/nfl`);
-      if (state && String(state.season) === String(seasonEntry.league.season)) nflWeek = state.week;
+      if (state && String(state.season) === String(seasonEntry.league.season)) nflWeek = seasonClock(state).week;
     } catch (err) {
       // no clock: readers fall back to the rosters' win/loss records
     }
