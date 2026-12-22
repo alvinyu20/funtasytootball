@@ -5,6 +5,41 @@ function isLeagueLive(league) {
   return !!league && !!league.status && !["pre_draft", "drafting", "complete"].includes(league.status);
 }
 
+// The weeks a bracket round is played in. Sleeper's playoff_round_type: 0 = a week
+// per round, 1 = a two-week championship, 2 = two weeks per round.
+function bracketRoundWeeks(round, lastRound, playoffStart, roundType) {
+  const start = Number(playoffStart);
+  if (Number(roundType) === 2) return [start + 2 * (round - 1), start + 2 * (round - 1) + 1];
+  if (Number(roundType) === 1 && round === lastRound) return [start + round - 1, start + round];
+  return [start + round - 1];
+}
+
+// True once every team is either certainly in the playoffs or certainly out: the odds
+// column has nothing left to say, so the pages show title odds instead.
+function oddsSettled(rows) {
+  return !!rows && rows.length > 0 && rows.every((r) => r.playoffPct === 0 || r.playoffPct === 100);
+}
+
+// Its title odds as text: "Out" once the bracket says so (alive: see SleeperAPI.titleAlive).
+function titleOddsText(row, alive) {
+  if (alive && !alive.has(row.rosterId)) return "Out";
+  return titleLabel(row.titlePct);
+}
+
+// The name a manager goes by everywhere on the site: the Sleeper username, or the team
+// name for somebody without one.
+function managerName(t) {
+  return (t && (t.username || t.teamName)) || "";
+}
+
+// Chance to win the title. Every nonzero chance is shown, so "possible" and
+// "impossible" stay apart: one decimal, "<0.1%" under a twentieth of a percent.
+function titleLabel(pct) {
+  if (!Number.isFinite(pct) || pct <= 0) return "\u2014";
+  if (pct < 0.05) return "<0.1%";
+  return `${num1(pct)}%`;
+}
+
 function escapeHtml(str) {
   return String(str).replace(
     /[&<>"']/g,

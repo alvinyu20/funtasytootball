@@ -240,9 +240,14 @@ const DeepHistory = {
 
     onProgress && onProgress(league.season, "fetching");
 
+    // A season in progress: the weeks the backup already has for good don't need asking again.
+    const saved = isComplete ? null : await SleeperAPI.getSettledWeeks(league.season, leagueId);
+    const savedWeeks = new Map(((saved && saved.weeks) || []).map((w) => [w.week, w.matchups]));
+
     // The draft board only needs the league id, so it loads alongside the
     // weeks below instead of after them.
     const draftPromise = (async () => {
+      if (saved && saved.draft) return saved.draft;
       try {
         const drafts = await SleeperAPI.getDrafts(leagueId);
         if (drafts && drafts.length > 0) {
@@ -270,7 +275,7 @@ const DeepHistory = {
     // progress that is every week of the schedule, which used to be a
     // line of 17 requests. The result is trimmed at the first empty or
     // failed week, so it is the same list the one-at-a-time walk built.
-    const fetchWeek = (week) => SleeperAPI.getMatchups(leagueId, week).catch(() => null);
+    const fetchWeek = (week) => (savedWeeks.has(week) ? Promise.resolve(savedWeeks.get(week)) : SleeperAPI.getMatchups(leagueId, week).catch(() => null));
     const scheduleWeeksRaw = [];
     const firstWeek = await fetchWeek(1);
     if (firstWeek && firstWeek.length > 0) {
@@ -305,11 +310,21 @@ const DeepHistory = {
     // still includes the current in-progress week). Limited concurrency
     // so we're not firing 15+ requests at once.
     const txPerWeek = await mapWithConcurrency(
-      scheduleWeeksRaw.map((w) => w.week),
+      scheduleWeeksRaw.map((w) => w.week).filter((week) => !saved || week > saved.through),
       6,
       (week) => SleeperAPI.getTransactions(leagueId, week).catch(() => [])
     );
-    const transactions = txPerWeek.flat().filter(Boolean);
+    const transactions = [...((saved && saved.transactions) || []), ...txPerWeek.flat().filter(Boolean)];
+
+    // Who won a finished playoff round is in the scores before Sleeper writes it in the bracket.
+    const settings = league.settings || {};
+    if (!isComplete && seasonEntry.bracket && seasonEntry.bracket.length) {
+      seasonEntry.bracket = SleeperAPI.settleBracket(seasonEntry.bracket, new Map(weeksRaw.map((w) => [w.week, w.matchups])), {
+        playoffStart: settings.playoff_week_start,
+        roundType: settings.playoff_round_type,
+        through: finishedThrough,
+      });
+    }
 
     const draft = await draftPromise;
 

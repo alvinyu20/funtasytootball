@@ -14,9 +14,14 @@ const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html"));
 const sheets = ["styles", "draft", "rivalries", "season"].map((n) => [n, read(`css/${n}.css`).replace(/\/\*[\s\S]*?\*\//g, "")]);
 
 test("type sizes come from one scale: ten steps, nothing under 11px, no one-off pixel sizes", () => {
-  const scale = [...sheets[0][1].matchAll(/--fs-[\w-]+:\s*(\d+)px/g)].map((m) => Number(m[1]));
-  assert.strictEqual(scale.length, 10);
+  const steps = [...sheets[0][1].matchAll(/(--fs-[\w-]+):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
+  const scale = steps.slice(0, 10).map(([, px]) => px);
+  assert.strictEqual(new Set(steps.map(([name]) => name)).size, 10);
   assert.ok(Math.min(...scale) >= 11);
+  // On a phone the four smallest go up one, and stay in order under the fifth.
+  const phone = steps.slice(10);
+  assert.deepStrictEqual(phone.map(([name, px]) => [name, px]), steps.slice(0, 4).map(([name, px]) => [name, px + 1]));
+  assert.ok(phone[3][1] < scale[4]);
   const strays = [];
   for (const [name, css] of sheets) {
     for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) if (Number(m[1]) !== 0 && Number(m[1]) < 60) strays.push(`${name}: ${m[0]}`);

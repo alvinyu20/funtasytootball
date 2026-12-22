@@ -5,11 +5,11 @@ Purpose: where everything lives and what feeds what, so an agent can open the ri
 ## Runtime model
 - Static files served by GitHub Pages from `main`. No build, no bundler, no npm dependencies (`package.json` only holds the `test`, `rehearse` and `stamp` scripts).
 - Each page loads its scripts with plain `<script src="js/...?v=hash">` tags; every file declares globals (`const DeepHistory = {...}`, `function escapeHtml`) that later files use. No ES modules.
-- The browser reads the season in progress live from Sleeper (`https://api.sleeper.app/v1`, via `js/sleeper-api.js`) and finished seasons from `data/sleeper-archive/` (a saved season is trusted only once its copy says `complete`). Precomputed files in `data/` cover what can't be done live (Power Rankings with hand-typed ROS ranks, injuries, records history, raw box-score stats, player ownership).
+- The browser reads the season in progress live from Sleeper (`https://api.sleeper.app/v1`, via `js/sleeper-api.js`) and finished seasons from `data/sleeper-archive/` (a saved season is trusted only once its copy says `complete`; of the running one, only weeks at least a week old). Precomputed files in `data/` cover what can't be done live (Power Rankings with hand-typed ROS ranks, injuries, records history, raw box-score stats, player ownership).
 - `fetchJsonSafe` (in `js/utils.js`) fetches `data/` files with `cache: "no-cache"`; JS/CSS URLs carry a content hash (`npm run stamp`). Player directory is cached in `localStorage` up to a week, a live-fetched finished season up to a day.
 
 ## Pages and their scripts (load order)
-Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.js`, then:
+Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.js` and last `tools.js`; in between:
 
 | Page | Then loads | Extra CSS |
 |---|---|---|
@@ -18,18 +18,18 @@ Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.j
 | `teams.html` | deep-history, metrics, manual-history, history-data, teams-data, teams | |
 | `season.html` Seasons | deep-history, metrics, charts, animations, manual-history, history-data, season-data, season | `css/season.css` |
 | `draft.html` | deep-history, metrics, rivalries-data, draft-data, draft | `css/draft.css` |
-| `power-rankings.html` | power-rankings | |
+| `power-rankings.html` | share, power-rankings | |
 | `trades.html` | deep-history, metrics, trades | |
 | `rivalries.html` | deep-history, manual-history, history-data, rivalries-data, rivalries | `css/rivalries.css` |
 | `records.html` | deep-history, metrics, animations, record-book, record-defs, records | |
 | `player.html` Players | charts, animations, player | |
 
-All pages use `css/styles.css` (theme variables in `:root`). Nav links are identical on every page (enforced by `tests/layout-and-nav.test.js`).
+`img/` holds the link-preview picture and icons, `site.webmanifest` the home-screen name. All pages use `css/styles.css` (theme variables in `:root`). Nav links are identical on every page (enforced by `tests/layout-and-nav.test.js`).
 
 ## js/ modules
 - `config.js` — LEAGUE_ID (current season only; older seasons found through `previous_league_id`), every `data/` path, LAST_FANTASY_WEEK.
 - `utils.js` — HTML escaping, formatting (`luckBadge`, `num1`, `signed1`), `isLeagueLive`, `fetchJsonSafe`, `freshnessChipHtml`, heat colors, player photo helpers.
-- `nav.js` — drop-downs in the wide top bar; below 1000px the same links as a sheet opened from the tab bar's More button. `ui.js` — swaps avatar letters for Sleeper pictures, removes loading placeholders (or turns them into "Not available right now" on an error), grows bars and counts numbers up once per panel, champion confetti. `my-team.js` — "My team" picker saved in localStorage; highlights that manager everywhere.
+- `nav.js` — drop-downs in the wide top bar; below 1000px the same links as a sheet opened from the tab bar's More button. `ui.js` — swaps avatar letters for Sleeper pictures, removes loading placeholders (or turns them into "Not available right now" on an error), grows bars and counts numbers up once per panel, champion confetti. `tools.js` — search, the section menu, stat meanings. `share.js` — the Power Rankings image. `my-team.js` — "My team" picker saved in localStorage; highlights that manager everywhere.
 - `sleeper-api.js` — all Sleeper requests, `seasonClock` (one week count for the whole season), season chain, archive fallback, slim player directory.
 - `deep-history.js` — loads every season's weeks, lineups, transactions and drafts; computes career, season and league stats (`computeStats`, `completedThroughWeek`, `luckPercent`).
 - `metrics.js` — `Metrics.analyze` / `prepareSeason`: draft grades (`applyDraftGrades`), MVP and MVP race, Champion's Ace, wire value, trade verdicts, injury luck, steals/busts/cursed.
@@ -47,7 +47,7 @@ All pages use `css/styles.css` (theme variables in `:root`). Nav links are ident
 - `build-player-index.js` — `data/player-index.json` (ownership timeline per started player).
 - `update-injuries.js` — `data/injuries.json` from nflverse injury reports (CC-BY 4.0) + DynastyProcess ID crosswalk.
 - `build-team-raw-stats.js` — `data/team-raw-stats.json` (box-score totals of started lineups).
-- `build-records-feed.js` — `data/records-feed.json` and `data/records-history.json`, using `lib/records-replay.js` (replays history week by week, ~20 s) and `lib/records-reach.js`.
+- `build-records-feed.js` — `data/records-feed.json`, `data/records-history.json` and `data/search-index.json`, using `lib/records-replay.js` (replays history week by week, ~20 s) and `lib/records-reach.js`.
 - `update-power-rankings.js` — the four Power Rankings files; Monte Carlo playoff/title odds, MVP race, `lib/pr-extras.js` (strength of schedule, weekly scores, lineup slots). Exits without writing when the current week isn't final, and stops at the last regular-season week.
 - `stamp-asset-versions.js` — `?v=` hashes on root HTML pages (`npm run stamp`, `-- --check`).
 - `lib/load-site-modules.js` — loads real `js/` files into a Node vm for the scripts (fetch is disabled). `lib/finished-weeks.js` — the site's own finished-week rule for scripts.
@@ -62,6 +62,7 @@ All pages use `css/styles.css` (theme variables in `:root`). Nav links are ident
 | `team-raw-stats.json` | build-team-raw-stats (Tue) | records.js |
 | `records-feed.json` | build-records-feed (Tue) | dashboard.js |
 | `records-history.json` | build-records-feed (Tue) | records.js |
+| `search-index.json` | build-records-feed (Tue) | tools.js, records.js |
 | `power-rankings-snapshot.json` | update-power-rankings | dashboard, my-team, power-rankings |
 | `power-rank-history.json` | update-power-rankings | dashboard, power-rankings |
 | `power-rank-csv-history.json` | update-power-rankings (current season); earlier seasons recovered by hand | records, season |

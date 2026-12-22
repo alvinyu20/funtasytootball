@@ -46,7 +46,7 @@ test("the jump-to links scroll with data-jump, never by hash, because the hash c
 
 test("scripts load in dependency order, with the number crunching before the page", () => {
   const order = [...html.matchAll(/<script src="js\/([a-z-]+)\.js(?:\?v=[0-9a-f]+)?"><\/script>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(order, ["nav", "config", "utils", "my-team", "ui", "sleeper-api", "deep-history", "manual-history", "history-data", "rivalries-data", "rivalries"]);
+  assert.deepStrictEqual(order, ["nav", "config", "utils", "my-team", "ui", "sleeper-api", "deep-history", "manual-history", "history-data", "rivalries-data", "rivalries", "tools"]);
   assert.ok(!/js\/(?:teams-data|record-book|charts)\.js/.test(html), "nothing the page doesn't use");
 });
 
@@ -88,7 +88,7 @@ test("the phone layout rules are there: the sheet and the long log are phone-onl
   assert.ok(phone.length > 500, "a phone block exists");
   assert.match(phone, /\.riv-log \.riv-extra \{ display: none; \}/, "older meetings wait behind the button on a phone");
   assert.match(phone, /\.riv-log-panel\.is-open \.riv-extra \{ display: grid; \}/);
-  assert.match(phone, /\.riv-jump \{ display: none; \}/, "the jump bar is a desktop thing");
+  assert.ok(!/\.riv-jump \{ display: none/.test(css), "the section menu is there on a phone too");
   assert.match(css, /\.riv-map-scroll \{ overflow-x: auto;/);
   assert.ok(!/\.riv-extra/.test(css.slice(0, css.indexOf("@media (max-width: 720px)"))), "off a phone every meeting is simply shown");
   assert.match(css, /@media \(max-width: 900px\)/, "a tablet step between the two");

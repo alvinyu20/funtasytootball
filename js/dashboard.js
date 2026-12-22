@@ -17,7 +17,9 @@ const HOME = {
   teamStrength: null,
   playoffTeams: null,
   playoffStart: null, // league's first playoff week (Weeks before it are the regular season)
-  bracket: [], // Sleeper's winners bracket, fetched once the playoffs have started
+  bracket: [], // Sleeper's winners bracket once the playoffs have started, finished rounds decided
+  pairedBySleeper: true, // false between playoff rounds, while only the bracket's own games are known
+  playoffRows: new Map(), // playoff week -> its matchup rows, for the scores in the bracket
   // Filled in once the season's weekly data and the Power Rankings snapshot are in.
   summary: null, // DeepHistory.computeSeasonSummary over the finished weeks
   results: new Map(), // rosterId -> [{ week, result: "W" | "L" | "T", own, opp }], oldest first
@@ -50,15 +52,6 @@ function regularSeasonWeeks(weeks, playoffStart) {
   return (weeks || []).filter((w) => w.week < Number(playoffStart));
 }
 
-// The weeks a bracket round is played in. Sleeper's playoff_round_type: 0 = a week
-// per round, 1 = a two-week championship, 2 = two weeks per round.
-function bracketRoundWeeks(round, lastRound, playoffStart, roundType) {
-  const start = Number(playoffStart);
-  if (Number(roundType) === 2) return [start + 2 * (round - 1), start + 2 * (round - 1) + 1];
-  if (Number(roundType) === 1 && round === lastRound) return [start + round - 1, start + round];
-  return [start + round - 1];
-}
-
 const PLAYOFF_KIND_ORDER = { title: 0, place: 1, consolation: 2 };
 
 // The name of every bracket game played in `week`, keyed by the two roster ids
@@ -69,15 +62,7 @@ function playoffGameLabels(bracket, playoffStart, week, roundType) {
   const out = new Map();
   if (!Array.isArray(bracket) || !bracket.length || !isPlayoffWeek(week, playoffStart)) return out;
   const lastRound = Math.max(...bracket.map((g) => g.r || 0));
-  const titlePath = new Set();
-  const markTitle = (m) => {
-    const g = bracket.find((x) => x.m === m);
-    if (!g || titlePath.has(m)) return;
-    titlePath.add(m);
-    [g.t1_from, g.t2_from].forEach((from) => from && from.w != null && markTitle(from.w));
-  };
-  const final = bracket.find((g) => g.p === 1);
-  if (final) markTitle(final.m);
+  const titlePath = new Set(SleeperAPI.titleGames(bracket).map((g) => g.m));
   bracket.forEach((g) => {
     if (!bracketRoundWeeks(g.r, lastRound, playoffStart, roundType).includes(Number(week))) return;
     const t1 = SleeperAPI.resolveBracketTeamId(bracket, g, "t1");
@@ -112,8 +97,130 @@ function playoffTagHtml(info, cls) {
   return info ? `<span class="${cls} kind-${info.kind}">${escapeHtml(info.label)}</span>` : "";
 }
 
+// ---------------------------------------------------------------
+// The last visit's numbers, kept on this device: Home draws them at once and swaps in
+// Sleeper's as they arrive. Only what the first screens need, trimmed.
+// ---------------------------------------------------------------
+const HOME_SAVED_KEY = "funtasy.home.v1";
+
+function trimHomeData(d) {
+  const row = (m) => ({ roster_id: m.roster_id, matchup_id: m.matchup_id, points: m.points });
+  return {
+    league: d.league,
+    rosters: (d.rosters || []).map((r) => ({ roster_id: r.roster_id, owner_id: r.owner_id, settings: r.settings })),
+    users: (d.users || []).map((u) => ({ user_id: u.user_id, display_name: u.display_name, avatar: u.avatar, metadata: u.metadata ? { team_name: u.metadata.team_name, avatar: u.metadata.avatar } : null })),
+    nflState: d.nflState,
+    bracket: d.bracket || [],
+    rows: (d.rows || []).map(([week, rows]) => [week, (rows || []).map(row)]),
+  };
+}
+
+function saveHome(d) {
+  try {
+    localStorage.setItem(HOME_SAVED_KEY, JSON.stringify({ leagueId: LEAGUE_ID, at: Date.now(), data: trimHomeData(d) }));
+  } catch (err) {
+    // storage full or blocked: the next visit just waits for Sleeper
+  }
+}
+
+function readSavedHome() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HOME_SAVED_KEY) || "null");
+    return saved && saved.leagueId === LEAGUE_ID && saved.data && saved.data.league ? saved : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// "9:14 AM" today, "Dec 21" before that.
+function savedWhen(at, now) {
+  const then = new Date(at);
+  return then.toDateString() === new Date(now).toDateString()
+    ? then.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    : then.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+// Everybody on Home goes by one name, the username, with the team's own name (`squad`) small
+// beside it where there is room.
+function oneName(t) {
+  return { ...t, squad: t.teamName, teamName: managerName(t) };
+}
+
+// The team's own name, when it says something the username doesn't.
+function squadName(t) {
+  const squad = t && t.squad;
+  return squad && String(squad).trim().toLowerCase() !== String(t.teamName || t.name || "").trim().toLowerCase() ? squad : "";
+}
+
+// Works out where the season stands and draws what needs only the league itself.
+function drawHomeLeague({ league, rosters, users, nflState, teamStrength }) {
+  document.title = (SITE_TITLE || league.name || "League") + " — Home";
+  document.getElementById("sb-eyebrow").textContent = `${league.season} season`;
+  document.getElementById("sb-title").textContent = league.name || "Fantasy League";
+
+  // The week on Sleeper's clock while the season is played. Once the last fantasy week is
+  // behind us Home stays on it (the championship), however long Sleeper takes to close the season.
+  const clock = isLeagueLive(league) && String(league.season) === String(nflState.season) ? nflState.week : null;
+  HOME.over = league.status === "complete" || clock > LAST_FANTASY_WEEK;
+  const week = HOME.over ? LAST_FANTASY_WEEK : clock;
+
+  HOME.league = league;
+  HOME.week = week;
+  HOME.standings = SleeperAPI.buildStandings(rosters, users).map(oneName);
+  if (teamStrength) HOME.teamStrength = teamStrength;
+  HOME.playoffTeams = (league.settings && league.settings.playoff_teams) || null;
+  HOME.playoffStart = (league.settings && Number(league.settings.playoff_week_start)) || null;
+  // Weeks that are final: the same rule every page uses (see DeepHistory.completedThroughWeek).
+  const finishedThrough = DeepHistory.completedThroughWeek({ league, rosters, nflWeek: clock });
+  HOME.completed = HOME.over ? week : Number.isFinite(finishedThrough) ? finishedThrough : week || 0;
+  HOME.nowMs = Date.now();
+
+  renderLeaguePulse();
+  renderStandings();
+  bindStandingsToggle();
+  foldStandings();
+  renderStandingsNotes();
+}
+
+// The weeks Home needs the games of: this one, the last one and every playoff week so far.
+function homeWeeks() {
+  const weeks = new Set([HOME.week, HOME.week - 1]);
+  if (isPlayoffWeek(HOME.week, HOME.playoffStart)) for (let w = HOME.playoffStart; w < HOME.week; w++) weeks.add(w);
+  return HOME.week ? [...weeks].filter((w) => w >= 1).sort((a, b) => a - b) : [];
+}
+
+// This week, last week, the bracket and your game. rows: [[week, matchup rows]].
+function drawHomeGames({ rows, bracket }) {
+  const byWeek = new Map(rows || []);
+  const week = HOME.week;
+  const settings = (HOME.league && HOME.league.settings) || {};
+  const opts = { playoffStart: HOME.playoffStart, roundType: settings.playoff_round_type };
+  HOME.bracket = SleeperAPI.settleBracket(bracket, byWeek, { ...opts, through: HOME.completed });
+  HOME.playoffRows = byWeek;
+  HOME.pairedBySleeper = (byWeek.get(week) || []).some((m) => m.matchup_id != null);
+  HOME.rawMatchups = SleeperAPI.pairFromBracket(byWeek.get(week) || [], HOME.bracket, week, opts);
+  HOME.rawMatchupsLast = (week && byWeek.get(week - 1)) || [];
+  renderMatchupsAndFeatured(HOME.rawMatchups, HOME.standings, week);
+  renderLastWeekMatchups(HOME.rawMatchupsLast, HOME.standings, week && week > 1 ? week - 1 : null);
+  nameWeekPanels(week);
+  renderMatchupsFresh();
+  renderBracketCard();
+  renderMyTeamCard();
+  if (typeof MyTeam !== "undefined") MyTeam.decorate(document.body);
+}
+
 async function renderDashboard() {
   const errorBox = document.getElementById("dash-error");
+  const saved = readSavedHome();
+  if (saved) {
+    try {
+      drawHomeLeague(saved.data);
+      drawHomeGames(saved.data);
+      setChip("home-fresh", freshnessChipHtml({ label: `Saved ${savedWhen(saved.at, Date.now())}`, note: "updating" }));
+    } catch (err) {
+      console.warn("Couldn't draw the saved numbers:", err);
+    }
+  }
 
   try {
     // ---- Phase 1: fast, essential data (standings, matchups, ROS) ----
@@ -130,51 +237,18 @@ async function renderDashboard() {
       throw new Error("League not found.");
     }
 
-    document.title = (SITE_TITLE || league.name || "League") + " — Home";
-    document.getElementById("sb-eyebrow").textContent = `${league.season} season`;
-    document.getElementById("sb-title").textContent = league.name || "Fantasy League";
+    drawHomeLeague({ league, rosters, users, nflState, teamStrength });
+    if (!saved) renderMyTeamCard();
 
-    // The week on Sleeper's clock while the season is played. Once the last fantasy week is
-    // behind us Home stays on it (the championship), however long Sleeper takes to close the season.
-    const clock = isLeagueLive(league) && String(league.season) === String(nflState.season) ? nflState.week : null;
-    HOME.over = league.status === "complete" || clock > LAST_FANTASY_WEEK;
-    const week = HOME.over ? LAST_FANTASY_WEEK : clock;
-
-    const standings = SleeperAPI.buildStandings(rosters, users);
-    HOME.league = league;
-    HOME.week = week;
-    HOME.standings = standings;
-    HOME.teamStrength = teamStrength;
-    HOME.playoffTeams = (league.settings && league.settings.playoff_teams) || null;
-    HOME.playoffStart = (league.settings && Number(league.settings.playoff_week_start)) || null;
-    // Weeks that are final: the same rule every page uses (see DeepHistory.completedThroughWeek).
-    const finishedThrough = DeepHistory.completedThroughWeek({ league, rosters, nflWeek: clock });
-    HOME.completed = HOME.over ? week : Number.isFinite(finishedThrough) ? finishedThrough : week || 0;
-    HOME.nowMs = Date.now();
-
-    renderLeaguePulse();
-    renderStandings();
-    bindStandingsToggle();
-    renderStandingsNotes();
-    renderMyTeamCard();
-
-    const lastWeek = week && week > 1 ? week - 1 : null;
-    const [rawMatchups, rawMatchupsLastWeek, bracket] = await Promise.all([
-      week ? SleeperAPI.getMatchups(LEAGUE_ID, week).catch(() => []) : Promise.resolve([]),
-      lastWeek ? SleeperAPI.getMatchups(LEAGUE_ID, lastWeek).catch(() => []) : Promise.resolve([]),
+    const week = HOME.week;
+    const [bracket, ...weekRows] = await Promise.all([
       isPlayoffWeek(week, HOME.playoffStart) ? SleeperAPI.getWinnersBracket(LEAGUE_ID).catch(() => []) : Promise.resolve([]),
+      ...homeWeeks().map((w) => SleeperAPI.getMatchups(LEAGUE_ID, w).then((r) => [w, r || []]).catch(() => [w, []])),
     ]);
-    HOME.rawMatchups = rawMatchups || [];
-    HOME.rawMatchupsLast = rawMatchupsLastWeek || [];
-    HOME.bracket = Array.isArray(bracket) ? bracket : [];
-    renderMatchupsAndFeatured(HOME.rawMatchups, standings, week);
-    renderLastWeekMatchups(HOME.rawMatchupsLast, standings, lastWeek);
-    nameWeekPanels(week);
-    renderMatchupsFresh();
-    renderLeaguePulse();
-    renderMyTeamCard();
-    if (typeof MyTeam !== "undefined") MyTeam.decorate(document.body);
+    const games = { rows: weekRows, bracket: Array.isArray(bracket) ? bracket : [] };
+    drawHomeGames(games);
     initScrollAnimations();
+    saveHome({ league, rosters, users, nflState, ...games });
 
     fetchJsonSafe(RECORDS_FEED_FILE, null).then(renderLatestRecords);
     renderChampion(league, rosters, users);
@@ -193,9 +267,129 @@ async function renderDashboard() {
     }
   } catch (err) {
     console.error(err);
-    errorBox.textContent = "Couldn't load league data from Sleeper. Give it a minute and refresh the page.";
+    errorBox.textContent = saved
+      ? `Sleeper isn't answering right now. These are the numbers from ${savedWhen(saved.at, Date.now())}.`
+      : "Couldn't load league data from Sleeper. Give it a minute and refresh the page.";
     errorBox.style.display = "block";
+    if (saved) setChip("home-fresh", freshnessChipHtml({ label: `Saved ${savedWhen(saved.at, Date.now())}`, tone: "behind" }));
   }
+}
+
+// ---------------------------------------------------------------
+// In the playoffs the regular-season table is settled, so it folds to one line and the
+// bracket takes the space. The button opens it again.
+// ---------------------------------------------------------------
+function foldStandings() {
+  const panel = document.getElementById("standings-panel");
+  const btn = document.getElementById("standings-fold");
+  if (!panel || !btn || !panel.classList) return;
+  const settled = regularSeasonOver();
+  btn.hidden = !settled;
+  document.getElementById("standings-title").textContent = settled ? "Regular Season Standings" : "Standings";
+  if (!btn.getAttribute("data-bound")) {
+    btn.setAttribute("data-bound", "1");
+    if (settled) panel.classList.add("folded");
+    btn.addEventListener("click", () => {
+      panel.classList.toggle("folded");
+      foldStandings();
+    });
+  }
+  if (!settled) panel.classList.remove("folded");
+  const folded = panel.classList.contains("folded");
+  btn.textContent = folded ? "Show" : "Hide";
+  btn.setAttribute("aria-expanded", folded ? "false" : "true");
+}
+
+// ---------------------------------------------------------------
+// Road to the Title: this round's games on the way to the championship, what comes next and
+// how the earlier rounds went. In the playoffs it takes the Featured Matchup's place.
+// ---------------------------------------------------------------
+const ROUND_NAMES = ["Championship", "Semifinal", "Quarterfinal"]; // by rounds left to play
+
+// The games that lead to the championship, by round: [{ round, label, week, games }], first round first.
+function titleRounds(bracket) {
+  const path = SleeperAPI.titleGames(bracket);
+  if (!path.length) return [];
+  const last = Math.max(...path.map((g) => g.r));
+  const settings = (HOME.league && HOME.league.settings) || {};
+  return [...new Set(path.map((g) => g.r))].map((r) => ({
+    round: r,
+    label: ROUND_NAMES[last - r] || `Round ${r}`,
+    week: bracketRoundWeeks(r, last, HOME.playoffStart, settings.playoff_round_type)[0],
+    games: path.filter((g) => g.r === r),
+  }));
+}
+
+function seedOf(rosterId) {
+  const i = HOME.standings.findIndex((t) => t.rosterId === rosterId);
+  return i < 0 ? null : i + 1;
+}
+
+function scoreInWeek(rosterId, week) {
+  const row = (HOME.playoffRows.get(week) || []).find((m) => m.roster_id === rosterId);
+  return row && Number.isFinite(row.points) ? row.points : null;
+}
+
+function bracketGameHtml(g, round) {
+  const live = !g.w && [g.t1, g.t2].some((id) => scoreInWeek(id, round.week) > 0);
+  const me = currentMyTeam();
+  const side = (id) => {
+    const t = HOME.standings.find((x) => x.rosterId === id);
+    if (!t) return `<span class="bk-side tbd"><span class="bk-name">Winner to come</span></span>`;
+    const score = scoreInWeek(id, round.week);
+    const cls = g.w ? (g.w === id ? " won" : " lost") : "";
+    return `<span class="bk-side${cls}"><i class="bk-seed">${seedOf(id)}</i>${avatarHtml(t.username || t.teamName)}<span class="bk-name" data-username="${escapeHtml(t.username || t.teamName)}">${escapeHtml(t.teamName)}</span>${(g.w || live) && score != null ? `<b class="bk-score">${score.toFixed(1)}</b>` : ""}</span>`;
+  };
+  const mine = [g.t1, g.t2].some((id) => sameManager((HOME.standings.find((t) => t.rosterId === id) || {}).username, me));
+  const when = g.w ? "Final" : live ? "In progress" : `Week ${round.week}`;
+  // The better seed on top.
+  const ids = [g.t1, g.t2].sort((a, b) => (a == null) - (b == null) || seedOf(a) - seedOf(b));
+  return `<div class="bk-game${mine ? " mine" : ""}"><span class="bk-label">${round.label} · ${when}</span>${ids.map(side).join("")}</div>`;
+}
+
+function bracketCardHtml() {
+  const rounds = titleRounds(HOME.bracket);
+  if (!rounds.length) return "";
+  const open = rounds.findIndex((r) => r.games.some((g) => g.w == null));
+  const at = open < 0 ? rounds.length - 1 : open;
+  const now = rounds[at];
+  const firstIds = new Set(rounds[0].games.flatMap((g) => [g.t1, g.t2]));
+  const byes = at === 0 && rounds[1] ? rounds[1].games.flatMap((g) => [g.t1, g.t2]).filter((id) => id != null && !firstIds.has(id)) : [];
+  const nameOf = (id) => {
+    const t = HOME.standings.find((x) => x.rosterId === id);
+    return t ? t.teamName : "TBD";
+  };
+  const next = rounds[at + 1];
+  const nextHtml = next
+    ? `<div class="bk-next"><span class="bk-label">Next: ${next.label}<br>Week ${next.week}</span>${byes.length ? byes.map((id) => `<span class="bk-wait">${escapeHtml(nameOf(id))}</span>`).join("") + `<span class="bk-label">waiting, first-round bye</span>` : `<b aria-hidden="true">?</b>`}</div>`
+    : "";
+  const done = rounds
+    .slice(0, at)
+    .reverse()
+    .map(
+      (r) => `<div class="bk-done"><span class="bk-label">${r.label}s, final</span>${r.games
+        .map((g) => {
+          const s = (id) => (scoreInWeek(id, r.week) == null ? "" : ` ${scoreInWeek(id, r.week).toFixed(1)}`);
+          return `<p><span><b>${escapeHtml(nameOf(g.w))}</b>${s(g.w)}</span><span>${escapeHtml(nameOf(g.l))}${s(g.l)}</span></p>`;
+        })
+        .join("")}</div>`
+    )
+    .join("");
+  return `
+      <div class="bk-now${next ? "" : " solo"}"><div class="bk-games">${now.games.map((g) => bracketGameHtml(g, now)).join("")}</div>${nextHtml}</div>
+      ${done}`;
+}
+
+function renderBracketCard() {
+  const panel = document.getElementById("bracket-panel");
+  const featured = document.getElementById("featured-panel");
+  if (!panel || !featured) return;
+  const html = isPlayoffWeek(HOME.week, HOME.playoffStart) ? bracketCardHtml() : "";
+  panel.hidden = !html;
+  featured.hidden = !!html;
+  document.getElementById("bracket-card").innerHTML = html;
+  const link = document.getElementById("bracket-link");
+  if (link && HOME.league) link.href = `season.html?go=sn-bracket#${HOME.league.season}`;
 }
 
 // ---------------------------------------------------------------
@@ -474,7 +668,8 @@ function buildStandingsRows() {
   const full = !!(HOME.summary && HOME.summary.standings && HOME.summary.standings.length);
   const source = full ? HOME.summary.standings : HOME.standings;
   const strength = (HOME.teamStrength && HOME.teamStrength.teams) || {};
-  return source.map((t, i) => {
+  return source.map((row, i) => {
+    const t = row.squad === undefined ? oneName(row) : row;
     const power = HOME.powerByRoster.get(t.rosterId) || null;
     const ros = t.username && strength[t.username];
     const pf = Number.isFinite(t.fpts) ? t.fpts : null;
@@ -484,6 +679,7 @@ function buildStandingsRows() {
       rosterId: t.rosterId,
       userId: t.userId,
       teamName: t.teamName,
+      squad: t.squad,
       username: t.username,
       wins: t.wins,
       losses: t.losses,
@@ -531,7 +727,13 @@ function standingsNameHtml(r) {
   return `${avatarHtml(r.username)}<span class="hs-name"${r.username ? ` data-username="${escapeHtml(r.username)}"` : ""}>${label}</span>`;
 }
 
-function oddsCellHtml(r, byeTeams) {
+// Once every chance is 0% or 100% the numbers say nothing a word doesn't.
+function settledOddsWord(r) {
+  return r.playoffPct === 0 ? "Out" : r.byePct === 100 ? "Bye" : "In";
+}
+
+function oddsCellHtml(r, byeTeams, settled) {
+  if (settled) return `<span class="hs-word${r.playoffPct === 0 ? " out" : ""}">${settledOddsWord(r)}</span>`;
   return r.playoffPct == null ? `<span class="hs-none">—</span>` : `${playoffBarHtml(r, byeTeams)}<span class="hs-pct">${num1(r.playoffPct)}%</span>`;
 }
 
@@ -541,13 +743,13 @@ function standingsRowHtml(r, ctx) {
   return `
       <tr class="hs-row">
         <td class="hs-rank">${r.rank}</td>
-        <td class="hs-team">${standingsNameHtml(r)}${usernameSubHtml(r.teamName, r.username)}</td>
+        <td class="hs-team">${standingsNameHtml(r)}${squadSubHtml(r)}</td>
         <td class="hs-rec"><span class="hs-rec-main">${escapeHtml(r.record)}</span>${r.ovr ? `<span class="hs-sub">${escapeHtml(r.ovr)} Ovr</span>` : ""}</td>
         <td class="hs-form">${r.results.length ? formDotsHtml(r.results) : `<span class="hs-none">—</span>`}</td>
         <td class="hs-pts"><span class="hs-pts-text"><span class="hs-diff ${r.diff == null ? "zero" : diffClass(r.diff)}">${diffText}</span><span class="hs-sub">${forAgainst}</span></span>${diffBarHtml(r.diff, ctx.maxAbs)}</td>
         <td class="hs-avg">${r.avg == null ? "—" : num1(r.avg)}</td>
         <td class="hs-luck">${r.luck == null ? "—" : luckBadge(r.luck)}</td>
-        <td class="hs-odds">${oddsCellHtml(r, ctx.byeTeams)}</td>
+        <td class="hs-odds">${oddsCellHtml(r, ctx.byeTeams, ctx.settled)}</td>
         <td class="hs-ros">${r.ros == null ? "—" : "#" + r.ros}</td>
       </tr>`;
 }
@@ -561,12 +763,12 @@ function standingsItemHtml(r, ctx) {
           <span class="hs-prank">${r.rank}</span>
           ${standingsNameHtml(r)}
           <span class="hs-prec">${escapeHtml(r.record)}</span>
-          <span class="hs-ppct">${r.playoffPct == null ? "—" : num1(r.playoffPct) + "%"}</span>
+          <span class="hs-ppct${ctx.settled && r.playoffPct === 0 ? " out" : ""}">${r.playoffPct == null ? "—" : ctx.settled ? settledOddsWord(r) : num1(r.playoffPct) + "%"}</span>
         </div>
         <div class="hs-l2">
           ${r.results.length ? formDotsHtml(r.results) : ""}
           <span class="hs-pdiff ${r.diff == null ? "zero" : diffClass(r.diff)}">${diffText}</span>
-          ${r.playoffPct == null ? "" : playoffBarHtml(r, ctx.byeTeams)}
+          ${r.playoffPct == null || ctx.settled ? "" : playoffBarHtml(r, ctx.byeTeams)}
         </div>
       </div>`;
 }
@@ -596,7 +798,8 @@ function renderStandings() {
   const rows = buildStandingsRows();
   HOME.rankByRoster = new Map(rows.map((r) => [r.rosterId, r.rank]));
   const byeTeams = homeByeTeams();
-  const ctx = { byeTeams, maxAbs: Math.max(1, ...rows.map((r) => Math.abs(r.diff || 0))) };
+  const settled = oddsSettled(rows);
+  const ctx = { byeTeams, settled, maxAbs: Math.max(1, ...rows.map((r) => Math.abs(r.diff || 0))) };
   const COLS = 9;
   const lineHtml = (r, kind) => {
     const line = standingsLineAfter(r.rank, rows.length, byeTeams, HOME.playoffTeams);
@@ -609,7 +812,7 @@ function renderStandings() {
   const list = document.getElementById("standings-list");
   if (list) list.innerHTML = rows.map((r) => standingsItemHtml(r, ctx) + lineHtml(r, "list")).join("");
   const legend = document.getElementById("standings-legend");
-  if (legend) legend.innerHTML = standingsLegendHtml(byeTeams, HOME.powerByRoster.size > 0, HOME.playoffTeams);
+  if (legend) legend.innerHTML = standingsLegendHtml(byeTeams, HOME.powerByRoster.size > 0 && !settled, HOME.playoffTeams);
 }
 
 
@@ -644,12 +847,10 @@ function matchupOutcome(a, b, status) {
   return { a: aAhead ? leads : null, b: aAhead ? null : leads, lead: aAhead ? "a" : "b" };
 }
 
-// A manager without a team name is shown by their username already; repeating it as the
-// little subtitle just prints the same word twice.
-function usernameSubHtml(name, username) {
-  if (!username) return "";
-  if (String(username).trim().toLowerCase() === String(name || "").trim().toLowerCase()) return "";
-  return `<span class="username-sub">${escapeHtml(username)}</span>`;
+// The team's own name, small after the username.
+function squadSubHtml(r) {
+  const squad = squadName(r);
+  return squad ? `<span class="username-sub">${escapeHtml(squad)}</span>` : "";
 }
 
 function outcomeTagHtml(tag) {
@@ -718,6 +919,7 @@ function matchupSide(row, team, nameFallback) {
     rosterId: rid,
     userId: team ? team.userId : null,
     name: (team && team.teamName) || nameFallback || `Roster ${rid}`,
+    squad: team ? team.squad : null,
     username: team ? team.username : null,
     wins: team ? team.wins || 0 : 0,
     losses: team ? team.losses || 0 : 0,
@@ -833,8 +1035,8 @@ function seriesText(a, b, variant) {
 // ---- This Week: one card per game --------------------------------------------------
 function matchupSideHtml(s, status, out, key, lead) {
   const winner = lead === key && status === "final";
-  const sameName = s.username && String(s.username).trim().toLowerCase() === String(s.name).trim().toLowerCase();
-  const user = s.username && !sameName ? `<span class="mu-user">${escapeHtml(s.username)}</span>` : "";
+  const squad = squadName(s);
+  const user = squad ? `<span class="mu-user">${escapeHtml(squad)}</span>` : "";
   const pr = s.powerRank != null ? `<span class="mu-pr">PR #${rankText(s.powerRank)}</span>` : "";
   const tone = lead ? (lead === key ? "lead" : "trail") : "even";
   const score = status === "upcoming" ? "" : `<span class="mu-score ${tone}">${scoreText(s.points, status)}</span>${outcomeTagHtml(out[key])}`;
@@ -975,13 +1177,13 @@ function featuredMatchupHtml(f) {
   const users = [A.username, B.username].filter(Boolean).map((u) => String(u).trim().toLowerCase()).join("|");
   const side = (s, key) => {
     const winner = out.lead === key && status === "final";
-    const sameName = s.username && String(s.username).trim().toLowerCase() === String(s.name).trim().toLowerCase();
+    const squad = squadName(s);
     const tone = out.lead ? (out.lead === key ? "lead" : "trail") : "even";
     return `
         <div class="mu-side mu-fside${key === "b" ? " right" : ""}${winner ? " winner" : ""}">
           ${avatarHtml(s.username, "av-lg")}
           <div class="mu-fname mu-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</div>
-          ${s.username && !sameName ? `<div class="mu-fuser">${escapeHtml(s.username)}</div>` : ""}
+          ${squad ? `<div class="mu-fuser">${escapeHtml(squad)}</div>` : ""}
           ${status === "upcoming" ? "" : `<div class="mu-score ${tone}">${scoreText(s.points, status)}</div>${outcomeTagHtml(out[key])}`}
         </div>`;
   };
@@ -1315,19 +1517,58 @@ function myTeamNextLine(m) {
   const playoffs = isPlayoffWeek(week, HOME.playoffStart);
   if (!opp) {
     if (!m.matchup.mine) return "";
-    if (!matchupPairs(HOME.rawMatchups).length) return `Week ${week} matchups aren’t set yet.`;
+    if (!HOME.pairedBySleeper || !matchupPairs(HOME.rawMatchups).length) return `Week ${week} matchups aren’t set yet.`;
     if (!playoffs) return `Week ${week} · bye week.`;
     const byes = HOME.bracket.length ? SleeperAPI.byeRosterIds(HOME.bracket) : [];
     return week === HOME.playoffStart && byes.includes(m.team.rosterId) ? `Week ${week} · first-round bye.` : `Week ${week} · no game this week.`;
   }
-  const playoff = playoffs ? playoffLabelFor(playoffLabelsForWeek(week), week, HOME.playoffStart, m.matchup.mine, m.matchup.theirs) : null;
-  let line = `${playoff ? `${escapeHtml(playoff.label)} · ` : ""}Week ${week} vs <b>${escapeHtml(opp.teamName)}</b> (${recordText(opp.wins, opp.losses, opp.ties)}).`;
+  let line = `Week ${week} vs <b>${escapeHtml(opp.teamName)}</b> (${recordText(opp.wins, opp.losses, opp.ties)}).`;
   const rec = allTimeRecord(m.team.userId, opp.userId);
-  if (rec) {
-    const who = (HOME.h2h.name && HOME.h2h.name.get(opp.userId)) || opp.username || opp.teamName;
-    line += rec.total ? ` You are ${recordText(rec.wins, rec.losses, rec.ties)} against ${escapeHtml(who)} all-time.` : " First-ever meeting.";
-  }
+  if (rec) line += rec.total ? ` You are ${recordText(rec.wins, rec.losses, rec.ties)} against them all-time.` : " First-ever meeting.";
   return line;
+}
+
+// "Beat jspar279879 124.5 – 96.3 last week." "" when the last week isn't final or had no game.
+function lastGameLine(m) {
+  const week = HOME.week - 1;
+  if (!(week >= 1) || HOME.completed < week) return "";
+  const last = findMyMatchup(HOME.rawMatchupsLast, HOME.standings, m.me);
+  if (!last || !last.opponent) return "";
+  const [own, opp] = [last.mine.points || 0, last.theirs.points || 0];
+  const verb = own > opp ? "Beat" : own < opp ? "Lost to" : "Tied";
+  return `${verb} <b>${escapeHtml(last.opponent.teamName)}</b> ${own.toFixed(1)} – ${opp.toFixed(1)} last week.`;
+}
+
+// Your playoff game, big: who, the score once it starts, and the three numbers that compare you.
+function playoffHeroHtml(m) {
+  const week = HOME.week;
+  const { mine, theirs, opponent } = m.matchup;
+  const label = playoffLabelFor(playoffLabelsForWeek(week), week, HOME.playoffStart, mine, theirs);
+  const status = matchupStatus(mine, theirs, HOME.completed >= week);
+  const [A, B] = [matchupSide(mine, m.team), matchupSide(theirs, opponent)];
+  const out = matchupOutcome(A, B, status);
+  const side = (s, t, key) => {
+    const tone = out.lead ? (out.lead === key ? "lead" : "trail") : "even";
+    return `
+          <div class="ph-side">
+            ${avatarHtml(s.username || s.name, "av-xl")}
+            <p class="ph-name"><a class="subtle-link" href="teams.html#${encodeURIComponent(t.userId || "")}">${escapeHtml(s.name)}</a></p>
+            <p class="ph-sub">Seed ${seedOf(s.rosterId)} · ${escapeHtml(s.record)}</p>
+            ${status === "upcoming" ? "" : `<p class="mu-score ${tone}">${scoreText(s.points, status)}</p>${outcomeTagHtml(out[key])}`}
+          </div>`;
+  };
+  const facts = [];
+  const rec = allTimeRecord(m.team.userId, opponent.userId);
+  if (rec) facts.push(["All-time", rec.total ? recordText(rec.wins, rec.losses, rec.ties) : "First game"]);
+  if (A.avg != null && B.avg != null) facts.push(["Points per week", `${num1(A.avg)} vs ${num1(B.avg)}`]);
+  if (A.powerRank != null && B.powerRank != null) facts.push(["Power rank", `#${rankText(A.powerRank)} vs #${rankText(B.powerRank)}`]);
+  const last = lastGameLine(m);
+  const state = status === "upcoming" ? "" : ` · ${MATCHUP_STATUS_LABEL[status]}`;
+  return `
+      <div class="mt-top"><span class="ph-round">${escapeHtml(label ? label.label : "Playoffs")} · Week ${week}${state}</span><span class="mt-you">You</span></div>
+      <div class="ph-teams">${side(A, m.team, "a")}<span class="ph-vs">vs</span>${side(B, opponent, "b")}</div>
+      ${facts.length ? `<div class="ph-facts">${facts.map(([k, v]) => `<div><span class="mt-stat-label">${k}</span><b>${v}</b></div>`).join("")}</div>` : ""}
+      ${last ? `<p class="mt-next">${last}</p>` : ""}`;
 }
 
 function myTeamCardHtml(m) {
@@ -1345,24 +1586,31 @@ function myTeamCardHtml(m) {
       <p class="mt-next">${escapeHtml(m.me)} isn’t in this league.</p>
       <button class="pulse-cta" type="button" data-myteam-open>Change team</button>`;
   }
+  if (m.matchup && m.matchup.opponent && !HOME.over && isPlayoffWeek(HOME.week, HOME.playoffStart)) return playoffHeroHtml(m);
   const t = m.team;
+  const settled = oddsSettled([...HOME.powerByRoster.values()]);
+  const regular = regularSeasonOver();
   const stat = (label, value, cls) => `<div class="mt-stat"><span class="mt-stat-label">${label}</span><b class="mt-stat-value${cls ? " " + cls : ""}">${value}</b></div>`;
   const stats = [stat("Record", escapeHtml(recordText(t.wins, t.losses, t.ties))), stat("Standing", ordinal(m.rank))];
   if (m.power && Number.isFinite(m.power.powerRank)) stats.push(stat("Power rank", `#${rankText(m.power.powerRank)}`));
-  if (m.power && Number.isFinite(m.power.playoffPct)) stats.push(stat("Playoffs", `${num1(m.power.playoffPct)}%`, "gold"));
-  const note = formNote(m.results);
+  if (m.power && settled && Number.isFinite(m.power.titlePct)) {
+    if (!HOME.over) stats.push(stat("Title odds", titleOddsText(m.power, SleeperAPI.titleAlive(HOME.bracket))));
+  } else if (m.power && Number.isFinite(m.power.playoffPct)) stats.push(stat("Playoffs", `${num1(m.power.playoffPct)}%`, "gold"));
+  // The dots stop at the regular season, so in the playoffs "lost last week" would be about Week 14.
+  const note = regular ? "" : formNote(m.results);
+  const span = `Last ${Math.min(FORM_GAMES, m.results.length)}${regular ? " of the regular season" : ""}`;
   const form = m.results.length
-    ? `<div class="mt-form">${formDotsHtml(m.results)}<span class="mt-formnote">Last ${Math.min(FORM_GAMES, m.results.length)}${note ? ` · ${note}` : ""}</span></div>`
+    ? `<div class="mt-form">${formDotsHtml(m.results)}<span class="mt-formnote">${span}${note ? ` · ${note}` : ""}</span></div>`
     : "";
-  const next = myTeamNextLine(m);
-  const sameName = t.username && String(t.username).trim().toLowerCase() === String(t.teamName).trim().toLowerCase();
+  const next = [myTeamNextLine(m), regular && !HOME.over ? lastGameLine(m) : ""].filter(Boolean).join(" ");
+  const squad = squadName(t);
   return `
       <div class="mt-top"><span class="mt-label">My team</span><span class="mt-you">You</span></div>
       <div class="mt-head">
         <span class="mt-avatar">${userAvatarHtml(t.teamAvatar || t.avatar, t.teamName, "mt-avatar-img")}</span>
         <div class="mt-id">
           <p class="mt-name">${escapeHtml(t.teamName)}</p>
-          ${t.username && !sameName ? `<p class="mt-user">${escapeHtml(t.username)}</p>` : ""}
+          ${squad ? `<p class="mt-user">${escapeHtml(squad)}</p>` : ""}
         </div>
       </div>
       <div class="mt-stats">${stats.join("")}</div>
@@ -1477,8 +1725,13 @@ function renderPowerRankingsSnapshot(snapshot, lastWeekRanks) {
   }
 
   const teamByRoster = new Map(HOME.standings.map((t) => [t.rosterId, t]));
+  // With the playoff field settled the column that still means something is the title.
+  const settled = oddsSettled(snapshot.rows) && snapshot.rows.every((r) => Number.isFinite(r.titlePct));
+  const alive = settled ? SleeperAPI.titleAlive(HOME.bracket) : null;
+  const odds = (r) => (settled ? titleOddsText(r, alive) : Number.isFinite(r.playoffPct) ? `${num1(r.playoffPct)}%` : "");
+  const head = `<div class="pr-mini-head"><span></span><span>PR Score</span><span>${settled ? "Title odds" : "Playoffs"}</span></div>`;
   const top = [...snapshot.rows].sort((a, b) => a.powerRank - b.powerRank).slice(0, PR_PREVIEW_ROWS);
-  el.innerHTML = top
+  el.innerHTML = head + top
     .map((r) => {
       const t = teamByRoster.get(r.rosterId);
       const name = t ? t.teamName : r.teamName;
@@ -1489,7 +1742,7 @@ function renderPowerRankingsSnapshot(snapshot, lastWeekRanks) {
         ${rankMoveHtml(r, lastWeekRanks)}
         ${avatarHtml(username)}<span class="pr-mini-name"${username ? ` data-username="${escapeHtml(username)}"` : ""}>${escapeHtml(name)}</span>
         <span class="pr-mini-score">${Number.isFinite(r.prScore) ? r.prScore.toFixed(2) : "—"}</span>
-        <span class="pr-mini-pct">${Number.isFinite(r.playoffPct) ? num1(r.playoffPct) + "%" : ""}</span>
+        <span class="pr-mini-pct">${odds(r)}</span>
       </div>`;
     })
     .join("");
@@ -1553,7 +1806,7 @@ async function renderSeasonDetail(league, rosters, users, week, playerDirectory,
       const rosterInfo = new Map();
       rosters.forEach((r) => {
         const user = usersById.get(r.owner_id);
-        rosterInfo.set(r.roster_id, { teamName: SleeperAPI.teamName(user, r.roster_id), username: user ? user.display_name : null });
+        rosterInfo.set(r.roster_id, { teamName: user ? user.display_name : SleeperAPI.teamName(user, r.roster_id), username: user ? user.display_name : null });
       });
       renderStreaksPanel(computeCurrentStreaks(finishedWeeks, rosterInfo));
     } else {

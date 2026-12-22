@@ -45,7 +45,17 @@ async function renderPowerRankings() {
     const sameSeason = nflState && String(nflState.season) === String(snapshot.season);
 
     content.style.display = "";
-    content.innerHTML = renderContent(snapshot, lastWeekRanks, sameSeason ? nflState.week : null, extras);
+    const nflWeek = sameSeason ? nflState.week : null;
+    if (typeof Share !== "undefined") Share.offer(snapshot);
+    content.innerHTML = renderContent(snapshot, lastWeekRanks, nflWeek, extras);
+    // In the playoffs, the teams already beaten read "Out" as soon as the bracket is known.
+    if (showsTitleOdds(snapshot) && nflWeek > snapshot.week) {
+      const alive = await SleeperAPI.getTitleAlive(LEAGUE_ID, nflWeek).catch(() => null);
+      if (alive) {
+        Share.offer(snapshot, alive);
+        content.innerHTML = renderContent(snapshot, lastWeekRanks, nflWeek, extras, alive);
+      }
+    }
   } catch (err) {
     console.error(err);
     errorBox.textContent = err.message && /first Power Rankings/.test(err.message) ? err.message : "Couldn't load the Power Rankings. Give it a minute and refresh the page.";
@@ -140,6 +150,21 @@ function tableLegendHtml(byeTeams, withDots) {
   </p>`;
 }
 
+// Once every playoff chance is 0% or 100% the last column is the chance to win it all.
+function showsTitleOdds(snapshot) {
+  return hasTitleOdds(snapshot) && oddsSettled(snapshot.rows);
+}
+
+function chanceText(row, ctx) {
+  return ctx.settled ? titleOddsText(row, ctx.alive) : `${num1(row.playoffPct)}%`;
+}
+
+function titleBarHtml(row, ctx) {
+  const out = ctx.alive && !ctx.alive.has(row.rosterId);
+  const width = out || !(row.titlePct > 0) ? 0 : Math.max(2, (100 * row.titlePct) / ctx.topTitle);
+  return `<span class="pr-bar pr-tbar" aria-hidden="true"><i style="width:${round2(width)}%"></i></span>`;
+}
+
 function renderBoardRow(row, ctx) {
   return `
       <tr class="pr-board-row">
@@ -150,7 +175,7 @@ function renderBoardRow(row, ctx) {
         <td class="pr-luck">${luckHtml(row)}</td>
         <td class="pr-ppg"><span class="pr-ppg-num">${num1(row.avgPpg)}</span><span class="pr-ppg-track"><i style="width:${ppgBarWidth(row.avgPpg, ctx.ppgSpan)}%"></i></span></td>
         <td class="pr-sd">${num1(row.stdDev)}</td>
-        <td class="pr-chance">${playoffBarHtml(row, ctx.byeTeams)}<span class="pr-pct">${num1(row.playoffPct)}%</span></td>
+        <td class="pr-chance">${ctx.settled ? titleBarHtml(row, ctx) : playoffBarHtml(row, ctx.byeTeams)}<span class="pr-pct">${chanceText(row, ctx)}</span></td>
         <td class="pr-ros">${rosText(row)}</td>
       </tr>`;
 }
@@ -165,8 +190,8 @@ function renderPhoneItem(row, ctx) {
           <span class="pr-phone-name">${powerNameHtml(row, ctx.lastWeekRanks)}</span>
           <span class="pr-phone-score">${Number.isFinite(row.prScore) ? row.prScore.toFixed(2) : "—"}</span>
           <span class="pr-phone-rec">${escapeHtml(row.record)}</span>
-          ${playoffBarHtml(row, ctx.byeTeams)}
-          <span class="pr-phone-pct">${num1(row.playoffPct)}%<i class="pr-chevron" aria-hidden="true"></i></span>
+          ${ctx.settled ? titleBarHtml(row, ctx) : playoffBarHtml(row, ctx.byeTeams)}
+          <span class="pr-phone-pct">${chanceText(row, ctx)}<i class="pr-chevron" aria-hidden="true"></i></span>
         </button>
         <div class="pr-phone-detail" id="${id}" hidden>
           <dl class="pr-detail-grid">
@@ -180,12 +205,15 @@ function renderPhoneItem(row, ctx) {
       </div>`;
 }
 
-function renderPowerTable(snapshot, lastWeekRanks) {
+function renderPowerTable(snapshot, lastWeekRanks, alive) {
   const rows = snapshot.rows;
   const byeTeams = snapshot.byeTeams || 0;
   const ctx = {
     lastWeekRanks,
     byeTeams,
+    settled: showsTitleOdds(snapshot),
+    alive: alive || null,
+    topTitle: Math.max(0.0001, ...rows.map((r) => (Number.isFinite(r.titlePct) && (!alive || alive.has(r.rosterId)) ? r.titlePct : 0))),
     scoreSpan: minMax(rows.map((r) => r.prScore)),
     ppgSpan: minMax(rows.map((r) => r.avgPpg)),
   };
@@ -199,15 +227,17 @@ function renderPowerTable(snapshot, lastWeekRanks) {
         <thead>
           <tr>
             <th class="pr-rank">Rank</th><th class="pr-team">Team</th><th class="pr-score">PR Score</th><th class="pr-record">Record</th>
-            <th class="pr-luck">Luck</th><th class="pr-ppg">Avg PPG</th><th class="pr-sd">Std Dev</th><th class="pr-chance">${byeTeams ? "Bye · Playoffs · Out" : "Playoffs · Out"}</th><th class="pr-ros">ROS</th>
+            <th class="pr-luck">Luck</th><th class="pr-ppg">Avg PPG</th><th class="pr-sd">Std Dev</th><th class="pr-chance">${ctx.settled ? "Title Odds" : byeTeams ? "Bye · Playoffs · Out" : "Playoffs · Out"}</th><th class="pr-ros">ROS</th>
           </tr>
         </thead>
         <tbody>${tableBody}</tbody>
       </table>
-      ${tableLegendHtml(byeTeams, true)}
+      ${ctx.settled ? "" : tableLegendHtml(byeTeams, true)}
     </div>
-    <div class="pr-phone">${phoneBody}
-      ${tableLegendHtml(byeTeams, false)}
+    <div class="pr-phone">
+      <div class="pr-phone-head"><span>Rank</span><span>Record</span><span>PR Score, ${ctx.settled ? "title odds" : "playoffs"}</span></div>
+      ${phoneBody}
+      ${ctx.settled ? "" : tableLegendHtml(byeTeams, false)}
     </div>`;
 }
 
@@ -342,14 +372,6 @@ function snapshotChip(snapshot, nflWeek) {
   });
 }
 
-// Chance to win the title. Every nonzero chance is shown, so "possible" and
-// "impossible" stay apart: one decimal, "<0.1%" under a twentieth of a percent.
-function titleLabel(pct) {
-  if (!Number.isFinite(pct) || pct <= 0) return "\u2014";
-  if (pct < 0.05) return "<0.1%";
-  return `${num1(pct)}%`;
-}
-
 function hasTitleOdds(snapshot) {
   return snapshot.rows.length > 0 && snapshot.rows.every((r) => Number.isFinite(r.titlePct));
 }
@@ -457,18 +479,22 @@ function renderMvpRace(extras, snapshot, chip) {
     </div></div>`;
 }
 
-function renderContent(snapshot, lastWeekRanks, nflWeek, extras) {
+function renderContent(snapshot, lastWeekRanks, nflWeek, extras, alive) {
+  const settled = showsTitleOdds(snapshot);
   const chip = snapshotChip(snapshot, nflWeek);
   // The page header right above already shows this title, so here it is for screen readers only.
   const season = snapshot.season != null && snapshot.week != null ? `${escapeHtml(snapshot.season)} · After Week ${escapeHtml(snapshot.week)}` : "";
   return `
     <div class="wrap"><div class="panel">
-      <div class="panel-head panel-head-chip"><h2 class="visually-hidden">Power Rankings, ${season}</h2>${chip}</div>
-      ${renderPowerTable(snapshot, lastWeekRanks)}
-      <p class="heatmap-note">Weighted composite of record, Ovr (all-play) record, scoring average, simulated playoff odds, and ROS rank. Lower PR Score is better. Luck is actual win % minus Ovr win %.</p>
+      <div class="panel-head pr-head"><h2 class="visually-hidden">Power Rankings, ${season}</h2>${chip}<button type="button" class="share-btn" data-share-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 12v7.5h12V12"/></svg>Share</button></div>
+      ${renderPowerTable(snapshot, lastWeekRanks, alive)}
+      <p class="heatmap-note">Weighted composite of record, Ovr (all-play) record, scoring average, simulated playoff odds, and ROS rank. Lower PR Score is better. Luck is actual win % minus Ovr win %.${settled ? ` Title Odds are from the end of the regular season (${(snapshot.titleSimRuns || simRunsOf(snapshot)).toLocaleString("en-US")} simulated playoffs) and don\u2019t move with playoff results.` : ""}</p>
     </div></div>
 
-    <div class="yard-divider">
+    ${
+      settled
+        ? ""
+        : `<div class="yard-divider">
       <span class="tick"></span><div class="line"></div>
       <span class="label">Playoff Odds</span>
       <div class="line"></div>
@@ -477,7 +503,8 @@ function renderContent(snapshot, lastWeekRanks, nflWeek, extras) {
     <div class="wrap"><div class="panel">
       <div class="panel-head"><h2>Finish Probability By Rank</h2>${chip}</div>
       ${renderOddsTable(snapshot)}
-    </div></div>
+    </div></div>`
+    }
     ${renderMvpRace(extras, snapshot, chip)}
     ${renderExtrasSections(snapshot, extras, chip)}
   `;

@@ -53,6 +53,8 @@ const KNOWN_EXPORTS = {
   "metrics.js": ["Metrics"],
   "rivalries-data.js": ["RivalriesData"],
   "draft-data.js": ["DraftData"],
+  "tools.js": ["SiteTools"],
+  "share.js": ["Share"],
 };
 
 /*

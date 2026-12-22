@@ -31,13 +31,16 @@ test("landing: six category rows, each linking to its page with its record count
   ["careers", "seasons", "matchups", "players", "streaks", "front-office"].forEach((id) => assert.ok(html.includes(`href="#${id}"`), id));
   assert.match(html, /Careers[\s\S]*26 records/);
   assert.match(html, /Front Office[\s\S]*27 records/);
-  assert.ok(html.includes("Winning, scoring and hardware"));
+  assert.ok(html.includes("Winning, scoring and hardware"), "the blurb, until the records are known");
+  const marks = [["career-wins", "careers", "Career Wins", "alice", "96"], ["championships", "careers", "Championships", "bob", "5"]];
+  const known = evalHtml(ctx, `rbLandingHtml({ careers: 2 }, "all", ${JSON.stringify(marks)})`);
+  assert.ok(known.includes("alice") && known.includes(">96<") && known.includes("bob") && !known.includes("Winning, scoring and hardware"));
 });
 
 test("landing: singular count reads '1 record'", () => {
   const ctx = setup();
   const html = evalHtml(ctx, `rbLandingHtml({ careers: 1 }, "all")`);
-  assert.match(html, /1 record</);
+  assert.match(html, /1 record <span/);
 });
 
 // Draws a category exactly the way rbRenderView does: Careers and Seasons see the
@@ -524,4 +527,22 @@ test("the Records page hands the Trades page's verdicts to the Record Book, and 
   assert.ok(html.includes("Trade value records leave out the current season’s trades until its regular season is over"));
   assert.ok(!pageHtml(ctx, "front-office", "2022").includes("Trade value records leave out"));
   ["biggest-trade-heist", "costliest-trade-side", "career-trade-value"].forEach((id) => assert.ok(draftRow(html, id).includes("Unlocks after the regular season"), id));
+});
+
+test("landing headlines: every one is a real record of its category", () => {
+  const ctx = setup();
+  const wrong = evalHtml(ctx, `JSON.stringify(Object.entries(RB_HEADLINES).flatMap(([cat, ids]) => ids.filter((id) => !RecordBook.DEFS.some((d) => d.id === id && d.cat === cat))))`);
+  assert.strictEqual(wrong, "[]");
+  assert.strictEqual(evalHtml(ctx, `RecordBook.CATEGORIES.every((c) => RB_HEADLINES[c.id])`), true);
+});
+
+test("Yours: the records a manager holds, shared ones included, never somebody whose name only looks alike", () => {
+  const ctx = setup();
+  const marks = [["a", "careers", "A", "alice", "1"], ["b", "matchups", "B", "bob vs alice", "2"], ["c", "careers", "C", "alice2", "3"], ["d", "careers", "D", null, "4"]];
+  const ids = (name) => evalHtml(ctx, `rbHeldBy(${JSON.stringify(marks)}, ${JSON.stringify(name)}).map((m) => m[0]).join()`);
+  assert.strictEqual(ids("Alice"), "a,b");
+  assert.strictEqual(ids(""), "");
+  const page = evalHtml(ctx, `rbYoursHtml(${JSON.stringify(marks)}, "alice")`);
+  assert.ok(page.includes("<b>2</b> of 4 records belong to alice") && page.includes('href="#matchups/all/b"') && page.includes("bob vs alice"));
+  assert.ok(evalHtml(ctx, `rbYoursHtml(null, null)`).includes("data-myteam-open"));
 });

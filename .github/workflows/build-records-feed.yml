@@ -37,4 +37,4 @@ jobs:
         run: node scripts/build-records-feed.js
 
       - name: Commit and push if the records files changed
-        run: .github/commit-data.sh "Update records feed" data/records-feed.json data/records-history.json
+        run: .github/commit-data.sh "Update records feed" data/records-feed.json data/records-history.json data/search-index.json

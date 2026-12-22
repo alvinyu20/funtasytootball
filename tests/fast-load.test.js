@@ -357,6 +357,31 @@ test("fetchSeasonDeep (live): a missing draft board is fine", async () => {
   assert.strictEqual(result.weeks.length, 1);
 });
 
+test("fetchSeasonDeep (live): weeks at least a week old come from the weekly backup, the newer ones from Sleeper", async () => {
+  const weeks = {};
+  for (let w = 1; w <= 17; w++) weeks[w] = matchup(w <= 5 ? 100 + w : 0);
+  const saved = {
+    league: { league_id: "L9", season: "2026", status: "in_season" },
+    nflWeek: 6, // so Weeks 1-4 can no longer change; Week 5 may still get a stat correction
+    weeks: [1, 2, 3, 4, 5].map((week) => ({ week, matchups: matchup(200 + week) })),
+    transactions: [1, 2, 3, 4, 5].map((leg) => ({ type: "waiver", leg, saved: true })),
+    draft: { draftId: "d9", picks: [{ player_id: "p1" }] },
+  };
+  const ctx = load();
+  ctx.fetch = makeFetch({ ...liveSeasonRoutes(weeks, {}, 6), "data/sleeper-archive/2026.json": saved });
+  const result = await ctx.DeepHistory.fetchSeasonDeep(inProgress(5), () => {});
+  assert.deepStrictEqual(Array.from(result.weeks, (w) => w.matchups[0].points), [201, 202, 203, 204, 105]);
+  assert.deepStrictEqual(Array.from(result.transactions, (t) => t.leg), Array.from({ length: 17 }, (_, i) => i + 1), "every week's moves, once each");
+  assert.strictEqual(Array.from(result.transactions).filter((t) => t.saved).length, 4);
+  assert.strictEqual(ctx.fetch.calls.filter((u) => u.includes("/matchups/")).length, 13);
+  assert.strictEqual(ctx.fetch.calls.filter((u) => u.includes("/draft")).length, 0);
+
+  const other = load();
+  other.fetch = makeFetch({ ...liveSeasonRoutes(weeks, {}, 6), "data/sleeper-archive/2026.json": { ...saved, league: { league_id: "OLD" } } });
+  const live = await other.DeepHistory.fetchSeasonDeep(inProgress(5), () => {});
+  assert.strictEqual(live.weeks[0].matchups[0].points, 101, "another league's backup is ignored");
+});
+
 test("fetchSeasonDeep: a backup that wasn't finished when it was saved, or belongs to another league, is not served as a finished season", async () => {
   for (const archived of [backup(league("L1", "2023", "in_season", null), [userRow("u1", "n", "a", "t")]), backup(league("OTHER", "2023", "complete", null), [userRow("u1", "n", "a", "t")])]) {
     const ctx = load();

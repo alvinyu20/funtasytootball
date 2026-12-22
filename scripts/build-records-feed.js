@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Builds the two data files behind the Record Book's "history" features:
+  Builds the data files behind the Record Book's "history" features and the search box:
 
     data/records-feed.json     the Home page's "Latest Records" list (the newest
                                record changes) and "Records in Reach" (who is
@@ -8,6 +8,10 @@
     data/records-history.json  for the Records page: when each record's current
                                holder got there ("Set 2024 Wk 14", NEW badges)
                                and the timeline of who held it before
+
+    data/search-index.json     what the search box looks through on every page (players,
+                               managers, records) and the marks the Record Book's front
+                               page opens with
 
   It replays the league's saved history (data/sleeper-archive/) one scored
   week at a time, runs the real Record Book on each week's snapshot, and
@@ -78,6 +82,28 @@ function loadArchives() {
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
 }
 
+// Every name the search box can find, and every record with who holds it right now.
+function searchIndex(RecordBook, facts, archives, playerIndex) {
+  const latest = archives[archives.length - 1] || {};
+  const records = !facts
+    ? []
+    : RecordBook.CATEGORIES.flatMap((c) =>
+        RecordBook.computeCategory(c.id, RecordBook.context(facts, "all", !c.history)).flatMap((s) =>
+          s.records
+            .filter((r) => r.result.status === "ok")
+            .map(({ def, result }) => {
+              const lead = result.headline || result.entries[0];
+              return [def.id, c.id, def.title, lead.name, lead.valueText];
+            })
+        )
+      );
+  return {
+    managers: (latest.users || []).map((u) => [u.user_id, u.display_name, (u.metadata && u.metadata.team_name) || ""]),
+    players: Object.entries(playerIndex.players || {}).map(([id, p]) => [id, p.name, p.position]),
+    records,
+  };
+}
+
 function buildFeed({ keep = DEFAULT_KEEP, quiet = false } = {}) {
   const ctx = loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "metrics.js", "record-book.js", "record-defs.js"]);
   const base = {
@@ -101,6 +127,7 @@ function buildFeed({ keep = DEFAULT_KEEP, quiet = false } = {}) {
   return {
     feed: { generatedAt: stamp, asOf, events: events.slice(0, keep).map(feedEvent), reach },
     history: { generatedAt: stamp, asOf, records: historyFor(events, current) },
+    search: { generatedAt: stamp, asOf, ...searchIndex(base.RecordBook, finalFacts, base.archives, readJson("data/player-index.json", { players: {} })) },
     totalEvents: events.length,
     points,
     seconds: (Date.now() - started) / 1000,
@@ -114,7 +141,8 @@ if (require.main === module) {
   };
   const out = path.resolve(ROOT, arg("--out", "data/records-feed.json"));
   const historyOut = path.resolve(ROOT, arg("--history-out", "data/records-history.json"));
-  const { feed, history, totalEvents, points, seconds } = buildFeed({ keep: Number(arg("--keep", DEFAULT_KEEP)) });
+  const searchOut = path.resolve(ROOT, arg("--search-out", "data/search-index.json"));
+  const { feed, history, search, totalEvents, points, seconds } = buildFeed({ keep: Number(arg("--keep", DEFAULT_KEEP)) });
   // Keep the old timestamp when nothing changed, so the weekly workflow only commits real news.
   const keepStamp = (file, next, pick) => {
     try {
@@ -126,10 +154,13 @@ if (require.main === module) {
   };
   keepStamp(out, feed, (f) => [f.asOf, f.events, f.reach]);
   keepStamp(historyOut, history, (h) => [h.asOf, h.records]);
+  keepStamp(searchOut, search, (s) => [s.asOf, s.managers, s.players, s.records]);
+  fs.writeFileSync(searchOut, JSON.stringify(search) + "\n");
   fs.writeFileSync(out, JSON.stringify(feed, null, 1) + "\n");
   fs.writeFileSync(historyOut, JSON.stringify(history) + "\n");
   console.log(`Replayed ${points} weeks in ${seconds.toFixed(1)}s: ${totalEvents} record changes, kept the newest ${feed.events.length} -> ${path.relative(ROOT, out)}`);
   console.log(`  timelines for ${Object.keys(history.records).length} records -> ${path.relative(ROOT, historyOut)}`);
+  console.log(`  search: ${search.players.length} players, ${search.managers.length} managers, ${search.records.length} records -> ${path.relative(ROOT, searchOut)}`);
   feed.reach.forEach((r) => console.log(`  in reach: ${r.challenger} is ${r.gap} behind ${r.holder} on ${r.title} (${r.current} vs ${r.record})`));
   feed.events.slice(0, 12).forEach((e) =>
     console.log(`  ${e.season} wk ${String(e.week).padStart(2)}  ${e.kind.padEnd(9)} ${e.title} — ${e.holder} ${e.value}${e.previous ? `  (was ${e.previous.holder} ${e.previous.value})` : ""}`)

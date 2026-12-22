@@ -169,6 +169,21 @@ const SleeperAPI = {
     return data;
   },
 
+  // What the weekly backup holds of a season still being played, up to the weeks that can no
+  // longer change: a week is a result on Tuesday, and stat corrections are in by the Tuesday
+  // after. { through, weeks, transactions, draft }, or null. Saves two requests a week.
+  async getSettledWeeks(season, leagueId) {
+    const data = await archiveFetchOnce(`season:${season}`, `data/sleeper-archive/${season}.json`);
+    const through = data && data.league && String(data.league.league_id) === String(leagueId) ? Number(data.nflWeek) - 2 : 0;
+    if (!(through >= 1) || !Array.isArray(data.weeks)) return null;
+    return {
+      through,
+      weeks: data.weeks.filter((w) => w.week <= through),
+      transactions: (data.transactions || []).filter((t) => t && t.leg <= through),
+      draft: data.draft && Array.isArray(data.draft.picks) && data.draft.picks.length ? data.draft : null,
+    };
+  },
+
   playerName(playerDirectory, playerId) {
     const p = playerDirectory && playerDirectory[playerId];
     if (!p) return playerId === "0" ? "Empty" : `Unknown Player (${playerId})`;
@@ -336,6 +351,80 @@ const SleeperAPI = {
       return src ? src.l : null;
     }
     return null;
+  },
+
+  // The bracket with every finished round decided. Sleeper can take a day to write a round's
+  // winners into the bracket; the scores already say who they are, and so who plays whom next.
+  // rowsByWeek: Map week -> that week's matchup rows. through: the last finished week. A tie, a
+  // missing score or a two-week round still being played stays undecided. Returns a copy.
+  settleBracket(bracket, rowsByWeek, { playoffStart, roundType = 0, through = 0 } = {}) {
+    if (!Array.isArray(bracket) || !bracket.length) return [];
+    const games = bracket.map((g) => ({ ...g }));
+    if (!Number(playoffStart)) return games;
+    const lastRound = Math.max(...games.map((g) => g.r || 0));
+    [...games]
+      .sort((a, b) => a.r - b.r)
+      .forEach((g) => {
+        if (g.t1 == null) g.t1 = SleeperAPI.resolveBracketTeamId(games, g, "t1");
+        if (g.t2 == null) g.t2 = SleeperAPI.resolveBracketTeamId(games, g, "t2");
+        if (g.w != null || g.t1 == null || g.t2 == null) return;
+        const weeks = bracketRoundWeeks(g.r, lastRound, playoffStart, roundType);
+        if (weeks.some((w) => w > through)) return;
+        const total = (id) =>
+          weeks.reduce((sum, w) => {
+            const row = (rowsByWeek.get(w) || []).find((m) => m.roster_id === id);
+            return sum + (row && Number.isFinite(row.points) ? row.points : NaN);
+          }, 0);
+        const [a, b] = [total(g.t1), total(g.t2)];
+        if (!(a > 0 || b > 0) || !(a !== b) || Number.isNaN(a) || Number.isNaN(b)) return;
+        [g.w, g.l] = a > b ? [g.t1, g.t2] : [g.t2, g.t1];
+      });
+    return games;
+  },
+
+  // The games on the way to the championship (not the consolation or placement games).
+  titleGames(bracket) {
+    const path = new Map();
+    const walk = (g) => {
+      if (!g || path.has(g.m)) return;
+      path.set(g.m, g);
+      [g.t1_from, g.t2_from].forEach((from) => from && from.w != null && walk(bracket.find((x) => x.m === from.w)));
+    };
+    walk((bracket || []).find((g) => g.p === 1));
+    return [...path.values()].sort((a, b) => a.r - b.r || a.m - b.m);
+  },
+
+  // Who can still win it: the roster ids in the title games that haven't lost one.
+  // null when there is no bracket to tell from.
+  titleAlive(bracket) {
+    const games = SleeperAPI.titleGames(bracket);
+    if (!games.length) return null;
+    const lost = new Set(games.map((g) => g.l).filter((id) => id != null));
+    return new Set(games.flatMap((g) => [g.t1, g.t2]).filter((id) => id != null && !lost.has(id)));
+  },
+
+  // titleAlive for a page that has nothing else loaded: the bracket plus the finished playoff weeks.
+  async getTitleAlive(leagueId, nflWeek) {
+    const [league, bracket] = await Promise.all([SleeperAPI.getLeague(leagueId), SleeperAPI.getWinnersBracket(leagueId)]);
+    const { playoff_week_start: playoffStart, playoff_round_type: roundType } = league.settings || {};
+    const weeks = [];
+    for (let w = Number(playoffStart); w && w < nflWeek; w++) weeks.push(w);
+    const rows = await Promise.all(weeks.map((w) => SleeperAPI.getMatchups(leagueId, w).then((r) => [w, r || []]).catch(() => [w, []])));
+    return SleeperAPI.titleAlive(SleeperAPI.settleBracket(bracket, new Map(rows), { playoffStart, roundType, through: nflWeek - 1 }));
+  },
+
+  // Between rounds Sleeper lists the teams before it pairs them. The bracket already knows who
+  // plays whom, so its games get paired here; everybody else stays without a game until Sleeper
+  // says. Rows that are already paired come back untouched.
+  pairFromBracket(rows, bracket, week, { playoffStart, roundType = 0 } = {}) {
+    if (!rows || !rows.length || rows.some((m) => m.matchup_id != null) || !Array.isArray(bracket) || !bracket.length) return rows || [];
+    const lastRound = Math.max(...bracket.map((g) => g.r || 0));
+    const idOf = new Map();
+    bracket.forEach((g) => {
+      if (g.t1 == null || g.t2 == null || !bracketRoundWeeks(g.r, lastRound, playoffStart, roundType).includes(Number(week))) return;
+      [g.t1, g.t2].forEach((id) => idOf.set(id, 1000 + g.m));
+    });
+    return rows.map((m) => (idOf.has(m.roster_id) ? { ...m, matchup_id: idOf.get(m.roster_id) } : m));
   },
 
   // Returns { round, t1Id, t2Id } for the 5th-place game (Sleeper marks

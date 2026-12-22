@@ -159,8 +159,10 @@ test("My Team card in the playoffs: the round in front of the game, a first-roun
     run(c, `HOME.rawMatchups = __m`);
     return run(c, `myTeamNextLine(myTeamModel())`);
   };
-  assert.ok(line(16, 1).startsWith("Semifinal · Week 16 vs"));
-  assert.ok(line(16, 2).startsWith("Consolation · Week 16 vs"));
+  const card = (week, rosterId) => (line(week, rosterId), run(c, `myTeamCardHtml(myTeamModel())`));
+  assert.ok(card(16, 1).includes("Semifinal · Week 16") && card(16, 1).includes("ph-teams"), "a playoff game is the whole card");
+  assert.ok(card(16, 2).includes("Consolation · Week 16"));
+  assert.ok(!card(17, 2).includes("ph-teams"), "no game, no big card");
   assert.strictEqual(line(15, 1), "Week 15 · first-round bye.");
   assert.strictEqual(line(17, 2), "Week 17 · no game this week.");
   playoffHome(c, 16, userOf(1));
@@ -249,4 +251,86 @@ test("no page waits for the status \"in_season\" by name, so the playoffs can't 
   const dir = path.join(__dirname, "..", "js");
   const waiting = fs.readdirSync(dir).filter((f) => f.endsWith(".js") && /[!=]==?\s*["']in_season["']/.test(fs.readFileSync(path.join(dir, f), "utf8")));
   assert.deepStrictEqual(waiting, []);
+});
+
+// ---- finished rounds, settled from the scores -----------------------------------------------------
+const undecided = () => ARCHIVE.bracket.map((g) => {
+  const out = { ...g, w: null, l: null };
+  if (g.t1_from) out.t1 = null;
+  if (g.t2_from) out.t2 = null;
+  return out;
+});
+
+test("settleBracket: finished weeks decide their games and send the winners on, exactly as Sleeper ends up writing it", () => {
+  const c = ctx();
+  c.__b = undecided();
+  c.__rows = [15, 16, 17].map((w) => [w, weekRows(w)]);
+  const settled = (through) => json(c, `SleeperAPI.settleBracket(__b, new Map(__rows), { playoffStart: 15, roundType: 0, through: ${through} })`);
+  const real = (g) => ARCHIVE.bracket.find((x) => x.m === g.m);
+  settled(17).forEach((g) => assert.deepStrictEqual([g.t1, g.t2, g.w, g.l], [real(g).t1, real(g).t2, real(g).w, real(g).l], `game ${g.m}`));
+  const half = settled(15);
+  assert.ok(half.filter((g) => g.r === 1).every((g) => g.w != null), "the first round is over");
+  assert.ok(half.filter((g) => g.r === 2).every((g) => g.w == null && g.t1 != null && g.t2 != null), "the second is known but not played");
+  assert.ok(settled(14).every((g) => g.w == null));
+  assert.ok(json(c, "__b").every((g) => g.w == null), "the bracket it was given is untouched");
+});
+
+test("settleBracket: a tie or a missing score decides nothing", () => {
+  const c = ctx();
+  c.__b = undecided();
+  const first = c.__b.find((g) => g.r === 1);
+  const settle = (rows) => {
+    c.__rows = [[15, rows]];
+    return json(c, `SleeperAPI.settleBracket(__b, new Map(__rows), { playoffStart: 15, through: 15 })`).find((g) => g.m === first.m).w;
+  };
+  assert.strictEqual(settle([{ roster_id: first.t1, points: 100 }, { roster_id: first.t2, points: 100 }]), null);
+  assert.strictEqual(settle([{ roster_id: first.t1, points: 100 }]), null);
+  assert.strictEqual(settle([{ roster_id: first.t1, points: 100 }, { roster_id: first.t2, points: 90 }]), first.t1);
+});
+
+test("titleAlive: the byes and the winners, never a consolation team", () => {
+  const c = ctx();
+  c.__b = undecided();
+  c.__rows = [[15, weekRows(15)]];
+  assert.deepStrictEqual(json(c, `[...SleeperAPI.titleAlive(SleeperAPI.settleBracket(__b, new Map(__rows), { playoffStart: 15, through: 15 }))].sort((a, b) => a - b)`), [1, 4, 7, 10]);
+  c.__b = ARCHIVE.bracket;
+  assert.strictEqual(json(c, `[...SleeperAPI.titleAlive(__b)]`).length, 1, "one champion");
+  assert.strictEqual(run(c, `SleeperAPI.titleAlive([])`), null);
+});
+
+test("pairFromBracket: bracket games get paired between rounds; rows Sleeper has paired are left alone", () => {
+  const c = ctx();
+  c.__b = ARCHIVE.bracket;
+  c.__m = weekRows(16).map((m) => ({ ...m, matchup_id: null }));
+  const pairs = json(c, `matchupPairs(SleeperAPI.pairFromBracket(__m, __b, 16, { playoffStart: 15 })).map((p) => p.map((m) => m.roster_id).sort((a, b) => a - b).join("-")).sort()`);
+  assert.deepStrictEqual(pairs, ["1-7", "4-10", "8-9"]);
+  c.__m = weekRows(16);
+  assert.ok(run(c, `SleeperAPI.pairFromBracket(__m, __b, 16, { playoffStart: 15 }) === __m`));
+});
+
+test("Road to the Title: this round's games, the round after it, and the results so far", () => {
+  const c = ctx();
+  playoffHome(c, 16);
+  c.__open = undecided();
+  c.__rows = [[15, weekRows(15)]];
+  run(c, `HOME.playoffRows = new Map(__rows); HOME.bracket = SleeperAPI.settleBracket(__open, HOME.playoffRows, { playoffStart: 15, through: 15 })`);
+  const html = run(c, `bracketCardHtml()`);
+  assert.strictEqual((html.match(/class="bk-game[ "]/g) || []).length, 2, "two semifinals, not the 5th-place game");
+  assert.ok(html.includes("Semifinal · Week 16") && html.includes("Next: Championship") && html.includes("Quarterfinals, final"));
+  run(c, `HOME.bracket = []`);
+  assert.strictEqual(run(c, `bracketCardHtml()`), "");
+});
+
+test("Home keeps the last visit's numbers, for this league only", () => {
+  const c = ctx();
+  c.localStorage = storageStub();
+  c.__d = { league: ARCHIVE.league, rosters: ARCHIVE.rosters, users: ARCHIVE.users, nflState: { week: 16 }, bracket: ARCHIVE.bracket, rows: [[16, weekRows(16)]] };
+  run(c, `saveHome(__d)`);
+  const saved = json(c, `readSavedHome().data`);
+  assert.strictEqual(saved.rows[0][1].length, weekRows(16).length);
+  assert.ok(!JSON.stringify(saved).includes("players_points"), "no lineups: it stays small");
+  c.localStorage.setItem("funtasy.home.v1", JSON.stringify({ leagueId: "another", data: { league: {} } }));
+  assert.strictEqual(run(c, `readSavedHome()`), null);
+  c.localStorage.setItem("funtasy.home.v1", "not json");
+  assert.strictEqual(run(c, `readSavedHome()`), null);
 });

@@ -139,6 +139,15 @@ const RECORDS_FEED_FILE = "data/records-feed.json";
 const RECORDS_HISTORY_FILE = "data/records-history.json";
 
 /*
+  SEARCH_INDEX_FILE
+  -----------------
+  What the search box looks through: every player who has started in this
+  league, the managers, and every record with its holder. Written every
+  Tuesday by scripts/build-records-feed.js; nothing to edit by hand.
+*/
+const SEARCH_INDEX_FILE = "data/search-index.json";
+
+/*
   PLAYERS_SLIM_FILE
   --------------------
   The NFL player directory the pages actually load: every fantasy-relevant

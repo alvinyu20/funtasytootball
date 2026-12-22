@@ -39,7 +39,7 @@
 .riv-chips-label { flex: none; font-family: var(--font-data); font-size: var(--fs-micro); color: var(--chalk-dim); }
 .riv-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .riv-chips-none { font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk-dim); }
-.riv-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 13px; font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk); background: var(--heat-mid); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.riv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk); background: var(--heat-mid); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .riv-chip.lead { background: var(--heat-high); border-color: var(--gold-dim); }
 .riv-chip.trail { background: var(--heat-low); border-color: var(--bad-dim); }
 .riv-chip .rc-n { font-weight: 600; }
@@ -220,7 +220,6 @@ body.riv-sheet-open { overflow: hidden; }
 @media (max-width: 720px) {
   .riv-head-row { display: block; }
   .riv-summary { display: none; }
-  .riv-jump { display: none; }
 
   .riv-picker { padding: 14px; }
   .riv-pick-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "a swap" "b b"; gap: 10px; }

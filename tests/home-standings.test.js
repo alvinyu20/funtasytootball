@@ -162,8 +162,8 @@ test("Standings: each team name carries the username 'my team' looks for, and a 
   const row = run(ctx, `standingsRowHtml({ rank: 1, rosterId: 1, userId: "9", teamName: "jspar", username: "JSpar", record: "1-0", results: [], diff: null, pa: null, pf: 5, avg: null, luck: null, playoffPct: null, ros: null, ovr: null }, { byeTeams: 2, maxAbs: 1 })`);
   assert.ok(!row.includes("username-sub"), "same word, different case: not repeated");
   assert.ok(row.includes('href="teams.html#9"'), "the name links to the team page");
-  const other = run(ctx, `standingsRowHtml({ rank: 1, rosterId: 1, userId: null, teamName: "A <b>", username: "alvin", record: "1-0", results: [], diff: null, pa: null, pf: 5, avg: null, luck: null, playoffPct: null, ros: null, ovr: null }, { byeTeams: 2, maxAbs: 1 })`);
-  assert.ok(other.includes('class="username-sub">alvin') && other.includes("A &lt;b&gt;") && !other.includes("<b>"));
+  const other = run(ctx, `standingsRowHtml({ rank: 1, rosterId: 1, userId: null, teamName: "alvin", squad: "A <b>", username: "alvin", record: "1-0", results: [], diff: null, pa: null, pf: 5, avg: null, luck: null, playoffPct: null, ros: null, ovr: null }, { byeTeams: 2, maxAbs: 1 })`);
+  assert.ok(other.includes('class="username-sub">A &lt;b&gt;') && other.includes(">alvin<") && !other.includes("<b>"));
 });
 
 // ---- second pass: the full row --------------------------------------------------------------------------------
@@ -183,12 +183,15 @@ test("Standings, second pass: Ovr under the Record, PF · PA, the difference, Av
   const table = html(ctx, "standings-body");
   assert.ok(/ Ovr</.test(table) && / PF · /.test(table) && / PA</.test(table));
   assert.strictEqual((table.match(/<i class="fd /g) || []).length, TEAMS * Math.min(7, FINISHED));
-  assert.ok(table.includes("pr-bar"), "the playoff bar");
+  assert.ok(!table.includes("pr-bar"), "every chance is 0 or 100, so words replace the bars");
   assert.ok(table.includes("hs-line bye"), "the snapshot says two teams get a bye");
   const legend = html(ctx, "standings-legend");
-  ["Win", "Loss", "Bye", "Playoffs, no bye", "Miss", "Bye line · Top 2", "Playoff line · Top 6"].forEach((w) => assert.ok(legend.includes(w), w));
-  const topPct = Math.max(...rows.map((r) => r.playoffPct));
-  assert.ok(table.includes(`${topPct.toFixed(1)}%`));
+  ["Win", "Loss", "Bye line · Top 2", "Playoff line · Top 6"].forEach((w) => assert.ok(legend.includes(w), w));
+  assert.deepStrictEqual(["Bye", "In", "Out"].map((w) => table.split(`>${w}</span>`).length - 1), [2, 4, 6], "two byes, four more in, six out");
+  // One undecided team brings the bars back for everybody.
+  const row = snapshotFile.rows[0];
+  const open = html(await secondPass({ snapshot: { ...snapshotFile, rows: [{ ...row, playoffPct: 62.5 }, ...snapshotFile.rows.slice(1)] } }), "standings-body");
+  assert.ok(open.includes("pr-bar") && open.includes("62.5%") && open.includes("100.0%"));
 });
 
 test("Standings, second pass: only finished weeks count, so a half-played week never reaches the table", async () => {

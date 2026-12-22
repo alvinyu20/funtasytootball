@@ -40,13 +40,13 @@ test("matchupOutcome: the winner is marked W with the margin, the loser L; a gam
   assert.deepStrictEqual(out(10, 5, "upcoming"), { a: null, b: null, lead: null }, "before kickoff nobody is a winner or a leader, whatever the numbers say");
 });
 
-test("usernameSubHtml: a manager with no team name isn't printed twice", () => {
+test("squadSubHtml: the username leads and the team's own name follows it, unless it is the same word", () => {
   const c = ctx();
-  const sub = (name, user) => runInLoadedContext(c, `usernameSubHtml(${JSON.stringify(name)}, ${JSON.stringify(user)})`);
+  const sub = (teamName, squad) => runInLoadedContext(c, `squadSubHtml(${JSON.stringify({ teamName, squad })})`);
   assert.strictEqual(sub("jspar279879", "jspar279879"), "");
   assert.strictEqual(sub("JSpar279879", " jspar279879 "), "", "case and spacing don't matter");
-  assert.strictEqual(sub("Alvin's Team", "alvinyu"), '<span class="username-sub">alvinyu</span>');
-  assert.strictEqual(sub("Alvin's Team", null), "");
+  assert.strictEqual(sub("alvinyu", "Alvin's Team"), '<span class="username-sub">Alvin&#39;s Team</span>');
+  assert.strictEqual(sub("alvinyu", null), "");
   assert.ok(sub("T", "<b>x</b>").includes("&lt;b&gt;"), "escaped");
 });
 
@@ -160,14 +160,14 @@ const cardHtml = (c, a, b, o) => {
 
 test("matchup card (final): W +margin on the winner, L on the loser, scores to one decimal, a card that is a <details>", () => {
   const c = ctx();
-  const html = cardHtml(c, side({ points: 120.04, username: "alvin" }), side({ rosterId: 2, name: "jspar279879", username: "jspar279879", record: "3-2", points: 98 }), { status: "final", idPrefix: "cur", order: 0, byeTeams: 2 });
+  const html = cardHtml(c, side({ points: 120.04, name: "alvin", squad: "Big Team", username: "alvin" }), side({ rosterId: 2, name: "jspar279879", username: "jspar279879", record: "3-2", points: 98 }), { status: "final", idPrefix: "cur", order: 0, byeTeams: 2 });
   assert.ok(html.startsWith("\n      <details class=\"mu-card status-final\""), html.slice(0, 80));
   assert.ok(html.includes("W +22.0") && html.includes("result-win") && html.includes(">L<"));
   assert.ok(html.includes(">120.0<") && html.includes(">98.0<"));
   assert.ok(/mu-side winner">\s*<span class="av av-md" data-av="alvin"[^>]*>A<\/span>\s*<span class="mu-name" data-username="alvin"/.test(html), "the winner's side is flagged for styling");
   assert.strictEqual((html.match(/jspar279879/g) || []).length, 4, "the name, its data-username, its avatar and data-users: not repeated as a subtitle");
   assert.ok(!html.includes('class="mu-user">jspar279879'));
-  assert.ok(html.includes('class="mu-user">alvin'), "a different username is shown under the team name");
+  assert.ok(html.includes('class="mu-user">Big Team'), "the team's own name is the small one");
   assert.ok(html.includes('id="mu-cur-1-2"') && html.includes('data-users="alvin|jspar279879"') && html.includes('data-order="0"'));
   assert.ok(html.includes("PR #3") && html.includes("mu-compare"));
   assert.ok(!html.includes("mu-series"), "no series line until the history has loaded");

@@ -6,20 +6,25 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - 1200 px wide, plain-text header, cards with a soft shadow and 14 px corners.
 - Under 1000 px the nav is a tab bar (Home, Rankings, Teams, History, More); above it, one row: Home, This Season, Teams, Players, League History.
 - **My Team** (`js/my-team.js`) is saved in the browser and highlights that manager everywhere.
+- **Search** (`js/tools.js`): the magnifier or `/` finds players, managers, records and pages from `data/search-index.json`.
+- **Section menu**: Seasons, Power Rankings, Trophy Case, Teams and Rivalries have a bar of sections that stays on screen and marks where you are. `season.html?go=sn-bracket#2026` opens at a section.
+- A dotted underline on a stat's name opens its meaning.
 - Loading placeholders are gray shapes; if Sleeper is unreachable they become "Not available right now."
 - Bars grow and numbers count up once per panel. Off for people who prefer reduced motion.
 - A phone never scrolls the page sideways; a wide grid scrolls inside its own card.
 
 ## Home (`js/dashboard.js`)
 - Order: My Team beside Featured Matchup, Standings, This Week, Last Week, Hot & Cold beside the Power Rankings top five, Records in Reach beside Latest Records, Recent Activity. On a wide screen Hot & Cold and Power Rankings move up under Standings.
-- Draws in passes from one shared `HOME` object: Sleeper's table, then weekly data and the snapshot, then all-time records.
-- **Playoffs:** games are named after their round, bracket games come first, everything else is "Consolation". The featured game is the top title game. Standings, form and Hot & Cold stay on the regular season.
-- **Between rounds**, before Sleeper pairs teams: "Week 16 matchups aren't set yet."
+- Opens at once with the last visit's numbers (saved in the browser, chip "Saved 9:14 AM"), then draws in passes from one shared `HOME` object: Sleeper's table, then weekly data and the snapshot, then all-time records.
+- **Playoffs:** your game fills the My Team card, "Road to the Title" (this round, the next, earlier results) replaces the Featured Matchup, and the standings fold to one line. Finished rounds are settled from the scores. Games are named after their round; the rest is "Consolation". Standings, form and Hot & Cold stay on the regular season.
+- **Between rounds**, before Sleeper pairs teams, bracket games show anyway; everyone else reads "Week 16 matchups aren't set yet."
 - **After Week 17:** "Season complete", a gold champion banner (confetti once per visit), and the panels stay on Weeks 17 and 16, whether or not Sleeper has closed the season. The banner stays until the league is renewed; then the header names the defending champ.
 
 ## Power Rankings (`js/power-rankings.js`)
 - Shows a saved snapshot and computes nothing. 10,000 simulated seasons per run. One line per team on desktop, two on a phone.
 - Stops at the last regular week. In the playoffs a run changes nothing once Week 14 is published. Title odds come from the seeds and ignore playoff results.
+- Once every playoff chance is 0% or 100%, the last column is title odds (beaten teams read "Out") and the finish grid and Championship Odds table go away. Home follows the same rule (`oddsSettled`).
+- **Share** (`js/share.js`) draws the whole table as an image to send or save.
 
 ## Seasons (`js/season.js`, `js/season-data.js`)
 - Order: Summary, Final Standings, Bracket, Season Grid, Standings Over Time, Power Rank History, Points By Starting Slot, Zero-Point Starts, Extremes, MVP & Draft Awards, Waiver Wire, Injury Luck, Awards.
@@ -33,6 +38,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - A sanity check if grading changes: average vs slot per year stays within about 5 of zero.
 
 ## Trades (`js/trades.js`)
+- One line a side (who won, wins, what they got); a tap opens the players. Sort by newest, biggest or closest; filter by manager and year. Under 0.1 wins apart is "Even", 1 or more is "won big".
 - Verdicts are net wins over the rest of the regular season, judged once it ends; until then "Pending". The Record Book uses the same numbers.
 
 ## Teams (`js/teams.js`, `js/teams-data.js`)
@@ -47,6 +53,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - Only finished seasons count toward playoff trips and average finish. A player earns a ring for being on the champion's roster at any point; kickers and defenses don't.
 
 ## Record Book (`js/records.js`, `js/record-book.js`, `js/record-defs.js`)
+- Opens on six categories, each with two headline records (`RB_HEADLINES`), from the search file until the live numbers are ready. "Yours" (`#yours`) lists the picked team's records.
 - Careers and Seasons include 2015–2019; the other categories are Sleeper era only. One entry per record in `js/record-defs.js`.
 - Rate records need three seasons. Blowout = 30+ points, narrow = 5 or less. Ties share a rank.
 - Dates and NEW badges come from a week-by-week replay (`scripts/build-records-feed.js`).

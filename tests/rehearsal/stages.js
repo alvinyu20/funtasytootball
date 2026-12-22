@@ -144,7 +144,7 @@ const CHAMPION = nameOf(finalGame.w);
 const stage = (id, title, date, state, current, home) => ({ id, title, date, state, season: current, home });
 
 // Once the last week is played Home shows the championship week, whatever Sleeper's status or clock says.
-const OVER = { heading: /^Season complete$/, champion: CHAMPION, games: 2, last: 6, full: true, thisWeek: /^Week 17$/ };
+const OVER = { heading: /^Season complete$/, champion: CHAMPION, games: 2, last: 6, full: true, thisWeek: /^Week 17$/, road: /Championship · Final/ };
 
 const STAGES = [
   stage("pre-draft", "Before the draft", "2026-08-10", offWeek("2026", "pre"), undrafted(), { heading: /Preseason/ }),
@@ -154,11 +154,11 @@ const STAGES = [
   stage("week-1-live", "Week 1 under way", "2026-09-13", nfl(1), season({ status: "in_season", through: 0, live: { week: 1, share: 0.6 } }), { heading: /Week 1$/, noOdds: true, games: 6 }),
   stage("mid-season", "Week 8 under way", "2026-11-01", nfl(8), season({ status: "in_season", through: 7, live: { week: 8, share: 0.5 } }), { heading: /Week 8$/, games: 6, last: 6, full: true }),
   stage("week-14-live", "Last regular week under way", "2026-12-13", nfl(14), season({ status: "in_season", through: 13, live: { week: 14, share: 0.7 } }), { heading: /Week 14$/, games: 6, last: 6, full: true }),
-  stage("playoffs-set", "Regular season over, Week 15 not started", "2026-12-16", nfl(15), season({ status: "in_season", through: 14 }), { heading: /Week 15 · Playoffs/, games: 5, last: 6, full: true }),
-  stage("quarterfinals", "Quarterfinals under way", "2026-12-20", nfl(15), season({ status: "post_season", through: 14, live: { week: 15, share: 0.5 } }), { heading: /Week 15 · Playoffs/, games: 5, last: 6, full: true }),
-  stage("between-rounds", "Quarterfinals over, Sleeper has not paired Week 16 yet", "2026-12-22", nfl(16), season({ status: "post_season", through: 15, unpaired: 16 }), { heading: /Week 16 · Playoffs/, last: 5, full: true, myTeam: /matchups aren’t set yet/ }),
-  stage("semifinals", "Semifinals under way", "2026-12-27", nfl(16), season({ status: "post_season", through: 15, rounds: 1, live: { week: 16, share: 0.5 } }), { heading: /Week 16 · Playoffs/, games: 6, last: 5, full: true }),
-  stage("championship", "Championship under way", "2027-01-03", nfl(17), season({ status: "post_season", through: 16, rounds: 2, live: { week: 17, share: 0.5 } }), { heading: /Week 17 · Playoffs/, games: 2, last: 6, full: true }),
+  stage("playoffs-set", "Regular season over, Week 15 not started", "2026-12-16", nfl(15), season({ status: "in_season", through: 14 }), { heading: /Week 15 · Playoffs/, games: 5, last: 6, full: true, road: /Quarterfinal · Week 15.*waiting/ }),
+  stage("quarterfinals", "Quarterfinals under way", "2026-12-20", nfl(15), season({ status: "post_season", through: 14, live: { week: 15, share: 0.5 } }), { heading: /Week 15 · Playoffs/, games: 5, last: 6, full: true, road: /Quarterfinal · In progress/ }),
+  stage("between-rounds", "Quarterfinals over, Sleeper has not paired Week 16 yet", "2026-12-22", nfl(16), season({ status: "post_season", through: 15, unpaired: 16 }), { heading: /Week 16 · Playoffs/, games: 3, last: 5, full: true, myTeam: /matchups aren’t set yet/, road: /Semifinal · Week 16.*Quarterfinals, final/ }),
+  stage("semifinals", "Semifinals under way", "2026-12-27", nfl(16), season({ status: "post_season", through: 15, rounds: 1, live: { week: 16, share: 0.5 } }), { heading: /Week 16 · Playoffs/, games: 6, last: 5, full: true, road: /Semifinal · In progress/ }),
+  stage("championship", "Championship under way", "2027-01-03", nfl(17), season({ status: "post_season", through: 16, rounds: 2, live: { week: 17, share: 0.5 } }), { heading: /Week 17 · Playoffs/, games: 2, last: 6, full: true, road: /Championship · In progress.*Semifinals, final/ }),
   stage("final-played", "Final decided, Sleeper has not closed the season", "2027-01-05", nfl(18), season({ status: "post_season", through: 17, rounds: 3 }), OVER),
   stage("complete", "Season complete", "2027-01-06", nfl(18), finished(), OVER),
   stage("nfl-playoffs", "NFL playoffs: Sleeper's week count starts over", "2027-01-12", nfl(1, { season_type: "post", leg: 1, display_week: 1 }), finished(), OVER),

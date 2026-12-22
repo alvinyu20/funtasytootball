@@ -46,6 +46,11 @@ const EXTRAS = JSON.parse(fs.readFileSync(path.join(FIXTURES, "power-rankings-ex
 function stageFile(stage, file) {
   if (file === "js/config.js") return fs.readFileSync(path.join(ROOT, file), "utf8").replace(/const LEAGUE_ID = "[^"]*"/, `const LEAGUE_ID = "${stage.season.league.league_id}"`);
   const year = /^data\/sleeper-archive\/(\d{4})\.json$/.exec(file);
+  // Tuesday's backup of a season still being played: its older weeks spare the pages a request each.
+  const { season: now, state } = stage;
+  if (file === "data/sleeper-archive/2026.json" && !isRenewed(stage) && now.weeks.length && now.league.status !== "complete" && state.season_type === "regular") {
+    return JSON.stringify({ ...now, nflWeek: state.week, draft: { draftId: "draft", picks: now.picks } });
+  }
   const backedUp = isRenewed(stage) || stage.season.league.status === "complete";
   if (year && Number(year[1]) >= 2026) return year[1] === "2026" && backedUp ? JSON.stringify({ ...complete2026, draft: { draftId: "draft", picks: complete2026.picks } }) : null;
   if (file === "data/sleeper-archive/index.json") {
@@ -185,6 +190,11 @@ const LOOK = `(() => {
     standings: document.querySelectorAll("#standings-list > *, #standings-body tr").length,
     champion: has("home-champ"),
     defending: has("home-defending"),
+    road: has("bracket-card"),
+    // Everybody goes by one name on Home: what is shown is the username it is marked with.
+    renamed: [...document.querySelectorAll("main.home [data-username]")].filter((el) => el.childElementCount < 2 && el.textContent.trim() !== el.getAttribute("data-username")).map((el) => el.textContent.trim()),
+    search: !!document.querySelector(".site-nav .find-btn"),
+    menu: [...document.querySelectorAll(".hist-jump :is(a, button)")].filter(shown).length,
     panels: Object.fromEntries(["featured-matchup-panel", "matchups-list", "last-week-matchups-list", "streaks-panel", "power-rankings-snapshot", "recent-activity-panel", "latest-records"].map((id) => [id, has(id)])),
     empty: [...document.querySelectorAll(".empty-state")].filter(shown).map((el) => el.textContent.trim()),
   };
@@ -203,6 +213,8 @@ function homeProblems(home, seen) {
   if (home.myTeam && !home.myTeam.test(seen.myTeam)) out.push(`the My Team card reads "${seen.myTeam.slice(0, 160)}", expected ${home.myTeam}`);
   if (home.noOdds && /Playoffs/.test(seen.myTeam)) out.push("playoff odds before a game has been played (last season's?)");
   if (!seen.standings) out.push("the standings are empty");
+  if (home.road ? !home.road.test(seen.road) : seen.road) out.push(`Road to the Title reads "${seen.road.slice(0, 120)}", expected ${home.road || "nothing"}`);
+  if (seen.renamed.length) out.push(`not shown by username: ${[...new Set(seen.renamed)].join(", ")}`);
   if (home.full) {
     for (const id of ["streaks-panel", "power-rankings-snapshot", "recent-activity-panel", "latest-records"]) {
       if (!seen.panels[id] || /check back|no activity yet|not available/i.test(seen.panels[id])) out.push(`${id} is empty: "${seen.panels[id].slice(0, 60)}"`);
@@ -245,6 +257,8 @@ async function visit(chrome, base, stage, page, me, shots) {
     if (seen.placeholders) problems.push(`${seen.placeholders} loading placeholders never went away`);
     if (seen.sideways > 0) problems.push(`scrolls ${seen.sideways}px sideways on a phone`);
     if (seen.length < 200) problems.push("the page is all but blank");
+    if (!seen.search) problems.push("no search button");
+    if (["season", "history"].includes(page) && seen.menu < 3) problems.push(`the section menu has ${seen.menu} links`);
     if (page === "index") problems.push(...homeProblems(stage.home, seen));
     if (shots) {
       const height = Math.min(9000, await evaluate("document.documentElement.scrollHeight"));

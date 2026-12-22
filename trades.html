@@ -3,13 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Trade History</title>
+  <title>Trades · Funtasy Tootball</title>
+  <meta name="description" content="Who won every trade in league history, and by how much." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Funtasy Tootball" />
+  <meta property="og:title" content="Trades · Funtasy Tootball" />
+  <meta property="og:description" content="Who won every trade in league history, and by how much." />
+  <meta property="og:url" content="https://alvinyu20.github.io/funtasytootball/trades.html" />
+  <meta property="og:image" content="https://alvinyu20.github.io/funtasytootball/img/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="img/icon-180.png" />
+  <link rel="manifest" href="site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0B0E0D" />
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <link rel="stylesheet" href="css/styles.css?v=1d477fe3e8" />
+  <link rel="stylesheet" href="css/styles.css?v=1aa4d17945" />
 </head>
 <body>
   <header class="site-nav">
@@ -57,8 +70,7 @@
   <div class="wrap">
     <div id="trades-error" class="error-state" style="display:none;"></div>
     <div id="progress-status" class="loading" style="display:none; margin-top:16px;"></div>
-    <div class="season-pills" id="trade-filter" style="display:none;"></div>
-    <p class="heatmap-note" id="vbd-note" style="margin-top:12px;">VBD = Value Based Drafting — points scored above that season's replacement level at the player's position, adjusted for that year's scoring and roster settings. Shown here as the full season's value in hindsight, not a snapshot from the moment of the trade.</p>
+    <div class="tr-controls" id="trade-filter" style="display:none;"></div>
   </div>
 
   <div class="wrap page-skel" data-skel-for="#trades-list"><div class="skel-grid"><div class="skel skel-card" role="status"><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i></div></div><div class="skel-grid"><div class="skel skel-card" role="status"><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i></div></div><div class="skel-grid"><div class="skel skel-card" role="status"><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i></div></div></div>
@@ -68,13 +80,14 @@
   </main>
 
   <script src="js/nav.js?v=7c0d429c7b"></script>
-  <script src="js/config.js?v=23b96b72b3"></script>
-  <script src="js/utils.js?v=3f46fcd41b"></script>
+  <script src="js/config.js?v=936cdedd1b"></script>
+  <script src="js/utils.js?v=05930ddb4b"></script>
   <script src="js/my-team.js?v=0262ad1aeb"></script>
   <script src="js/ui.js?v=cdbeb69bfb"></script>
-  <script src="js/sleeper-api.js?v=9ae07b3145"></script>
-  <script src="js/deep-history.js?v=e6e6d08ddc"></script>
+  <script src="js/sleeper-api.js?v=b6f181b8eb"></script>
+  <script src="js/deep-history.js?v=f8012d2fe9"></script>
   <script src="js/metrics.js?v=e4bf7750a0"></script>
-  <script src="js/trades.js?v=54cf756114"></script>
+  <script src="js/trades.js?v=75e72ecbda"></script>
+  <script src="js/tools.js?v=ea5fffcc11"></script>
 </body>
 </html>

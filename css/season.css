@@ -483,8 +483,8 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-st-row.sn-open td { border-bottom-color: transparent; }
 
   .sn-g { min-width: 38px; height: 32px; font-size: var(--fs-xs); }
-  .sn-g-team { font-size: var(--fs-sm); max-width: 108px; overflow: hidden; text-overflow: ellipsis; }
-  .sn-slot-team { max-width: 104px; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm) !important; }
+  .sn-g-team { font-size: var(--fs-sm); max-width: 126px; overflow: hidden; text-overflow: ellipsis; }
+  .sn-slot-team { max-width: 126px; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm) !important; }
   .sn-slot { min-width: 50px; padding: 4px 4px; }
   .sn-zero .sn-opt { display: none; }
   .sn-z { min-width: 26px; height: 26px; font-size: var(--fs-xs); padding: 0 3px; border-radius: var(--radius-md); }
@@ -542,4 +542,11 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-team > * { grid-column: 2; }
   .sn-team > .av { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
   .sn-team > .sn-team-name { line-height: 24px; }
+}
+
+/* A manager's name stays in one piece where its column is narrow. */
+@media (max-width: 720px) {
+  .sn-team { column-gap: 6px; }
+  .sn-team-name, .sn-li-owner, .sn-g-team, .sn-slot-team { font-size: var(--fs-xs) !important; letter-spacing: -0.02em !important; }
+  .sn-standings-panel .sn-table :is(th, td) { padding-left: 4px; padding-right: 4px; }
 }

@@ -74,7 +74,8 @@ test("My Team card: record, standing, Power Rank, playoff odds, last seven resul
   assert.ok(card.includes(`>${team.wins}-${team.losses}${team.ties ? "-" + team.ties : ""}<`), "record");
   assert.ok(/Standing<\/span><b class="mt-stat-value">\d+(st|nd|rd|th)</.test(card), "place in the table");
   assert.ok(card.includes("#1<"), "Power Rank");
-  assert.ok(card.includes("mt-stat-value gold") && card.includes("%<"), "playoff odds in gold");
+  const odds = json(ctx, `HOME.powerByRoster.get(${rosterId}).titlePct`);
+  assert.ok(card.includes(`Title odds</span><b class="mt-stat-value">${odds.toFixed(1)}%<`), "every playoff chance is settled, so the card says the title odds");
   assert.strictEqual((card.match(/<i class="fd /g) || []).length, Math.min(7, FINISHED));
   assert.ok(/Last 7 · (won|lost|tied)/.test(card), "the current run in words");
   assert.ok(new RegExp(`Week ${FINISHED} vs <b>`).test(card), "who they play");
@@ -95,7 +96,7 @@ test("My Team card: bye week, and 'You are X-Y against…' once the all-time his
   ctx.__b = b.owner_id;
   run(ctx, `HOME.h2h = { rec: new Map([[__a, new Map([[__b, { wins: 3, losses: 6, ties: 0 }]])]]), name: new Map([[__b, "theirname"]]) }; renderMyTeamCard();`);
   card = html(ctx, "my-team-card");
-  assert.ok(card.includes("You are 3-6 against theirname all-time."), card);
+  assert.ok(card.includes("You are 3-6 against them all-time."), card);
   run(ctx, `HOME.h2h = { rec: new Map([[__a, new Map()]]), name: new Map() }; renderMyTeamCard();`);
   assert.ok(html(ctx, "my-team-card").includes("First-ever meeting."));
   const others = [2, 3].map((i) => ({ roster_id: archive.rosters[i].roster_id, matchup_id: 1, points: 0 }));
@@ -198,7 +199,7 @@ test("Power Rankings preview: the top five, with their move since last week, PR 
   const names = [...el.matchAll(/class="pr-mini-name" data-username="([^"]+)"/g)].map((m) => m[1]);
   assert.deepStrictEqual(names, top.map((r) => archive.users.find((u) => u.user_id === r.userId).display_name), "ordered by Power Rank, marked by username");
   assert.ok(el.includes("▲1") && el.includes("▼2") && el.includes("pr-mini-delta muted-inline\">–"), "up one, down two, held");
-  assert.ok(el.includes(`>${top[0].prScore.toFixed(2)}<`) && el.includes(`>${top[0].playoffPct.toFixed(1)}%<`));
+  assert.ok(el.includes(`>${top[0].prScore.toFixed(2)}<`) && el.includes(`>${top[0].titlePct.toFixed(1)}%<`) && el.includes("Title odds"), "settled playoff odds give way to title odds");
   assert.strictEqual(ctx.document.getElementById("pr-all-link").textContent, `All ${snapshotFile.rows.length} →`);
   run(ctx, `renderPowerRankingsSnapshot(HOME.snapshot, null)`);
   assert.ok(!html(ctx, "power-rankings-snapshot").includes("▲"), "no history, no arrows");

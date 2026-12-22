@@ -27,13 +27,13 @@ A direct push to `main` is live before its tests finish, so don't, workflow file
 - "Is the season on?" is `isLeagueLive(league)`, never `status === "in_season"`: Sleeper switches to `post_season` for the playoffs.
 - The week comes from `SleeperAPI.getNflState()`, never the raw answer: Sleeper's count restarts at 1 in the NFL playoffs (`seasonClock`).
 - Finished weeks come from `DeepHistory.completedThroughWeek`. A half-played week counts nowhere.
-- Between playoff rounds Sleeper lists teams with no `matchup_id` until it pairs them. That is not a bye.
+- Between playoff rounds Sleeper lists teams with no `matchup_id` until it pairs them. That is not a bye. Its bracket can lag a day too: read winners through `SleeperAPI.settleBracket`.
 - `data/power-rankings-snapshot.json` keeps last season's numbers until the new season's first run: compare its `season`.
 
 ## Data
 | What | When | Writes |
 |---|---|---|
-| **Weekly Update** (`weekly-update.yml`) | Tuesdays 10:17 UTC or by hand; GitHub can start it hours late | injuries → Sleeper backup and player index → raw stats → records feed → tests, one after the other |
+| **Weekly Update** (`weekly-update.yml`) | Tuesdays 10:17 UTC or by hand; GitHub can start it hours late | injuries → Sleeper backup and player index → raw stats → records feed and search index → tests, one after the other |
 | **Power Rankings Update** | when `data/team-strength.json` lands on `main`, or by hand; never on a schedule | the four `data/power-rank*` files |
 
 - Never hand-edit generated files; change the script. Don't run `scripts/backup-sleeper-data.js` or `scripts/update-power-rankings.js` locally unless asked.
@@ -54,7 +54,10 @@ A direct push to `main` is live before its tests finish, so don't, workflow file
 - The Power Rankings table is shared as one screenshot: it must fit one and explain itself without expanding anything.
 - Show every nonzero chance, even 0.1%. Luck is a percentage to one decimal.
 - No builder talk on a page (file names, workflows, "ask me") and no source labels like "ESPN era".
-- The nav is repeated in all ten HTML files: change them together. A manager's name in a list gets `avatarHtml(username)`.
+- Everyone goes by username; the team name is only ever the small line beside it. A name in a list gets `avatarHtml(username)`.
+- On a phone nothing tappable is under about 36 px, and the four smallest font sizes go up one.
+- A new stat label needs its meaning in `js/tools.js` (`MEANINGS`).
+- The nav is repeated in all ten HTML files: change them together.
 - Logic goes in the no-DOM modules (`js/*-data.js`, `js/metrics.js`) with a test; renderers stay thin. Scripts in `scripts/` run the same `js/` files.
 
 ## Tests
