@@ -1,3 +1,10 @@
+// True while a season is being played. Named by what it is not, because Sleeper has more
+// than one word for it ("in_season", then "post_season" in the playoffs): a page that
+// waits for "in_season" alone goes empty the moment the playoffs start.
+function isLeagueLive(league) {
+  return !!league && !!league.status && !["pre_draft", "drafting", "complete"].includes(league.status);
+}
+
 function escapeHtml(str) {
   return String(str).replace(
     /[&<>"']/g,

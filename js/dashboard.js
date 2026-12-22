@@ -134,7 +134,7 @@ async function renderDashboard() {
     document.getElementById("sb-title").textContent = league.name || "Fantasy League";
 
     let week = null;
-    if (league.status === "in_season" && String(league.season) === String(nflState.season)) {
+    if (isLeagueLive(league) && String(league.season) === String(nflState.season)) {
       week = nflState.week;
     } else if (league.status === "complete") {
       const playoffStart = (league.settings && league.settings.playoff_week_start) || 15;
@@ -305,7 +305,7 @@ function renderLeaguePulse() {
         : "";
   }
 
-  const inSeason = league.status === "in_season" && week;
+  const inSeason = isLeagueLive(league) && week;
   setChip("home-fresh", inSeason ? freshnessChipHtml({ through: HOME.completed, current: week, note: "updates Tuesdays" }) : "");
 }
 
@@ -354,7 +354,7 @@ function renderStandingsNotes() {
 function renderMatchupsFresh() {
   const league = HOME.league;
   const week = HOME.week;
-  if (!league || league.status !== "in_season" || !week || !HOME.rawMatchups.length) {
+  if (!isLeagueLive(league) || !week || !HOME.rawMatchups.length) {
     setChip("matchups-fresh", "");
     return;
   }

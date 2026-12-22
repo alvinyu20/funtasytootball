@@ -225,3 +225,18 @@ test("Power Rankings page and script: the snapshot records the last regular-seas
   const fn = page.slice(page.indexOf("function snapshotChip("), page.indexOf("function snapshotChip(") + 700);
   assert.match(fn, /lastRegularWeek: snapshot\.lastRegularWeek/);
 });
+
+test("isLeagueLive: Sleeper's playoff word counts as in season, and only a season not started or finished does not", () => {
+  const c = ctx();
+  const live = (status) => run(c, `isLeagueLive(${JSON.stringify({ status })})`);
+  ["in_season", "post_season"].forEach((s) => assert.strictEqual(live(s), true, s));
+  ["pre_draft", "drafting", "complete", "", undefined].forEach((s) => assert.strictEqual(live(s), false, String(s)));
+  assert.strictEqual(run(c, "isLeagueLive(null)"), false);
+});
+
+test("no page waits for the status \"in_season\" by name, so the playoffs can't empty one", () => {
+  const fs = require("node:fs");
+  const dir = path.join(__dirname, "..", "js");
+  const waiting = fs.readdirSync(dir).filter((f) => f.endsWith(".js") && /[!=]==?\s*["']in_season["']/.test(fs.readFileSync(path.join(dir, f), "utf8")));
+  assert.deepStrictEqual(waiting, []);
+});

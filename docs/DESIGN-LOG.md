@@ -3186,6 +3186,10 @@ Alvin picked "Night Game" from three mockups (the others were Midnight, navy and
 
 `tests/color-scheme.test.js` checks text contrast (4.5:1 or better), that selected and "you" styles are not gold, and that no turf green is left. Earlier sections name the old hexes and token names.
 
+## Home Stays Full in the Playoffs — 2026-12-22
+
+Home's matchups, streaks, Power Rankings and activity panels only loaded when Sleeper's league status was exactly `in_season`. Any other mid-season status, such as `post_season`, left them empty. Home and the Rivalries featured matchup now ask `isLeagueLive(league)` (`js/utils.js`), which is true for every status except `pre_draft`, `drafting` and `complete`. The status Sleeper was sending that day could not be read from the workspace; the cause was found by simulating it.
+
 ## Known limitations / ideas for later
 
 - Champion detection relies on Sleeper's playoff bracket data (`p: 1` game).

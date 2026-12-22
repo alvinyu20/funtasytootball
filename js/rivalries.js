@@ -91,7 +91,7 @@ function pickOpeningPair({ hashPair, validIds, me, managers, featured, pairGameL
 // This week's featured matchup as a pair of Sleeper user ids, or null (offseason, no matchups posted).
 async function loadFeaturedPair(seasonChain) {
   const current = seasonChain[seasonChain.length - 1];
-  if (!current || !current.league || current.league.status !== "in_season") return null;
+  if (!current || !isLeagueLive(current.league)) return null;
   const state = await SleeperAPI.getNflState();
   if (!state || String(state.season) !== String(current.league.season)) return null;
   const raw = await SleeperAPI.getMatchups(current.league.league_id, state.week);
