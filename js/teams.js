@@ -111,7 +111,7 @@ function teamsControlsHtml(ui, latestYear) {
 function teamsRankPillHtml(card, latestYear, short) {
   if (!card.rank || !card.rank.started) return "";
   // A newcomer's "· NEW" is its own piece so a phone's table can stack it under the place.
-  const text = card.rank.isNew ? `${escapeHtml(tmOrd(card.rank.finish))}<span class="tm-dot"> · </span><span class="tm-new">NEW</span>` : escapeHtml(short ? tmOrd(card.rank.finish) : `${tmOrd(card.rank.finish)} in ${latestYear}`);
+  const text = card.rank.isNew ? `${escapeHtml(tmOrd(card.rank.finish))}<span class="tm-dot"> · </span><span class="tm-new">New</span>` : escapeHtml(short ? tmOrd(card.rank.finish) : `${tmOrd(card.rank.finish)} in ${latestYear}`);
   return `<span class="tm-rank ${card.rank.inside ? "in" : "out"}">${text}</span>`;
 }
 
@@ -137,8 +137,8 @@ function teamsRecordHtml(card) {
 }
 
 function teamsTitlesHtml(card) {
-  if (!card.titles) return `<span class="tm-titles none">NO TITLES YET</span>`;
-  return `<span class="tm-titles">${card.titles} ${card.titles === 1 ? "TITLE" : "TITLES"}${tmRingsHtml(card.titles)}</span>`;
+  if (!card.titles) return `<span class="tm-titles none">No titles yet</span>`;
+  return `<span class="tm-titles">${card.titles} ${card.titles === 1 ? "title" : "titles"}${tmRingsHtml(card.titles)}</span>`;
 }
 
 function teamsCardHtml(card, latestYear) {
@@ -146,7 +146,7 @@ function teamsCardHtml(card, latestYear) {
   return `
     <a class="tm-card" ${href} data-username="${escapeHtml(card.name)}">
       <span class="tm-card-top">
-        <span class="tm-avatar" aria-hidden="true">${escapeHtml(card.name.trim().charAt(0).toUpperCase() || "?")}</span>
+        ${avatarHtml(card.name, "av-md tm-avatar")}
         <span class="tm-id"><span class="tm-name-row"><b class="tm-name" title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</b></span><span class="tm-team">${card.teamName ? escapeHtml(card.teamName) : "&nbsp;"}</span></span>
         ${teamsRankPillHtml(card, latestYear)}
       </span>
@@ -162,7 +162,7 @@ function teamsFormerCardHtml(card) {
     <a class="tm-card former" ${href} data-username="${escapeHtml(card.name)}">
       <span class="tm-card-top">
         <span class="tm-name-row"><b class="tm-name" title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</b></span>
-        <span class="tm-seasons-n">${tmPlural(card.seasons, "season").toUpperCase()}</span>
+        <span class="tm-seasons-n">${tmPlural(card.seasons, "season")}</span>
       </span>
       ${teamsRecordHtml(card)}
       ${card.titles ? teamsTitlesHtml(card) : ""}
@@ -174,7 +174,7 @@ function teamsTableRowHtml(card, i, latestYear) {
   return `
     <tr class="tm-trow${card.former ? " is-former" : ""}" data-username="${escapeHtml(card.name)}">
       <td class="tm-t-n">${i}</td>
-      <td class="tm-t-name">${link}${card.teamName ? `<small>${escapeHtml(card.teamName)}</small>` : ""}</td>
+      <td class="tm-t-name">${avatarHtml(card.name)}${link}${card.teamName ? `<small>${escapeHtml(card.teamName)}</small>` : ""}</td>
       <td class="tm-t-rank">${teamsRankPillHtml(card, latestYear, true) || "–"}</td>
       <td class="tm-t-titles">${card.titles ? `<b class="medal gold">${card.titles}</b>` : `<b class="medal gold none">–</b>`}</td>
       <td class="tm-t-seasons">${card.seasons}</td>
@@ -193,7 +193,7 @@ function teamsTableHtml(active, former, latestYear) {
     </tr>`;
   const rows = active.map((c, i) => teamsTableRowHtml(c, i + 1, latestYear)).join("");
   const formerRows = former.length
-    ? `<tr class="tm-t-group"><td colspan="9">FORMER MANAGERS</td></tr>${former.map((c, i) => teamsTableRowHtml(c, active.length + i + 1, latestYear)).join("")}`
+    ? `<tr class="tm-t-group"><td colspan="9">Former managers</td></tr>${former.map((c, i) => teamsTableRowHtml(c, active.length + i + 1, latestYear)).join("")}`
     : "";
   return `<div class="panel tm-table-panel"><div class="tm-table-wrap stay-scrollable"><table class="tm-table"><thead>${head}</thead><tbody>${rows}${formerRows}</tbody></table></div></div>`;
 }
@@ -205,7 +205,7 @@ function teamsIndexHtml(cards, ui, latestYear) {
   if (ui.view === "table") return teamsTableHtml(active, former, latestYear);
   const formerHtml = former.length
     ? `
-    <div class="tm-section-label"><span>FORMER MANAGERS</span></div>
+    <div class="tm-section-label"><span>Former managers</span></div>
     <div class="tm-grid tm-grid-former">${former.map((c) => teamsFormerCardHtml(c)).join("")}</div>`
     : "";
   return `<div class="tm-grid">${active.map((c) => teamsCardHtml(c, latestYear)).join("")}</div>${formerHtml}`;
@@ -226,7 +226,7 @@ function teamsPickerHtml(activeId) {
   const sorted = [...TeamsData.sortCards(TEAMS.cards.filter((c) => !c.former), "titles"), ...TeamsData.sortFormer(TEAMS.cards.filter((c) => c.former), "titles")];
   return sorted
     .filter((c) => c.userId)
-    .map((c) => `<a class="tm-pick${c.userId === activeId ? " on" : ""}${c.former ? " is-former" : ""}" href="#${encodeURIComponent(c.userId)}" data-username="${escapeHtml(c.name)}"${c.userId === activeId ? ` aria-current="page"` : ""}>${escapeHtml(c.name)}</a>`)
+    .map((c) => `<a class="tm-pick${c.userId === activeId ? " on" : ""}${c.former ? " is-former" : ""}" href="#${encodeURIComponent(c.userId)}" data-username="${escapeHtml(c.name)}"${c.userId === activeId ? ` aria-current="page"` : ""}>${avatarHtml(c.name)}${escapeHtml(c.name)}</a>`)
     .join("");
 }
 
@@ -245,7 +245,8 @@ function teamsHeroHtml(f, teamName, rep) {
   return `
     <header class="tm-hero${rep ? " has-rep" : ""}" data-username="${escapeHtml(f.name)}">
       <div class="tm-hero-main">
-        <p class="tm-eyebrow">TEAM PROFILE</p>
+        ${avatarHtml(f.name, "av-xl")}
+        <p class="tm-eyebrow">Team profile</p>
         <h1 class="tm-hero-name">${escapeHtml(f.name)}</h1>
         <p class="tm-tagline">${escapeHtml(tagline)}</p>
       </div>
@@ -432,13 +433,13 @@ function teamsH2hHtml(manager) {
   const h2h = TeamsData.headToHead(manager);
   if (!h2h.rows.length) return `<div class="panel"><div class="empty-state">No matchups recorded yet.</div></div>`;
   const id = manager.userId;
-  const ranked = h2h.ranked.map((r) => teamsH2hRowHtml(r, r.key === h2h.bestKey ? { cls: "best", text: "BEST" } : r.key === h2h.worstKey ? { cls: "worst", text: "WORST" } : null, false, id)).join("");
+  const ranked = h2h.ranked.map((r) => teamsH2hRowHtml(r, r.key === h2h.bestKey ? { cls: "best", text: "Best" } : r.key === h2h.worstKey ? { cls: "worst", text: "Worst" } : null, false, id)).join("");
   const small = h2h.small.length
-    ? `<li class="tm-group"><span>UNDER ${TeamsData.MIN_H2H_GAMES} GAMES · TOO SMALL TO RANK</span></li>${h2h.small.map((r) => teamsH2hRowHtml(r, null, true, id)).join("")}`
+    ? `<li class="tm-group"><span>Under ${TeamsData.MIN_H2H_GAMES} games · too small to rank</span></li>${h2h.small.map((r) => teamsH2hRowHtml(r, null, true, id)).join("")}`
     : "";
   const groups = TeamsData.playoffOnlyGroups(h2h.playoffOnly);
   const only = groups.length
-    ? `<li class="tm-group"><span>PLAYOFFS ONLY</span></li>${groups
+    ? `<li class="tm-group"><span>Playoffs only</span></li>${groups
         .map((g) => {
           const names = g.names.map((n) => escapeHtml(n)).join(", ");
           const cls = /–|^0-/.test(g.record) ? "" : "up";

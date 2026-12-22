@@ -138,6 +138,41 @@ function userAvatarHtml(avatarUrl, name, sizeClass) {
     </div>`;
 }
 
+// A manager's small round picture beside their name. It prints as the first letter of
+// the username; js/ui.js lays the Sleeper picture over it once the league's users are
+// known. Decoration only (the name is always right there), so it is hidden from
+// screen readers. sizeClass: "av-sm" (default 24px), "av-md", "av-lg", "av-xl".
+function avatarHtml(username, sizeClass) {
+  const name = String(username == null ? "" : username).trim();
+  if (!name) return "";
+  return `<span class="av ${sizeClass || "av-sm"}" data-av="${escapeHtml(name)}" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+}
+
+// The gray shapes that stand in for content still loading (n lines of it).
+function skeletonHtml(n) {
+  return `<div class="skel skel-rows" role="status"><span class="visually-hidden">Loading\u2026</span>${"<i></i>".repeat(n || 5)}</div>`;
+}
+
+const TROPHY_SVG =
+  '<svg class="champ-cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3.5c0 3 1.3 4.8 3.9 5M17 5h3.5c0 3-1.3 4.8-3.9 5M12 14v3.5M8 20.5h8M9.5 17.5h5v3h-5z"/></svg>';
+
+// The gold banner for a title winner (Home once this season's final is decided, and
+// the top of History's Trophy Room). c: { year, name, teamName, note, href, fresh };
+// fresh = won this season, which adds the confetti.
+function championBannerHtml(c) {
+  const team = c.teamName && String(c.teamName).trim().toLowerCase() !== String(c.name).trim().toLowerCase() ? c.teamName : "";
+  return `
+    <a class="champ-banner" href="${escapeHtml(c.href || `season.html#${c.year}`)}"${c.fresh ? ` data-fresh="${escapeHtml(String(c.year))}"` : ""}>
+      ${avatarHtml(c.name, "av-xl")}
+      <span class="champ-main">
+        <span class="champ-label">${escapeHtml(String(c.year))} Champion</span>
+        <b class="champ-name">${escapeHtml(c.name)}</b>
+        <span class="champ-note">${escapeHtml([team, c.note].filter(Boolean).join(" \u00b7 "))}</span>
+      </span>
+      ${TROPHY_SVG}
+    </a>`;
+}
+
 // Box-Muller transform — draws one sample from a normal distribution.
 // Used by the Monte Carlo playoff-odds simulator.
 function gaussianRandom(mean = 0, stdev = 1) {

@@ -38,9 +38,32 @@ test("every page's nav has the same links in the same order", () => {
   }
 });
 
-test("the desktop tab bar starts at 1000px and the hamburger still covers tablets and phones", () => {
+test("the links sit in the top bar from 1000px; below that a tab bar at the bottom opens them as a sheet", () => {
   const css = read("css/styles.css");
-  assert.match(css, /@media \(min-width: 1000px\)\s*\{\s*\.nav-toggle, \.nav-backdrop \{ display: none; \}/);
+  assert.match(css, /@media \(min-width: 1000px\)\s*\{\s*\.nav-backdrop, \.tab-bar \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 999\.98px\)\s*\{\s*:root \{ --tab-bar: 58px; \}/);
+  assert.match(css, /body \{ padding-bottom: calc\(var\(--tab-bar\) \+ env\(safe-area-inset-bottom, 0px\)\); \}/, "the bar never covers the end of a page");
+});
+
+test("every page has the same tab bar (Home, Rankings, Teams, History, More) and marks where you are in both navs", () => {
+  for (const f of pages) {
+    const html = read(f);
+    const bar = html.match(/<nav class="tab-bar"[\s\S]*?<\/nav>/)[0];
+    assert.deepStrictEqual([...bar.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]), ["Home", "Rankings", "Teams", "History", "More"], f);
+    assert.strictEqual((bar.match(/tab-item[^"]* active/g) || []).length, 1, `${f}: one tab is lit`);
+    const inTabs = bar.includes(`href="${f}"`);
+    assert.ok(inTabs ? bar.includes(`active" href="${f}" aria-current="page"`) : /nav-toggle active/.test(bar), `${f}: its own tab, or More`);
+    const links = html.match(/<nav class="nav-drawer"[\s\S]*?<\/nav>/)[0];
+    assert.strictEqual((links.match(/nav-link active/g) || []).length, 1, f);
+    assert.ok(links.includes(`nav-link active" href="${f}" aria-current="page"`), f);
+  }
+});
+
+test("the ten pages are grouped into five top-level items, two of them menus", () => {
+  const links = read("index.html").match(/<nav class="nav-drawer"[\s\S]*?<\/nav>/)[0];
+  assert.deepStrictEqual([...links.matchAll(/^        <li(?: class="([^"]*)")?>/gm)].map((m) => m[1] || "link"), ["link", "nav-group", "link", "link", "nav-group"]);
+  assert.deepStrictEqual([...links.matchAll(/nav-group-btn"[^>]*>([^<]+)</g)].map((m) => m[1]), ["This Season", "League History"]);
+  assert.strictEqual((links.match(/<a class="nav-link/g) || []).length, 10);
 });
 
 test("stacked panels get a gap, but panels inside a grid don't get extra margin on top of the grid gap", () => {
@@ -136,7 +159,7 @@ test("Home's Standings: nine named columns for the wide table, a compact list fo
 
 test("Home layout: one column on a phone; from 1100px the Hot & Cold + Power Rankings pair and the games rise to match the desktop mock-up's order", () => {
   const css = read("css/styles.css");
-  assert.match(css, /body\.page-home \{ --max-width: 1200px; \}/);
+  assert.match(css, /--max-width: 1200px;/, "every page shares one width");
   assert.match(css, /@media \(min-width: 1100px\) \{\s*\.home-pair \{ order: 1; \}\s*\.home-games \{ order: 2; \}\s*\.home-records \{ order: 3; \}\s*\.home-activity \{ order: 4; \}/);
   assert.match(css, /\.mu-card\[open\] \.mu-glance \{ display: none; \}/, "an opened phone card swaps its one-line series for the full comparison");
   const html = read("index.html");

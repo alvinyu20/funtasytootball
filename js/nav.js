@@ -1,9 +1,13 @@
 /*
-  Nav drawer — hamburger toggle for the site-wide navigation. Kept as
-  its own small, dependency-free file (rather than folded into
-  animations.js) since every page needs it regardless of whether that
-  page has any of the scroll/hover/dropdown animation features.
+  Site navigation. One list of links per page, drawn two ways:
+    - from 1000px up it sits in the top bar, with This Season and League
+      History as drop-downs;
+    - below that the same list is a sheet that slides up from the tab bar's
+      More button.
+  Kept as its own small, dependency-free file since every page needs it.
 */
+
+const NAV_WIDE_QUERY = "(min-width: 1000px)";
 
 function initNavDrawer() {
   const toggle = document.querySelector(".nav-toggle");
@@ -11,36 +15,62 @@ function initNavDrawer() {
   const backdrop = document.querySelector(".nav-backdrop");
   if (!toggle || !drawer) return;
 
-  function closeDrawer() {
-    drawer.classList.remove("open");
-    if (backdrop) backdrop.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
+  function setDrawer(open) {
+    drawer.classList.toggle("open", open);
+    if (backdrop) backdrop.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  function openDrawer() {
-    drawer.classList.add("open");
-    if (backdrop) backdrop.classList.add("open");
-    toggle.setAttribute("aria-expanded", "true");
-  }
-
-  toggle.addEventListener("click", () => {
-    if (drawer.classList.contains("open")) closeDrawer();
-    else openDrawer();
-  });
-
-  if (backdrop) backdrop.addEventListener("click", closeDrawer);
+  toggle.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
+  if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
 
   // Closing on link click matters even for a normal full-page
-  // navigation (the drawer would otherwise still show "open" for an
+  // navigation (the sheet would otherwise still show "open" for an
   // instant during the page transition), and matters even more for
   // pages like season.html/draft.html where switching seasons via the
   // URL hash doesn't reload the page at all.
-  drawer.querySelectorAll(".nav-link").forEach((link) => {
-    link.addEventListener("click", closeDrawer);
+  drawer.querySelectorAll(".nav-link").forEach((link) => link.addEventListener("click", () => setDrawer(false)));
+
+  // ---- the two drop-downs in the wide bar ----
+  const wide = window.matchMedia ? window.matchMedia(NAV_WIDE_QUERY) : null;
+  const groups = Array.from(drawer.querySelectorAll(".nav-group"));
+  const buttonOf = (group) => group.querySelector(".nav-group-btn");
+  const setGroup = (group, open) => {
+    group.classList.toggle("open", open);
+    buttonOf(group).setAttribute("aria-expanded", open ? "true" : "false");
+  };
+  const closeGroups = (except) => groups.forEach((g) => g !== except && setGroup(g, false));
+
+  groups.forEach((group) => {
+    buttonOf(group).addEventListener("click", () => {
+      if (wide && !wide.matches) return; // in the sheet it is only a heading
+      const open = !group.classList.contains("open");
+      closeGroups(group);
+      setGroup(group, open);
+    });
+    group.addEventListener("focusout", (e) => {
+      if (!group.contains(e.relatedTarget)) setGroup(group, false);
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest(".nav-group")) closeGroups();
   });
 
+  // In the sheet the group buttons are plain headings, so the Tab key skips them.
+  const syncHeadings = () => groups.forEach((g) => (buttonOf(g).tabIndex = wide && !wide.matches ? -1 : 0));
+  syncHeadings();
+  if (wide && wide.addEventListener) {
+    wide.addEventListener("change", () => {
+      setDrawer(false);
+      closeGroups();
+      syncHeadings();
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDrawer();
+    if (e.key !== "Escape") return;
+    setDrawer(false);
+    closeGroups();
   });
 }
 

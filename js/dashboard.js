@@ -130,7 +130,7 @@ async function renderDashboard() {
     }
 
     document.title = (SITE_TITLE || league.name || "League") + " — Home";
-    document.getElementById("sb-eyebrow").textContent = `${league.season} SEASON`;
+    document.getElementById("sb-eyebrow").textContent = `${league.season} season`;
     document.getElementById("sb-title").textContent = league.name || "Fantasy League";
 
     let week = null;
@@ -177,6 +177,7 @@ async function renderDashboard() {
     initScrollAnimations();
 
     fetchJsonSafe(RECORDS_FEED_FILE, null).then(renderLatestRecords);
+    renderChampion(league, rosters, users);
 
     // ---- Phase 2: heavier data (full-season fetch), doesn't block the above ----
     if (league.status !== "pre_draft" && week) {
@@ -194,6 +195,57 @@ async function renderDashboard() {
     console.error(err);
     errorBox.textContent = "Couldn't load league data from Sleeper. Give it a minute and refresh the page.";
     errorBox.style.display = "block";
+  }
+}
+
+// ---------------------------------------------------------------
+// The champion. Once this season's final is decided, a gold banner tops the page for
+// the rest of the league year; until then the header names the defending champion.
+// ---------------------------------------------------------------
+// Who won a season, from its bracket, rosters and users; null while it is undecided.
+function seasonChampion(entry) {
+  if (!entry || !entry.league) return null;
+  const winnerId = SleeperAPI.findChampionRosterId(entry.bracket);
+  if (winnerId == null) return null;
+  const teams = SleeperAPI.buildStandings(entry.rosters || [], entry.users || []);
+  const winner = teams.find((t) => t.rosterId === winnerId);
+  if (!winner) return null;
+  const loser = teams.find((t) => t.rosterId === SleeperAPI.findRunnerUpRosterId(entry.bracket));
+  return {
+    year: String(entry.league.season),
+    userId: winner.userId,
+    name: winner.username || winner.teamName,
+    teamName: winner.teamName,
+    record: recordText(winner.wins, winner.losses, winner.ties),
+    beat: loser ? loser.username || loser.teamName : null,
+  };
+}
+
+function defendingChampionHtml(c) {
+  return `<a class="defending" href="history.html#champions">${TROPHY_SVG}<span>Defending champ</span>${avatarHtml(c.name)}<b data-no-mine>${escapeHtml(c.name)}</b></a>`;
+}
+
+async function renderChampion(league, rosters, users) {
+  try {
+    // The final can only be decided once the playoffs are on (or the season is over).
+    const playoffsOn = league.status === "complete" || isPlayoffWeek(HOME.week, HOME.playoffStart);
+    const bracket = !playoffsOn ? [] : HOME.bracket.length ? HOME.bracket : await SleeperAPI.getWinnersBracket(LEAGUE_ID).catch(() => []);
+    const now = seasonChampion({ league, rosters, users, bracket });
+    if (now) {
+      const note = [now.record, now.beat ? `beat ${now.beat} in the final` : ""].filter(Boolean).join(" \u00b7 ");
+      setChip("home-champ", championBannerHtml({ ...now, note, fresh: true }));
+      return;
+    }
+    // Last season comes from the site's own backup, the same file the history pages read.
+    const index = (await SleeperAPI.getArchiveIndex()) || [];
+    const last = index.find((e) => e && String(e.leagueId) === String(league.previous_league_id));
+    const before = last ? seasonChampion(await SleeperAPI.getArchivedSeason(last.season, last.leagueId)) : null;
+    if (!before) return;
+    // The backup froze his name when it was saved; the live league has today's.
+    const today = (users || []).find((u) => u.user_id === before.userId);
+    setChip("home-defending", defendingChampionHtml({ ...before, name: (today && today.display_name) || before.name }));
+  } catch (err) {
+    console.warn("Couldn't work out the champion:", err);
   }
 }
 
@@ -467,7 +519,7 @@ function diffBarHtml(diff, maxAbs) {
 
 function standingsNameHtml(r) {
   const label = r.userId ? `<a href="teams.html#${encodeURIComponent(r.userId)}" class="subtle-link">${escapeHtml(r.teamName)}</a>` : escapeHtml(r.teamName);
-  return `<span class="hs-name"${r.username ? ` data-username="${escapeHtml(r.username)}"` : ""}>${label}</span>`;
+  return `${avatarHtml(r.username)}<span class="hs-name"${r.username ? ` data-username="${escapeHtml(r.username)}"` : ""}>${label}</span>`;
 }
 
 function oddsCellHtml(r, byeTeams) {
@@ -779,6 +831,7 @@ function matchupSideHtml(s, status, out, key, lead) {
   const score = status === "upcoming" ? "" : `<span class="mu-score ${tone}">${scoreText(s.points, status)}</span>${outcomeTagHtml(out[key])}`;
   return `
           <span class="mu-side${key === "b" ? " right" : ""}${winner ? " winner" : ""}">
+            ${avatarHtml(s.username, "av-md")}
             <span class="mu-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</span>
             <span class="mu-sub">${user}<span class="mu-rec">${escapeHtml(s.record)}</span>${pr}</span>
             ${score}
@@ -798,7 +851,7 @@ function matchupPreviewCardHtml(a, b, o) {
       <details class="mu-card status-${status}${kind}" id="${id}" data-order="${o.order || 0}" data-users="${escapeHtml(users)}" open>
         <summary class="mu-head">
           ${playoffTagHtml(o.playoff, "mu-round")}
-          ${matchupSideHtml(a, status, out, "a", out.lead)}<span class="mu-vs">VS</span>${matchupSideHtml(b, status, out, "b", out.lead)}
+          ${matchupSideHtml(a, status, out, "a", out.lead)}<span class="mu-vs">vs</span>${matchupSideHtml(b, status, out, "b", out.lead)}
           ${series ? `<span class="mu-glance">${escapeHtml(series)}</span>` : ""}
         </summary>
         <div class="mu-body">
@@ -917,6 +970,7 @@ function featuredMatchupHtml(f) {
     const tone = out.lead ? (out.lead === key ? "lead" : "trail") : "even";
     return `
         <div class="mu-side mu-fside${key === "b" ? " right" : ""}${winner ? " winner" : ""}">
+          ${avatarHtml(s.username, "av-lg")}
           <div class="mu-fname mu-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</div>
           ${s.username && !sameName ? `<div class="mu-fuser">${escapeHtml(s.username)}</div>` : ""}
           ${status === "upcoming" ? "" : `<div class="mu-score ${tone}">${scoreText(s.points, status)}</div>${outcomeTagHtml(out[key])}`}
@@ -925,7 +979,7 @@ function featuredMatchupHtml(f) {
   const series = seriesText(A, B, "featured");
   return `
       <div class="mu-featured status-${status}" data-users="${escapeHtml(users)}">
-        <div class="mu-fhead">${side(A, "a")}<div class="mu-vs">VS</div>${side(B, "b")}</div>
+        <div class="mu-fhead">${side(A, "a")}<div class="mu-vs">vs</div>${side(B, "b")}</div>
         ${matchupCompareHtml(A, B, homeByeTeams(), !!f.playoff)}
         ${series ? `<div class="mu-series">${escapeHtml(series)}</div>` : ""}
       </div>`;
@@ -974,7 +1028,7 @@ function recapRowHtml(a, b, status, order, playoff) {
   const users = [a.username, b.username].filter(Boolean).map((u) => String(u).trim().toLowerCase()).join("|");
   const side = (s, key) => {
     const tone = out.lead ? (out.lead === key ? "lead" : "trail") : "even";
-    return `<span class="lw-side ${key}"><span class="lw-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</span><span class="lw-score ${tone}">${scoreText(s.points, status)}</span></span>`;
+    return `<span class="lw-side ${key}"><span class="lw-who">${avatarHtml(s.username)}<span class="lw-name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.name)}</span></span><span class="lw-score ${tone}">${scoreText(s.points, status)}</span></span>`;
   };
   return `
       <div class="lw-row status-${status}${playoff ? ` playoff-${playoff.kind}` : ""}" data-order="${order || 0}" data-users="${escapeHtml(users)}">
@@ -1352,7 +1406,7 @@ function computeCurrentStreaks(deepWeeks, rosterInfo) {
 function streakRowHtml(s) {
   return `
     <div class="streak-row">
-      <span class="name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.teamName)}</span>
+      ${avatarHtml(s.username)}<span class="name"${s.username ? ` data-username="${escapeHtml(s.username)}"` : ""}>${escapeHtml(s.teamName)}</span>
       ${formDotsHtml(HOME.results.get(s.rosterId) || [])}
       <span class="streak-badge ${s.result === "W" ? "hot" : "cold"}">${s.length}${s.result}</span>
     </div>`;
@@ -1404,8 +1458,8 @@ function renderPowerRankingsSnapshot(snapshot, lastWeekRanks) {
         (r) => `
       <div class="pr-mini-row pre">
         <span class="pr-mini-rank">${r.rank}</span>
-        <span class="pr-mini-name"${r.username ? ` data-username="${escapeHtml(r.username)}"` : ""}>${escapeHtml(r.teamName || r.username)}</span>
-        <span class="pr-mini-delta muted-inline">PRESEASON</span>
+        ${avatarHtml(r.username)}<span class="pr-mini-name"${r.username ? ` data-username="${escapeHtml(r.username)}"` : ""}>${escapeHtml(r.teamName || r.username)}</span>
+        <span class="pr-mini-delta muted-inline">Preseason</span>
       </div>`
       )
       .join("");
@@ -1423,7 +1477,7 @@ function renderPowerRankingsSnapshot(snapshot, lastWeekRanks) {
       <div class="pr-mini-row">
         <span class="pr-mini-rank">${rankText(r.powerRank)}</span>
         ${rankMoveHtml(r, lastWeekRanks)}
-        <span class="pr-mini-name"${username ? ` data-username="${escapeHtml(username)}"` : ""}>${escapeHtml(name)}</span>
+        ${avatarHtml(username)}<span class="pr-mini-name"${username ? ` data-username="${escapeHtml(username)}"` : ""}>${escapeHtml(name)}</span>
         <span class="pr-mini-score">${Number.isFinite(r.prScore) ? r.prScore.toFixed(2) : "—"}</span>
         <span class="pr-mini-pct">${Number.isFinite(r.playoffPct) ? num1(r.playoffPct) + "%" : ""}</span>
       </div>`;

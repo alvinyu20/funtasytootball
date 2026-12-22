@@ -2,36 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Teams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=7c4fceb26c" />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#14261C" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="stylesheet" href="css/styles.css?v=d95ae9827b" />
 </head>
 <body class="page-teams">
-  <nav class="site-nav">
+  <header class="site-nav">
     <a class="brand" href="index.html">FUNTASY TOOTBALL<span>.</span></a>
-    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-drawer">
-      <span class="nav-toggle-bar"></span>
-      <span class="nav-toggle-bar"></span>
-      <span class="nav-toggle-bar"></span>
-    </button>
-  </nav>
+    <nav class="nav-drawer" id="nav-drawer" aria-label="Site navigation">
+      <ul class="nav-links">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-menu-this-season">This Season<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+          <ul class="nav-menu" id="nav-menu-this-season">
+            <li><a class="nav-link" href="power-rankings.html">Power Rankings</a></li>
+            <li><a class="nav-link" href="season.html">Season Stats</a></li>
+            <li><a class="nav-link" href="draft.html">Draft</a></li>
+            <li><a class="nav-link" href="trades.html">Trades</a></li>
+          </ul>
+        </li>
+        <li><a class="nav-link active" href="teams.html" aria-current="page">Teams</a></li>
+        <li><a class="nav-link" href="player.html">Players</a></li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-menu-league-history">League History<svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+          <ul class="nav-menu" id="nav-menu-league-history">
+            <li><a class="nav-link" href="history.html">Trophy Case</a></li>
+            <li><a class="nav-link" href="records.html">Record Book</a></li>
+            <li><a class="nav-link" href="rivalries.html">Rivalries</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </header>
   <div class="nav-backdrop"></div>
-  <nav class="nav-drawer" id="nav-drawer" aria-label="Site navigation">
-    <ul class="nav-links">
-      <li><a class="nav-link" href="index.html">Home</a></li>
-      <li><a class="nav-link" href="history.html">History</a></li>
-      <li><a class="nav-link active" href="teams.html">Teams</a></li>
-      <li><a class="nav-link" href="season.html">Seasons</a></li>
-      <li><a class="nav-link" href="draft.html">Draft</a></li>
-      <li><a class="nav-link" href="power-rankings.html">Power Rankings</a></li>
-      <li><a class="nav-link" href="trades.html">Trades</a></li>
-      <li><a class="nav-link" href="rivalries.html">Rivalries</a></li>
-      <li><a class="nav-link" href="records.html">Records</a></li>
-      <li><a class="nav-link" href="player.html">Players</a></li>
-    </ul>
+  <nav class="tab-bar" aria-label="Quick links">
+    <a class="tab-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg><span>Home</span></a>
+    <a class="tab-item" href="power-rankings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg><span>Rankings</span></a>
+    <a class="tab-item active" href="teams.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.4.7 4 2.7 4 5.5"/></svg><span>Teams</span></a>
+    <a class="tab-item" href="history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.3 4.8 3.9 5M17 6h3.5c0 3-1.3 4.8-3.9 5M12 14v3.5M8 20.5h8"/></svg><span>History</span></a>
+    <button class="tab-item nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
   </nav>
 
   <main class="teams">
@@ -45,13 +59,13 @@
     <div id="teams-index-view">
       <div class="wrap">
         <section class="scoreboard tm-head">
-          <p class="scoreboard-eyebrow">THE LOCKER ROOM</p>
+          <p class="scoreboard-eyebrow">The locker room</p>
           <h1 class="scoreboard-title">Teams</h1>
-          <p class="scoreboard-sub" id="sb-sub">Loading…</p>
+          <p class="scoreboard-sub" id="sb-sub"><span class="skel-text">Loading…</span></p>
         </section>
       </div>
       <div class="wrap tm-controls" id="teams-controls"></div>
-      <div class="wrap" id="teams-index"><div class="loading">Loading teams…</div></div>
+      <div class="wrap" id="teams-index"><div class="tm-grid"><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div><div class="skel skel-card" role="status"><i></i><i></i><i></i></div></div></div>
     </div>
 
     <div id="teams-detail-view" style="display:none;"></div>
@@ -61,16 +75,17 @@
     Every manager’s career in this league — records, head-to-heads and season-by-season results.
   </footer>
 
-  <script src="js/nav.js?v=60775b6708"></script>
+  <script src="js/nav.js?v=7c0d429c7b"></script>
   <script src="js/config.js?v=23b96b72b3"></script>
-  <script src="js/utils.js?v=488faa4a1a"></script>
+  <script src="js/utils.js?v=8d5b71b7ac"></script>
   <script src="js/my-team.js?v=0262ad1aeb"></script>
+  <script src="js/ui.js?v=cdbeb69bfb"></script>
   <script src="js/sleeper-api.js?v=370896b8cf"></script>
   <script src="js/deep-history.js?v=e6e6d08ddc"></script>
   <script src="js/metrics.js?v=e4bf7750a0"></script>
   <script src="js/manual-history.js?v=29879548f3"></script>
   <script src="js/history-data.js?v=ee7c738ac5"></script>
   <script src="js/teams-data.js?v=15093d8b80"></script>
-  <script src="js/teams.js?v=110307432e"></script>
+  <script src="js/teams.js?v=4f6d9da61b"></script>
 </body>
 </html>

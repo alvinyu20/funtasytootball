@@ -19,7 +19,7 @@ Jump with `sed -n 'START,ENDp' docs/DESIGN-LOG.md`, or `grep -n '^## ' docs/DESI
 - **Power Rankings:** Power Rankings (L1883), Current-season Power Rank History (and From the Archives removed) (L2377), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Power Rankings Run Only When You Say So (L2493), Power Rank History Fixed, One-Line Power Rankings — 2026-10-28 (L2777)
 - **Record Book / Records page:** Record Book (L1968), Record dates, NEW badges and the timeline (Records page) (L2087), Latest Records (Home page) (L2102), Records in Reach (Home page) (L2121)
 - **Rivalries and Trades:** Trade History, Rivalries, Trophy Room & Standings Replay (L1814), Rivalries Page Redesign (from the mockup PDF) — 2026-10-30 (L2869)
-- **Look, motion, layout, photos:** Toot Effect: Fixed Overlap With the Wordmark (L694), Toot Effect Redesign (L707), Layout Round: Draft Width, Nav Drawer, Mobile-Compact Tables, Header Font (L889), Tier 2 Motion & Interactivity, Plus Dropdowns Everywhere (L1109), Tier 1 Motion & Interactivity — Charts, Numbers, Dropdowns (L1169), Bug Fixes & Mobile Polish (L1670), Player Photos, Everywhere Sensible (L1704), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Compact Layout Pass (Home, History, Teams) — 2026-10-28 (L2693)
+- **Look, motion, layout, photos:** Site-Wide UI Refresh — 2026-12-22 (search for the heading), Toot Effect: Fixed Overlap With the Wordmark (L694), Toot Effect Redesign (L707), Layout Round: Draft Width, Nav Drawer, Mobile-Compact Tables, Header Font (L889), Tier 2 Motion & Interactivity, Plus Dropdowns Everywhere (L1109), Tier 1 Motion & Interactivity — Charts, Numbers, Dropdowns (L1169), Bug Fixes & Mobile Polish (L1670), Player Photos, Everywhere Sensible (L1704), Strength of Schedule, Weekly Scores, Lineup Slots and a Yellow/Blue Color Scheme (L2410), Compact Layout Pass (Home, History, Teams) — 2026-10-28 (L2693)
 - **Tests:** Automated Regression Tests, and Automating the Injuries Pipeline (L428), Test Suite Clean-Up — 2026-11-26 (L3143)
 - **Mixed fix rounds:** Second Round of Fixes + First Newsletter (L1401), Follow-up Fixes (L1435), Bug Fixes & Mobile Polish (L1670)
 - **Known limitations:** Known limitations / ideas for later (L3154)
@@ -3150,6 +3150,26 @@ two `history-career-*` files). Tests pinned to Week 7 of 2026 now follow the liv
 (`home-panels`, `home-standings`, and `update-power-rankings` still checks the frozen Week 7 history).
 `js/newsletters.js` and `data/newsletters.json` were deleted: the Newsletter page was removed earlier,
 nothing loaded them, and the layout test already required them gone (Issue 02 is in git history).
+
+## Site-Wide UI Refresh — 2026-12-22
+
+Asked for: a sleeker look, 13 ideas approved together, on the current palette (Alvin is still thinking about a new one; three options were mocked up: Night Game, Midnight, Daylight).
+
+1. **Page headers** are plain text on the page (label, title, one line), not a boxed banner. The Power Rankings table lost its own visible title because the header right above says the same thing.
+2. **Type:** IBM Plex Mono is gone. Inter everywhere but titles and big scores, with fixed-width digits. Small labels are sentence case, not tracked capitals.
+3. **Cards** have no outline: a soft shadow (`--shadow-card`) and 14px corners. A card that belongs to you or the champion keeps a thin gold edge.
+4. **Bars** are 6 to 8px and rounded.
+5. **Avatars:** `avatarHtml(username)` prints a letter; `ui.js` lays the team's Sleeper picture over it (same source as the My Team card). The list is kept in sessionStorage. Former managers keep the letter.
+6. **Freshness chips** are small plain text with a dot.
+7. **Type scale:** ten sizes (`--fs-micro` 11px to `--fs-5xl` 46px) replaced about 40.
+8. **Alignment:** every page is 1200px wide and headers line up with the cards.
+9. **Phone tab bar** under 1000px (Home, Rankings, Teams, History, More); More opens the full list as a sheet. The hamburger is gone.
+10. **Desktop nav** is one row of five: Home, This Season (Power Rankings, Season Stats, Draft, Trades), Teams, Players, League History (Trophy Case, Record Book, Rivalries).
+11. **Placeholders:** gray shapes in the HTML (`.skel`, `.page-skel data-skel-for`). On an error they become "Not available right now."
+12. **Motion:** bars grow and plain numbers count up the first time a panel is seen, never again on a redraw; pages crossfade (`@view-transition`, inlined in each `<head>` because Chrome sometimes missed it in the stylesheet). Off for prefers-reduced-motion.
+13. **Champion:** `championBannerHtml`. Home shows "Defending champ" in the header until this season's bracket has a winner, then a gold banner (with confetti once per visit) for the rest of the league year. History's Trophy Room opens with the newest champion.
+
+Year pills swipe sideways on a phone and keep the picked year in view.
 
 ## Known limitations / ideas for later
 

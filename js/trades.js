@@ -53,7 +53,7 @@ function tradeSeasons() {
 }
 
 function renderFilterPills(activeKey) {
-  const allPill = `<a href="#" class="season-pill ${activeKey === "all" ? "active" : ""}" data-key="all">ALL</a>`;
+  const allPill = `<a href="#" class="season-pill ${activeKey === "all" ? "active" : ""}" data-key="all">All</a>`;
   const seasonPills = tradeSeasons()
     .map((s) => `<a href="#" class="season-pill ${String(activeKey) === String(s) ? "active" : ""}" data-key="${escapeHtml(String(s))}">${escapeHtml(String(s))}</a>`)
     .join("");
@@ -112,7 +112,7 @@ function renderTradeCard(trade) {
       ].join("");
       return `
       <div class="trade-side">
-        <div class="trade-team-name">${escapeHtml(t.info.username || t.info.teamName)}</div>
+        <div class="trade-team-name">${avatarHtml(t.info.username || t.info.teamName)}<span>${escapeHtml(t.info.username || t.info.teamName)}</span></div>
         <div class="trade-received-label">Received</div>
         <ul class="trade-item-list">${items || "<li>—</li>"}</ul>
         ${tradeVerdictHtml(t, trade)}

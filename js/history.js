@@ -77,12 +77,12 @@ function yourHistoryHtml(info, pickedName, loading) {
   }
   if (loading) {
     return `
-      <div class="panel-head"><h2>Your History</h2><span class="you-tag">YOU · ${escapeHtml(pickedName)}</span></div>
-      <div class="loading">Loading…</div>`;
+      <div class="panel-head"><h2>Your History</h2><span class="you-tag">You · ${escapeHtml(pickedName)}</span></div>
+      ${skeletonHtml(5)}`;
   }
   if (!info) {
     return `
-      <div class="panel-head"><h2>Your History</h2><span class="you-tag">YOU · ${escapeHtml(pickedName)}</span></div>
+      <div class="panel-head"><h2>Your History</h2><span class="you-tag">You · ${escapeHtml(pickedName)}</span></div>
       <p class="you-empty">No seasons on record yet.</p>`;
   }
 
@@ -116,7 +116,7 @@ function yourHistoryHtml(info, pickedName, loading) {
   }
 
   return `
-    <div class="panel-head"><h2>Your History</h2><span class="you-tag">YOU · ${escapeHtml(info.name)}</span></div>
+    <div class="panel-head"><h2>Your History</h2><span class="you-tag">You · ${escapeHtml(info.name)}</span></div>
     <dl class="you-list">
       ${rows
         .map(
@@ -167,7 +167,7 @@ function trophyCardHtml(card) {
     return `
       <a class="trophy-card live" href="season.html#${card.year}">
         <span class="tc-year">${card.year}</span>
-        <span class="tc-pill">LIVE</span>
+        <span class="tc-pill">Live</span>
         <span class="tc-badge">?</span>
         <span class="tc-name">In progress</span>
         <span class="tc-stats">
@@ -177,12 +177,12 @@ function trophyCardHtml(card) {
         </span>
       </a>`;
   }
-  const pill = card.repeat ? `REPEAT · TITLE ${card.titleNumber}` : `TITLE ${card.titleNumber}`;
+  const pill = card.repeat ? `Repeat · title ${card.titleNumber}` : `Title ${card.titleNumber}`;
   return `
       <a class="trophy-card${card.repeat ? " repeat" : ""}" href="season.html#${card.year}" data-username="${escapeHtml(card.name)}">
         <span class="tc-year">${card.year}</span>
         <span class="tc-pill">${escapeHtml(pill)}</span>
-        <span class="tc-badge">${escapeHtml(card.name.trim().charAt(0).toUpperCase() || "?")}</span>
+        ${avatarHtml(card.name, "av-lg tc-badge")}
         <span class="tc-name">${escapeHtml(card.name)}</span>
         <span class="tc-team">${card.teamName ? escapeHtml(card.teamName) : "&nbsp;"}</span>
         <span class="tc-stats">
@@ -196,6 +196,21 @@ function trophyCardHtml(card) {
 function trophyRoomHtml(cards) {
   if (!cards.length) return `<div class="empty-state">No champions crowned yet.</div>`;
   return cards.map((c) => trophyCardHtml(c)).join("");
+}
+
+// The newest champion, in gold, above the cards. `freshYear` is the current league's
+// season: a title won in it is this season's news and gets the confetti.
+function trophyBannerHtml(cards, freshYear) {
+  const c = cards.find((x) => x.kind === "champion");
+  if (!c) return "";
+  const nth = `${ordinal(c.titleNumber)} title`;
+  return championBannerHtml({
+    year: c.year,
+    name: c.name,
+    teamName: c.teamName,
+    note: [nth, c.record, c.beat ? `beat ${c.beat} in the final` : ""].filter(Boolean).join(" · "),
+    fresh: freshYear != null && String(freshYear) === String(c.year),
+  });
 }
 
 // ---- season squares (Career Records strip, Every Season grid) --------------
@@ -275,7 +290,7 @@ function seasonGridHtml(data, liveSeason) {
         .join("");
       return `
       <tr class="sg-row${o.former ? " is-former" : ""}" data-username="${escapeHtml(o.name)}">
-        <th scope="row" class="sg-owner"><a class="subtle-link sg-name" ${o.userId ? `href="teams.html#${encodeURIComponent(o.userId)}"` : ""}>${escapeHtml(o.name)}</a></th>
+        <th scope="row" class="sg-owner">${avatarHtml(o.name)}<a class="subtle-link sg-name" ${o.userId ? `href="teams.html#${encodeURIComponent(o.userId)}"` : ""}>${escapeHtml(o.name)}</a></th>
         ${cells}
         <td class="sg-avg">${avgFinishTrackHtml(o.avgFinish, maxTeams)}</td>
       </tr>`;
@@ -302,8 +317,8 @@ function medalHtml(n, kind, label) {
 
 function careerRowHtml(o, i, years, latestYear) {
   const tags = [];
-  if (o.former) tags.push(`<span class="tag">FORMER</span>`);
-  if (o.isNew) tags.push(`<span class="tag">NEW ${latestYear}</span>`);
+  if (o.former) tags.push(`<span class="tag">Former</span>`);
+  if (o.isNew) tags.push(`<span class="tag">New ${latestYear}</span>`);
   const tripsText = `${o.trips} of ${o.completedYears}`;
   const tripsPct = o.completedYears > 0 ? `${Math.round(o.tripPct)}%` : "–";
   const poText = o.poGames > 0 ? HistoryData.recordOf(o.poW, o.poL, o.poT) : "–";
@@ -314,7 +329,7 @@ function careerRowHtml(o, i, years, latestYear) {
   return `
       <li class="cr-row${i >= CAREER_PHONE_ROWS ? " cr-extra" : ""}${o.former ? " is-former" : ""}" data-username="${escapeHtml(o.name)}">
         <span class="cr-rank">${i + 1}</span>
-        <span class="cr-owner"><a class="subtle-link cr-name" ${o.userId ? `href="teams.html#${encodeURIComponent(o.userId)}"` : ""}>${escapeHtml(o.name)}</a>${tags.join("")}</span>
+        <span class="cr-owner">${avatarHtml(o.name)}<a class="subtle-link cr-name" ${o.userId ? `href="teams.html#${encodeURIComponent(o.userId)}"` : ""}>${escapeHtml(o.name)}</a>${tags.join("")}</span>
         <span class="cr-medals">${medalHtml(o.titles, "gold", "Titles")}${medalHtml(o.seconds, "silver", "Runner-up finishes")}${medalHtml(o.thirds, "bronze", "Third places")}</span>
         <span class="cr-strip-cell">${stripHtml(o, years)}</span>
         <span class="cr-trips"><em>${tripsText}</em>${barHtml(o.completedYears > 0 ? o.tripPct : 0, "up", false)}<b>${tripsPct}</b></span>
@@ -477,7 +492,9 @@ function renderTop() {
   setHtml("titles-bar", titlesBarHtml(titles));
   const meta = document.getElementById("titles-meta");
   if (meta) meta.textContent = titles.owners.length ? titlesMetaText(titles) : "";
-  setHtml("trophy-room", trophyRoomHtml(HistoryData.trophyCards(ledger)));
+  const trophies = HistoryData.trophyCards(ledger);
+  setHtml("trophy-banner", trophyBannerHtml(trophies, ledger.length ? ledger[ledger.length - 1].year : null));
+  setHtml("trophy-room", trophyRoomHtml(trophies));
   setHtml("podium-chart", podiumChartHtml(HistoryData.podiumsBySeed(ledger)));
   renderYou();
 }
@@ -603,7 +620,7 @@ async function renderHistory() {
 
     const latest = seasons[seasons.length - 1].league;
     document.title = (SITE_TITLE || latest.name || "League") + " — History";
-    document.getElementById("sb-eyebrow").textContent = "ALL-TIME";
+    document.getElementById("sb-eyebrow").textContent = "All-time";
     document.getElementById("sb-title").textContent = "Trophy Case";
 
     HIST.ledger = HistoryData.buildLedger(seasons, manual);

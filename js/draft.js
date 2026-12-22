@@ -100,7 +100,7 @@ function currentIdsFor(stats, seasonChain) {
 const KNOWN_POS = ["QB", "RB", "WR", "TE", "K", "DEF"];
 const posClass = (pos) => `pos-${(KNOWN_POS.includes(pos) ? pos : "other").toLowerCase()}`;
 const posBadgeHtml = (pos) => (pos ? `<span class="dr-pos ${posClass(pos)}">${esc(pos)}</span>` : "");
-const youTagHtml = () => `<span class="dr-you">YOU</span>`;
+const youTagHtml = () => `<span class="dr-you">You</span>`;
 const fmtPts = (n) => (n == null ? "" : Number(n).toFixed(1));
 const fmtBig = (n) => Math.round(n).toLocaleString("en-US");
 const toneOf = (n) => (n > 0 ? "good" : n < 0 ? "bad" : "plain");
@@ -285,7 +285,7 @@ function boardLegendHtml(hasMe) {
 function wdbRowHtml(t, d, me, openId) {
   const mine = t.userId === me;
   return `<details class="dr-wdb-item${mine ? " dr-me" : ""}"${openId && t.userId === openId ? " open" : ""}>
-    <summary class="dr-wdb-row"><span class="dr-rank">${t.rank}</span><span class="dr-wdb-name">${esc(t.name)}</span>${minisHtml(t.grades)}<span class="dr-total dr-tone-${toneOf(t.total)}">${DD.signed(t.total)}</span><i class="dr-chev" aria-hidden="true"></i></summary>
+    <summary class="dr-wdb-row"><span class="dr-rank">${t.rank}</span><span class="dr-wdb-name">${avatarHtml(t.name)}${esc(t.name)}</span>${minisHtml(t.grades)}<span class="dr-total dr-tone-${toneOf(t.total)}">${DD.signed(t.total)}</span><i class="dr-chev" aria-hidden="true"></i></summary>
     <ul class="dr-rows dr-k-mini" style="--cols: ${colsStyle(layoutFor("mini", true))}">${t.picks.map((p) => rowHtml(p, d, me, "mini", { mark: false })).join("")}</ul>
   </details>`;
 }
@@ -408,7 +408,7 @@ function teamCardHtml(t, d, me, openId) {
   return `<details class="dr-team${mine ? " dr-me" : ""}" id="dr-team-${esc(t.userId)}"${openId && t.userId === openId ? " open" : ""}>
     <summary class="dr-team-sum">
       <span class="dr-rank">${t.rank}</span>
-      <span class="dr-team-id"><b class="dr-team-name">${esc(t.name)}</b>${mine ? youTagHtml() : ""}<small>${t.slot != null ? `<span class="dr-pf">picked </span>from slot ${t.slot}` : ""}</small></span>
+      <span class="dr-team-id">${avatarHtml(t.name)}<b class="dr-team-name">${esc(t.name)}</b>${mine ? youTagHtml() : ""}<small>${t.slot != null ? `<span class="dr-pf">picked </span>from slot ${t.slot}` : ""}</small></span>
       <span class="dr-team-score">${score}</span>
       <span class="dr-team-squares">${squares}</span>
       <span class="dr-team-foot"><span class="dr-mix">${mix}</span><span class="dr-bw">${bw}</span></span>

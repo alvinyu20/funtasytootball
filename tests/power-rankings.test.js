@@ -40,16 +40,16 @@ test("power-rankings.js loads with no live-data dependency: only config.js and u
   assert.strictEqual(typeof ctx.renderPowerRankings, "function");
 });
 
-test("deltaBadge: shows NEW when there's no last-week data at all for this team", () => {
+test("deltaBadge: shows New when there's no last-week data at all for this team", () => {
   const ctx = setup();
   const badge = ctx.deltaBadge(fakeRow({ teamName: "Alice", powerRank: 3 }), null);
-  assert.ok(badge.includes("NEW"));
+  assert.ok(badge.includes("New"));
 });
 
-test("deltaBadge: shows NEW for a team specifically missing from an otherwise-present last-week snapshot (a team that's new to the league this season)", () => {
+test("deltaBadge: shows New for a team specifically missing from an otherwise-present last-week snapshot (a team that's new to the league this season)", () => {
   const ctx = setup();
   const badge = ctx.deltaBadge(fakeRow({ teamName: "Brandnew", powerRank: 5 }), { SomeoneElse: 2 });
-  assert.ok(badge.includes("NEW"));
+  assert.ok(badge.includes("New"));
 });
 
 test("deltaBadge: an improved rank (lower number) shows an up arrow with the right magnitude", () => {
@@ -197,7 +197,7 @@ test("the table and the phone list come out in Power Rank order even when the sn
   assert.deepStrictEqual(names(phone), names(table), "and in the list");
 });
 
-test("a team's move sits beside its name: up and down arrows with the size of the move, nothing for no move, NEW for no history", () => {
+test("a team's move sits beside its name: up and down arrows with the size of the move, nothing for no move, New for no history", () => {
   const ctx = setup();
   const html = ctx.renderPowerTable(snap12(), { team2: 3, team3: 1, team4: 4 });
   const table = html.slice(0, html.indexOf('<div class="pr-phone">'));
@@ -205,7 +205,7 @@ test("a team's move sits beside its name: up and down arrows with the size of th
   assert.ok(rowFor(2).includes("\u25B21") && rowFor(2).includes("luck-positive"), "was 3rd, now 2nd");
   assert.ok(rowFor(3).includes("\u25BC2") && rowFor(3).includes("luck-negative"), "was 1st, now 3rd");
   assert.ok(!rowFor(4).includes("pr-move"), "unchanged: no marker");
-  assert.ok(rowFor(5).includes("NEW"), "no rank last week");
+  assert.ok(rowFor(5).includes("New"), "no rank last week");
 });
 
 test("Luck is actual win % minus all-play win %, the same number DeepHistory gives Home", () => {
@@ -426,7 +426,7 @@ test("nothing from the design mockups leaked into the page: no option labels, he
 test("renderContent: panel headings, the season tag, and one footnote that explains the table", () => {
   const ctx = setup();
   const html = ctx.renderContent(snap12({ generatedAt: "2026-10-27T16:00:00Z" }), null, null, null);
-  assert.ok(html.includes('<h2>Power Rankings<span class="pr-season-tag">2026 \u00b7 After Week 7</span></h2>'));
+  assert.ok(html.includes('<h2 class="visually-hidden">Power Rankings, 2026 \u00b7 After Week 7</h2>'), "the page header shows the title, so the table's own heading is for screen readers");
   assert.ok(html.includes("<h2>Finish Probability By Rank</h2>"));
   assert.ok(html.includes("Luck is actual win % minus Ovr win %."));
   assert.ok(!html.includes("Tiers start"), "no tier rule in the footnote");

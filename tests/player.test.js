@@ -313,7 +313,7 @@ test("careerArcSvg: two consecutive narrow bands with long owner names get stagg
     weekly: [...fillerWeeks, { season: "2021", week: 1, points: 10, started: 1, owned: 1 }, { season: "2021", week: 2, points: 12, started: 1, owned: 1 }],
   };
   const svg = ctx.careerArcSvg(player, "owned");
-  const yValues = [...svg.matchAll(/<text x="[\d.]+" y="(\d+)" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600"/g)].map((m) => m[1]);
+  const yValues = [...svg.matchAll(/<text x="[\d.]+" y="(\d+)" font-family="Inter, sans-serif" font-size="10" font-weight="600"/g)].map((m) => m[1]);
   assert.strictEqual(yValues.length, 3, "the filler band plus both single-week bands should each get a label");
   assert.notStrictEqual(yValues[1], yValues[2], "the two consecutive cramped labels should be staggered onto different Y positions, not overlap");
 });
@@ -332,8 +332,8 @@ test("careerArcSvg: an older cached player with no `owned` field at all on its w
 test("careerArcSvg: bands reflect real ownership spans, including the short middle span and the repeat owner", () => {
   const ctx = setup();
   const svg = ctx.careerArcSvg(fakePlayer(), "all");
-  assert.ok(svg.includes("YULOVESYOU"), "band label for yulovesyou");
-  assert.ok(svg.includes("HMART92"), "band label for hmart92");
+  assert.ok(svg.includes(">yulovesyou<"), "band label for yulovesyou");
+  assert.ok(svg.includes(">hmart92<"), "band label for hmart92");
 });
 
 test("careerArcSvg: the 'starts' view excludes benched weeks from the plotted line but keeps the season labels for weeks that DO have a start", () => {

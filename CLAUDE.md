@@ -11,7 +11,7 @@ A stats and history site for Alvin's Sleeper fantasy football league "Funtasy To
 
 ## Architecture (short)
 - Pages: `index.html` (Home), `history.html`, `teams.html`, `season.html` (Seasons), `draft.html`, `power-rankings.html`, `trades.html`, `rivalries.html`, `records.html`, `player.html`. Each loads plain `<script src="js/...">` files that share globals (no modules). Load order matters; see each page's `<head>`.
-- Shared: `js/config.js` (LEAGUE_ID, data file paths, LAST_FANTASY_WEEK = 17), `utils.js`, `nav.js`, `my-team.js`, `sleeper-api.js` (all Sleeper calls), `deep-history.js` (multi-season engine, 160 KB), `metrics.js` (draft grades, MVP, wire value, trade verdicts, injury luck), `manual-history.js` (turns ESPN-era JSON into the Sleeper-era shapes).
+- Shared: `js/config.js` (LEAGUE_ID, data file paths, LAST_FANTASY_WEEK = 17), `utils.js`, `nav.js`, `my-team.js`, `ui.js` (avatars, loading placeholders, motion, champion confetti), `sleeper-api.js` (all Sleeper calls), `deep-history.js` (multi-season engine, 160 KB), `metrics.js` (draft grades, MVP, wire value, trade verdicts, injury luck), `manual-history.js` (turns ESPN-era JSON into the Sleeper-era shapes).
 - Page data modules with no DOM, unit-tested: `history-data.js`, `teams-data.js`, `season-data.js`, `draft-data.js`, `rivalries-data.js`, `record-book.js` + `record-defs.js`. Page renderers: `dashboard.js`, `history.js`, `teams.js`, `season.js`, `draft.js`, `power-rankings.js`, `trades.js`, `rivalries.js`, `records.js`, `player.js`.
 - `js/2026.js` is loaded by no page (`2026.html` was deleted in 161343f); only `tests/teams-2026.test.js` loads it. Ask before removing.
 - Node scripts in `scripts/` run the real `js/` code offline through `scripts/lib/load-site-modules.js`, so changing `js/metrics.js` or `js/record-book.js` changes pipeline output too.
@@ -50,7 +50,8 @@ Hand-curated: `data/team-strength.json` (Alvin types FantasyPros ROS ranks and b
 - Some tests read the real archive (`season-data`, `finished-weeks`, `home-playoffs`, `records-feed`...). A failure right after an `[automated]` commit may be new data, not new code.
 - New metric code goes in the no-DOM data modules with a test; renderers stay thin.
 - Visible text never shows builder instructions (file paths, "workflow", "npm run", "ask me"...): `tests/fresh-home.test.js` enforces it.
-- Colors: yellow = good, blue = bad (no green/red); CSS variables in `css/styles.css :root`. Fonts Oswald / Inter / IBM Plex Mono; dark turf green and gold. Use em/relative sizes for things that must scale on desktop and phone (from chats).
+- Colors: yellow = good, blue = bad (no green/red); CSS variables in `css/styles.css :root`. Fonts Oswald (titles, big scores) / Inter (everything else, fixed-width digits); dark turf green and gold (Alvin is still choosing a new palette, 2026-12-22). Font sizes only from the `--fs-*` scale (11px floor) and corners from `--radius*`; `tests/ui-polish.test.js` enforces the sizes.
+- Nav markup (top bar, phone tab bar) is repeated in all ten pages: change every page together; `tests/layout-and-nav.test.js` compares them. A name in a list or table gets `avatarHtml(username)` before it. Use em/relative sizes for things that must scale on desktop and phone (from chats).
 - Power Rankings table is shared as one screenshot in the league chat: it must fit one screenshot and read without expanding anything (from chats).
 - Show every nonzero probability, even under 1% (`0.4%`, `<0.1%`); Luck is a percentage to tenths, as on Home standings (from chats; matches `luckBadge` and `power-rankings.js`).
 - Check changed pages at phone (360–390 px) and desktop (1280 px) widths: no page errors, no sideways page scroll (from chats).

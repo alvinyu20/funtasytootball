@@ -375,7 +375,7 @@ function rbRenderView() {
     return;
   }
   if (!RB_STATE.facts) {
-    root.innerHTML = `<div class="loading">Crunching every season's scores, drafts, and transactions…</div>`;
+    root.innerHTML = skeletonHtml(8);
     return;
   }
 

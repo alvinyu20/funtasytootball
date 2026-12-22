@@ -24,7 +24,9 @@ function rule(selector, from = 0) {
   }
   return null;
 }
-const px = (decls, prop) => {
+const TOKENS = Object.fromEntries([...css.matchAll(/--(fs-[\w-]+):\s*(\d+)px/g)].map((m) => [m[1], m[2]]));
+const px = (raw, prop) => {
+  const decls = raw && raw.replace(/var\(--(fs-[\w-]+)\)/g, (all, name) => (TOKENS[name] ? `${TOKENS[name]}px` : all));
   const m = decls && decls.match(new RegExp(`(?<![-\\w])${prop}:\\s*(\\d+(?:\\.\\d+)?)px`));
   return m ? Number(m[1]) : null;
 };

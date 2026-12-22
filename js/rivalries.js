@@ -178,7 +178,7 @@ function rivalryModel(a, b) {
 
 function selectFaceHtml(id) {
   const name = rivName(id);
-  return `<span class="riv-select-name">${esc(name)}</span>${id === RIV.meId ? ` <span class="you-tag">You</span>` : ""}`;
+  return `${avatarHtml(name)}<span class="riv-select-name">${esc(name)}</span>${id === RIV.meId ? ` <span class="you-tag">You</span>` : ""}`;
 }
 
 function chipsHtml(a, b) {
@@ -233,7 +233,7 @@ function heroHtml(model, { sheet } = {}) {
     <section class="panel riv-hero"${idAttr} aria-label="This rivalry">
       <div class="riv-hero-main">
         <p class="riv-eyebrow">This rivalry · ${esc(range)}</p>
-        <p class="riv-matchup"><span>${esc(model.labelA)}</span> <span class="riv-vs">vs</span> <span>${esc(model.labelB)}</span></p>
+        <p class="riv-matchup">${avatarHtml(model.nameA, "av-lg")}<span>${esc(model.labelA)}</span> <span class="riv-vs">vs</span> ${avatarHtml(model.nameB, "av-lg")}<span>${esc(model.labelB)}</span></p>
         <div class="riv-record-row">
           <span class="riv-record">${esc(s.record)}</span>
           <p class="riv-lines"><span>${esc(model.lines.lead)}</span><span>${esc(model.lines.detail)}</span></p>
@@ -322,7 +322,7 @@ function mapHtml() {
           return `<td><button type="button" class="rm-cell ${cell.band}${cell.small ? " small" : ""}${sel ? " sel" : ""}" data-riv-a="${esc(row.id)}" data-riv-b="${esc(cell.id)}" data-riv-src="map" aria-label="${esc(row.name)} vs ${esc(colName)}: ${esc(cell.record)}, ${esc(cell.pctText)}${cell.small ? ", few meetings" : ""}"><span class="rm-rec">${esc(cell.record)}</span><span class="rm-pct">${esc(cell.pctText)}</span></button></td>`;
         })
         .join("");
-      return `<tr class="${row.id === RIV.a ? "rm-on" : ""}"><th class="rm-name" scope="row"><span class="rm-nm">${esc(row.name)}</span>${row.isMe ? ` <span class="you-tag">You</span>` : ""}${row.past ? ` <em class="rm-past">past</em>` : ""}</th>${cells}<td class="rm-all">${esc(row.all.record)}</td></tr>`;
+      return `<tr class="${row.id === RIV.a ? "rm-on" : ""}"><th class="rm-name" scope="row">${avatarHtml(row.name)}<span class="rm-nm">${esc(row.name)}</span>${row.isMe ? ` <span class="you-tag">You</span>` : ""}${row.past ? ` <em class="rm-past">past</em>` : ""}</th>${cells}<td class="rm-all">${esc(row.all.record)}</td></tr>`;
     })
     .join("");
   return `

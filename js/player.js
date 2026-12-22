@@ -616,18 +616,17 @@ function careerArcSvg(player, mode) {
     // otherwise print "UNOWNED" repeatedly, adding noise rather than
     // information.
     if (span) {
-      const label = span.ownerName.toUpperCase();
-      // The chart's labels use a monospace font (10px IBM Plex Mono),
-      // so character count is a reliable stand-in for rendered width --
-      // ~6.2px/char is the standard ratio for that pairing. When a
-      // band's too narrow for its own label, alternate that label's
-      // vertical position among the other cramped ones, so two short
-      // consecutive spans (a player bouncing between rosters) don't
-      // print their names directly on top of each other.
-      const isCramped = label.length * 6.2 + 12 > bandW;
+      const label = span.ownerName;
+      // Character count stands in for rendered width: 10px semibold Inter runs a
+      // little under 6.4px a character for these usernames, so this errs on the
+      // roomy side. When a band's too narrow for its own label, alternate that
+      // label's vertical position among the other cramped ones, so two short
+      // consecutive spans (a player bouncing between rosters) don't print their
+      // names directly on top of each other.
+      const isCramped = label.length * 6.4 + 12 > bandW;
       const labelY = isCramped && crampedCount % 2 === 1 ? padT + 27 : padT + 15;
       if (isCramped) crampedCount++;
-      bandsHtml += `<text x="${(x0 + 6).toFixed(1)}" y="${labelY}" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="${color}">${escapeHtml(
+      bandsHtml += `<text x="${(x0 + 6).toFixed(1)}" y="${labelY}" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="${color}">${escapeHtml(
         label
       )}</text>`;
     }
@@ -637,7 +636,7 @@ function careerArcSvg(player, mode) {
   let gridHtml = "";
   for (let v = 0; v <= yMax; v += 5) {
     gridHtml += `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" stroke="#2A4A36" stroke-width="1" opacity="${v === 0 ? 0.85 : 0.5}"></line>`;
-    gridHtml += `<text x="${padL - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="#9BAE9F">${v}</text>`;
+    gridHtml += `<text x="${padL - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#9BAE9F">${v}</text>`;
   }
 
   // Same "computed against the visible sequence" reasoning as the
@@ -652,7 +651,7 @@ function careerArcSvg(player, mode) {
     if (sCursor > 0) {
       xAxisHtml += `<line x1="${x(sCursor).toFixed(1)}" y1="${padT}" x2="${x(sCursor).toFixed(1)}" y2="${(padT + innerH).toFixed(1)}" stroke="#EDEAE0" stroke-width="1" stroke-dasharray="3,3" opacity="0.25"></line>`;
     }
-    xAxisHtml += `<text x="${x(sCursor).toFixed(1)}" y="${padT + innerH + 18}" font-family="IBM Plex Mono, monospace" font-size="10" fill="#9BAE9F">${escapeHtml(String(season))}</text>`;
+    xAxisHtml += `<text x="${x(sCursor).toFixed(1)}" y="${padT + innerH + 18}" font-family="Inter, sans-serif" font-size="10" fill="#9BAE9F">${escapeHtml(String(season))}</text>`;
     sCursor = end + 1;
   }
 

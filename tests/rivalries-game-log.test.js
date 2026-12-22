@@ -106,7 +106,7 @@ test("top card: your own name reads YOU, everyone else is four letters, and the 
   const c = page(fakeStats([raw("u1", "u2", 130, 100, 2023, 5)]));
   c.renderRivalry("u1", "u2");
   const hero = html(c, "riv-hero");
-  assert.ok(hero.includes('<span>YOU</span> <span class="riv-vs">vs</span> <span>HMAR</span>'));
+  assert.ok(/<span>YOU<\/span> <span class="riv-vs">vs<\/span> <span class="av av-lg" data-av="hmart92"[^>]*>H<\/span><span>HMAR<\/span>/.test(hero));
   assert.ok(hero.includes('id="riv-this"'));
   assert.ok(hero.includes('<span class="riv-record">1-0</span>'));
   const model = runInLoadedContext(c, 'rivalryModel("u1", "u2")');

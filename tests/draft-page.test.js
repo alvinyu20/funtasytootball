@@ -254,7 +254,7 @@ test("overview of a season being played is the draft so far: round 1, points, ho
   assert.ok(html.includes("<h2>Hot starts after round 3</h2>"));
   assert.ok(html.includes("<h2>Early picks who are hurt</h2>"));
   assert.ok(html.includes(">310<"), "alvin's points");
-  assert.ok(html.includes('<span class="dr-you">YOU</span>'));
+  assert.ok(html.includes('<span class="dr-you">You</span>'));
   assert.ok(!html.includes("Draft board"), "no board without grades");
   // without injury data the hurt list and the injury column are left out
   c.__S2__ = stats({ 2026: D2026 }, { ...META, 2026: { ...META[2026], injuryKnown: false } });

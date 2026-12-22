@@ -50,7 +50,7 @@ test("yourHistoryHtml: no team picked is one button that opens the picker; a pic
   assert.match(none, /data-myteam-open/);
   assert.ok(!/you-list/.test(none));
   const loading = html(ctx, `return yourHistoryHtml(null, "alice", true)`);
-  assert.match(loading, /YOU · alice/);
+  assert.match(loading, /You · alice/);
   assert.match(loading, /Loading/);
 });
 
@@ -120,20 +120,20 @@ test("trophyRoomHtml: a champion card says how the title was won — title numbe
   const ctx = setup();
   const out = html(ctx, `return trophyRoomHtml(HistoryData.trophyCards(ledger))`);
   const card2020 = out.split("<a ").find((c) => c.includes('season.html#2020'));
-  assert.match(card2020, /tc-pill">REPEAT · TITLE 2</, "back-to-back after 2019");
+  assert.match(card2020, /tc-pill">Repeat · title 2</, "back-to-back after 2019");
   assert.match(card2020, /Record<\/span><b>2-1</);
   assert.match(card2020, /Seed<\/span><b>#2</);
   assert.match(card2020, /Beat<\/span><b data-no-mine>bob</);
-  assert.match(card2020, /tc-badge">A</);
+  assert.match(card2020, /class="av av-lg tc-badge" data-av="alice" aria-hidden="true">A</);
   assert.match(card2020, /tc-team">Team Alice</);
 });
 
-test("trophyRoomHtml: a first title is just 'TITLE 1', and the team line stays (blank) so cards in a row still line up", () => {
+test("trophyRoomHtml: a first title is just 'Title 1', and the team line stays (blank) so cards in a row still line up", () => {
   const ctx = setup();
   ctx.__chain[1].bracket[0] = { r: 3, m: 7, p: 1, t1: 2, t2: 1, w: 2, l: 1 }; // bob wins 2021
   const out = html(ctx, `return trophyRoomHtml(HistoryData.trophyCards(ledger))`);
   const bob = out.split("<a ").find((c) => c.includes("season.html#2021"));
-  assert.match(bob, /tc-pill">TITLE 1</);
+  assert.match(bob, /tc-pill">Title 1</);
   assert.match(bob, /tc-team">&nbsp;</);
 });
 
@@ -144,11 +144,11 @@ test("trophyRoomHtml: the ESPN years carry no 'ESPN era' label or any other sour
   assert.ok(out.includes("season.html#2019"), "but the 2019 card is there");
 });
 
-test("trophyRoomHtml: the season in progress is a dashed LIVE card with TBD for what is not known yet — no week, leader or record line", () => {
+test("trophyRoomHtml: the season in progress is a dashed Live card with TBD for what is not known yet — no week, leader or record line", () => {
   const ctx = setup();
   const out = html(ctx, `return trophyRoomHtml(HistoryData.trophyCards(ledger))`);
   const live = out.split("<a ").find((c) => c.includes("trophy-card live"));
-  assert.match(live, /tc-pill">LIVE</);
+  assert.match(live, /tc-pill">Live</);
   assert.match(live, /tc-badge">\?</);
   assert.match(live, /tc-name">In progress</);
   assert.strictEqual(count(live, /<b>TBD<\/b>/g), 3);
@@ -333,11 +333,11 @@ test("careerListHtml: no playoff games or no finished seasons shows a dash and a
   assert.match(newbie, /cr-line2">0\/0 playoffs · – · 0-2</);
 });
 
-test("careerListHtml: FORMER and NEW tags come from the newest season on record", () => {
+test("careerListHtml: Former and New tags come from the newest season on record", () => {
   const ctx = setup();
   const out = html(ctx, `return careerListHtml(data, ${ui()})`);
-  assert.match(out.split("<li ").find((r) => r.includes('data-username="gone"')), /<span class="tag">FORMER<\/span>/);
-  assert.match(out.split("<li ").find((r) => r.includes('data-username="newbie"')), /<span class="tag">NEW 2022<\/span>/);
+  assert.match(out.split("<li ").find((r) => r.includes('data-username="gone"')), /<span class="tag">Former<\/span>/);
+  assert.match(out.split("<li ").find((r) => r.includes('data-username="newbie"')), /<span class="tag">New 2022<\/span>/);
   assert.ok(!/class="tag"/.test(out.split("<li ").find((r) => r.includes('data-username="alice"'))));
 });
 
@@ -486,7 +486,7 @@ test("renderHistory: the quick sections fill from the season chain alone, and th
   await renderPage(ctx);
   const el = (id) => ctx.document.getElementById(id);
   assert.strictEqual(el("sb-title").textContent, "Trophy Case");
-  assert.strictEqual(el("sb-eyebrow").textContent, "ALL-TIME");
+  assert.strictEqual(el("sb-eyebrow").textContent, "All-time");
   assert.strictEqual(el("sb-sub").textContent, "4 seasons on record");
   assert.match(el("hist-tiles").innerHTML, /hist-tile/);
   assert.match(el("titles-bar").innerHTML, /tb-seg/);
@@ -511,7 +511,7 @@ test("renderHistory: your team gets its card filled in once the full history is 
   const ctx = setup();
   await renderPage(ctx, "alice");
   const you = ctx.document.getElementById("hist-you").innerHTML;
-  assert.match(you, /YOU · alice/);
+  assert.match(you, /You · alice/);
   assert.match(you, /you-row/);
   const none = setup();
   await renderPage(none);

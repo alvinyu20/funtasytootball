@@ -69,7 +69,7 @@ function formatGeneratedAt(iso) {
 // rank last week.
 function deltaBadge(row, lastWeekRanks) {
   if (!lastWeekRanks || lastWeekRanks[row.teamName] == null) {
-    return `<span class="muted-inline">NEW</span>`;
+    return `<span class="muted-inline">New</span>`;
   }
   const diff = lastWeekRanks[row.teamName] - row.powerRank; // positive = moved up (rank number decreased)
   if (diff > 0) return `<span class="luck-positive">▲${formatRank(diff)}</span>`;
@@ -124,7 +124,7 @@ function ppgBarWidth(ppg, span) {
 
 function powerNameHtml(row, lastWeekRanks) {
   const move = deltaBadge(row, lastWeekRanks);
-  return `<span class="pr-name"><span class="pr-name-text" data-username="${escapeHtml(row.username || row.teamName)}">${escapeHtml(row.teamName)}</span>${move ? `<span class="pr-move">${move}</span>` : ""}</span>`;
+  return `<span class="pr-name">${avatarHtml(row.username || row.teamName)}<span class="pr-name-text" data-username="${escapeHtml(row.username || row.teamName)}">${escapeHtml(row.teamName)}</span>${move ? `<span class="pr-move">${move}</span>` : ""}</span>`;
 }
 
 function rosText(row) {
@@ -298,7 +298,7 @@ function renderOddsTable(snapshot) {
         const title = pct == null ? "" : ` title="${escapeHtml(r.teamName)} · ${ordinal(i + 1)} place · ${trimPct(pct)}%"`;
         return `<td class="odds-cell ${shade}${i === bestIdx ? " best" : ""}${edgeClass(i + 1)}"${title}>${pct == null ? "—" : oddsLabel(pct)}</td>`;
       }).join("");
-      return `<tr><td class="pr-odds-team"><span class="pr-name"><span class="pr-name-text" data-username="${escapeHtml(r.username || r.teamName)}">${escapeHtml(r.teamName)}</span></span></td>${cells}<td class="pr-odds-exp">${exp == null ? "—" : exp.toFixed(1)}</td><td class="pr-odds-playoffs">${num1(r.playoffPct)}%</td></tr>`;
+      return `<tr><td class="pr-odds-team"><span class="pr-name">${avatarHtml(r.username || r.teamName)}<span class="pr-name-text" data-username="${escapeHtml(r.username || r.teamName)}">${escapeHtml(r.teamName)}</span></span></td>${cells}<td class="pr-odds-exp">${exp == null ? "—" : exp.toFixed(1)}</td><td class="pr-odds-playoffs">${num1(r.playoffPct)}%</td></tr>`;
     })
     .join("");
 
@@ -367,7 +367,7 @@ function renderTitleOdds(snapshot, chip) {
       (r, i) => `
       <tr class="pr-title-row" data-username="${escapeHtml(r.username || r.teamName)}">
         <td class="rank" data-label="#">${i + 1}</td>
-        <td class="team-cell" data-label="Team"><span class="pr-name-text" data-username="${escapeHtml(r.username || r.teamName)}">${escapeHtml(r.teamName)}</span></td>
+        <td class="team-cell" data-label="Team">${avatarHtml(r.username || r.teamName)}<span class="pr-name-text" data-username="${escapeHtml(r.username || r.teamName)}">${escapeHtml(r.teamName)}</span></td>
         <td class="pr-title-cell" data-label="Title"><span class="pr-title-pct">${titleLabel(r.titlePct)}</span><span class="pr-title-bar" aria-hidden="true"><i style="width:${Math.max(r.titlePct > 0 ? 2 : 0, (100 * r.titlePct) / top).toFixed(1)}%"></i></span></td>
         <td data-label="Playoffs">${num1(r.playoffPct)}%</td>
         ${byeTeams ? `<td data-label="Bye">${r.byePct == null ? "\u2014" : num1(r.byePct) + "%"}</td>` : ""}
@@ -459,10 +459,11 @@ function renderMvpRace(extras, snapshot, chip) {
 
 function renderContent(snapshot, lastWeekRanks, nflWeek, extras) {
   const chip = snapshotChip(snapshot, nflWeek);
-  const season = snapshot.season != null && snapshot.week != null ? `<span class="pr-season-tag">${escapeHtml(snapshot.season)} · After Week ${escapeHtml(snapshot.week)}</span>` : "";
+  // The page header right above already shows this title, so here it is for screen readers only.
+  const season = snapshot.season != null && snapshot.week != null ? `${escapeHtml(snapshot.season)} · After Week ${escapeHtml(snapshot.week)}` : "";
   return `
     <div class="wrap"><div class="panel">
-      <div class="panel-head"><h2>Power Rankings${season}</h2>${chip}</div>
+      <div class="panel-head panel-head-chip"><h2 class="visually-hidden">Power Rankings, ${season}</h2>${chip}</div>
       ${renderPowerTable(snapshot, lastWeekRanks)}
       <p class="heatmap-note">Weighted composite of record, Ovr (all-play) record, scoring average, simulated playoff odds, and ROS rank. Lower PR Score is better. Luck is actual win % minus Ovr win %.</p>
     </div></div>

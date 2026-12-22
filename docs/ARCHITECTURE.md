@@ -9,7 +9,7 @@ Purpose: where everything lives and what feeds what, so an agent can open the ri
 - `fetchJsonSafe` (in `js/utils.js`) fetches `data/` files with `cache: "no-cache"`; JS/CSS URLs carry a content hash (`npm run stamp`). Player directory is cached in `localStorage` up to a week, a live-fetched finished season up to a day.
 
 ## Pages and their scripts (load order)
-Every page first loads `nav.js config.js utils.js my-team.js sleeper-api.js`, then:
+Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.js`, then:
 
 | Page | Then loads | Extra CSS |
 |---|---|---|
@@ -29,7 +29,7 @@ All pages use `css/styles.css` (theme variables in `:root`). Nav links are ident
 ## js/ modules
 - `config.js` — LEAGUE_ID (current season only; older seasons found through `previous_league_id`), every `data/` path, LAST_FANTASY_WEEK.
 - `utils.js` — HTML escaping, formatting (`luckBadge`, `num1`, `signed1`), `fetchJsonSafe`, `freshnessChipHtml`, heat colors, player photo helpers.
-- `nav.js` — hamburger drawer. `my-team.js` — "My team" picker saved in localStorage; highlights that manager everywhere.
+- `nav.js` — drop-downs in the wide top bar; below 1000px the same links as a sheet opened from the tab bar's More button. `ui.js` — swaps avatar letters for Sleeper pictures, removes loading placeholders (or turns them into "Not available right now" on an error), grows bars and counts numbers up once per panel, champion confetti. `my-team.js` — "My team" picker saved in localStorage; highlights that manager everywhere.
 - `sleeper-api.js` — all Sleeper requests, season chain, archive fallback, slim player directory.
 - `deep-history.js` — loads every season's weeks, lineups, transactions and drafts; computes career, season and league stats (`computeStats`, `completedThroughWeek`, `luckPercent`).
 - `metrics.js` — `Metrics.analyze` / `prepareSeason`: draft grades (`applyDraftGrades`), MVP and MVP race, Champion's Ace, wire value, trade verdicts, injury luck, steals/busts/cursed.

@@ -94,14 +94,14 @@ test("teamsControlsHtml: four sorts (the year-rank one named for the latest seas
   assert.ok(!/Compare/i.test(out), "no compare button");
 });
 
-test("teamsRankPillHtml: 'Nth in <year>' coloured by in or out of the playoff spots, plain 'Nth' in the table, NEW for a newcomer, nothing for a former manager", () => {
+test("teamsRankPillHtml: 'Nth in <year>' coloured by in or out of the playoff spots, plain 'Nth' in the table, New for a newcomer, nothing for a former manager", () => {
   const ctx = setup();
   assert.match(html(ctx, `return teamsRankPillHtml(C("alice"), 2022)`), /<span class="tm-rank in">2nd in 2022<\/span>/);
   assert.match(html(ctx, `return teamsRankPillHtml(C("bob"), 2022)`), /<span class="tm-rank out">3rd in 2022<\/span>/);
   assert.match(html(ctx, `return teamsRankPillHtml(C("alice"), 2022, true)`), /<span class="tm-rank in">2nd<\/span>/);
   const fresh = html(ctx, `return teamsRankPillHtml(C("newbie"), 2022)`);
-  assert.match(fresh, /<span class="tm-rank out">5th<span class="tm-dot"> · <\/span><span class="tm-new">NEW<\/span><\/span>/);
-  assert.strictEqual(fresh.replace(/<[^>]*>/g, ""), "5th · NEW", "read as text it is still '5th · NEW'");
+  assert.match(fresh, /<span class="tm-rank out">5th<span class="tm-dot"> · <\/span><span class="tm-new">New<\/span><\/span>/);
+  assert.strictEqual(fresh.replace(/<[^>]*>/g, ""), "5th · New", "read as text it is still '5th · New'");
   assert.strictEqual(html(ctx, `return teamsRankPillHtml(C("gone"), 2022)`), "");
 });
 
@@ -129,13 +129,13 @@ test("teamsRecordHtml: record, a bar with the .500 tick, and the win rate; dashe
   assert.match(html(ctx, `return teamsRecordHtml({ games: 0 })`), /<em>–<\/em>.*<b>–<\/b>/);
 });
 
-test("teamsTitlesHtml / tmRingsHtml: '3 TITLES' with a ring each, singular for one, 'NO TITLES YET', and ×N past six", () => {
+test("teamsTitlesHtml / tmRingsHtml: '3 titles' with a ring each, singular for one, 'No titles yet', and ×N past six", () => {
   const ctx = setup();
   const three = html(ctx, `return teamsTitlesHtml(C("alice"))`);
-  assert.match(three, /3 TITLES/);
+  assert.match(three, /3 titles/);
   assert.strictEqual(count(three, /<svg class="ring-icon"/g), 3);
-  assert.match(html(ctx, `return teamsTitlesHtml({ titles: 1 })`), /1 TITLE<span/);
-  assert.match(html(ctx, `return teamsTitlesHtml(C("bob"))`), /class="tm-titles none">NO TITLES YET</);
+  assert.match(html(ctx, `return teamsTitlesHtml({ titles: 1 })`), /1 title<span/);
+  assert.match(html(ctx, `return teamsTitlesHtml(C("bob"))`), /class="tm-titles none">No titles yet</);
   const many = html(ctx, `return tmRingsHtml(8)`);
   assert.strictEqual(count(many, /<svg/g), 6);
   assert.match(many, /<b>×8<\/b>/);
@@ -156,7 +156,7 @@ test("teamsCardHtml: links to the profile, carries the username for My Team, sho
   const ctx = setup();
   const card = html(ctx, `return teamsCardHtml(C("alice"), 2022)`);
   assert.match(card, /<a class="tm-card" href="#u1" data-username="alice">/);
-  assert.match(card, /<span class="tm-avatar" aria-hidden="true">A<\/span>/);
+  assert.match(card, /<span class="av av-md tm-avatar" data-av="alice" aria-hidden="true">A<\/span>/);
   assert.match(card, /<span class="tm-team">Team Alice<\/span>/);
   assert.match(html(ctx, `return teamsCardHtml(C("bob"), 2022)`), /<span class="tm-team">&nbsp;<\/span>/);
   const odd = html(ctx, `return teamsCardHtml(Object.assign({}, C("alice"), { name: '<i>x</i>', teamName: 'A&B', userId: 'u 1' }), 2022)`);
@@ -170,10 +170,10 @@ test("teamsFormerCardHtml: seasons played and the record; a titles line only whe
   const ctx = setup();
   const gone = html(ctx, `return teamsFormerCardHtml(C("gone"))`);
   assert.match(gone, /class="tm-card former" href="#u6" data-username="gone"/);
-  assert.match(gone, /1 SEASON/);
+  assert.match(gone, /1 season/);
   assert.match(gone, /<em>0-3<\/em>/);
   assert.ok(!/tm-titles/.test(gone));
-  assert.match(html(ctx, `return teamsFormerCardHtml(Object.assign({}, C("gone"), { titles: 2, seasons: 4 }))`), /4 SEASONS[\s\S]*2 TITLES/);
+  assert.match(html(ctx, `return teamsFormerCardHtml(Object.assign({}, C("gone"), { titles: 2, seasons: 4 }))`), /4 seasons[\s\S]*2 titles/);
 });
 
 test("teamsIndexHtml (cards): active managers in the chosen order, former managers under their own label, an empty league says so", () => {
@@ -181,12 +181,12 @@ test("teamsIndexHtml (cards): active managers in the chosen order, former manage
   const names = (out) => [...out.matchAll(/class="tm-card(?: former)?" href="#\w+" data-username="(\w+)"/g)].map((m) => m[1]);
   const byTitles = html(ctx, `return teamsIndexHtml(TEAMS.cards, { sort: "titles", view: "cards" }, 2022)`);
   assert.deepStrictEqual(names(byTitles), ["alice", "bob", "cara", "dan", "newbie", "gone"]);
-  assert.match(byTitles, /FORMER MANAGERS[\s\S]*data-username="gone"/);
-  assert.ok(byTitles.indexOf("FORMER MANAGERS") > byTitles.indexOf('data-username="newbie"'), "former managers come last");
+  assert.match(byTitles, /Former managers[\s\S]*data-username="gone"/);
+  assert.ok(byTitles.indexOf("Former managers") > byTitles.indexOf('data-username="newbie"'), "former managers come last");
   const byRank = html(ctx, `return teamsIndexHtml(TEAMS.cards, { sort: "rank", view: "cards" }, 2022)`);
   assert.deepStrictEqual(names(byRank), ["dan", "alice", "bob", "cara", "newbie", "gone"], "dan is 1st in 2022");
   const noFormer = html(ctx, `return teamsIndexHtml(TEAMS.cards.filter((c) => !c.former), { sort: "titles", view: "cards" }, 2022)`);
-  assert.ok(!/FORMER MANAGERS/.test(noFormer));
+  assert.ok(!/Former managers/.test(noFormer));
   assert.match(html(ctx, `return teamsIndexHtml([], { sort: "titles", view: "cards" }, 2022)`), /No managers yet/);
 });
 
@@ -195,7 +195,7 @@ test("teamsIndexHtml (table): a row per manager with the year's rank, titles, re
   const out = html(ctx, `return teamsIndexHtml(TEAMS.cards, { sort: "titles", view: "table" }, 2022)`);
   assert.match(out, /<th class="tm-t-rank">2022<\/th>/);
   assert.strictEqual(count(out, /<tr class="tm-trow/g), 6);
-  assert.match(out, /<tr class="tm-t-group"><td colspan="9">FORMER MANAGERS/);
+  assert.match(out, /<tr class="tm-t-group"><td colspan="9">Former managers/);
   const alice = out.match(/<tr class="tm-trow" data-username="alice">[\s\S]*?<\/tr>/)[0];
   assert.match(alice, /href="#u1">alice</);
   assert.match(alice, /<small>Team Alice<\/small>/);
@@ -206,7 +206,7 @@ test("teamsIndexHtml (table): a row per manager with the year's rank, titles, re
   assert.match(alice, /tm-t-po">3 of 3</);
   assert.match(alice, /tm-t-avg">1.7</);
   const newbie = out.match(/<tr class="tm-trow" data-username="newbie">[\s\S]*?<\/tr>/)[0];
-  assert.match(newbie, /tm-rank out">5th<span class="tm-dot">/, "a newcomer's NEW can stack under the place on a phone");
+  assert.match(newbie, /tm-rank out">5th<span class="tm-dot">/, "a newcomer's New can stack under the place on a phone");
   assert.match(newbie, /tm-t-po">–</, "no completed seasons yet");
   assert.match(newbie, /tm-t-avg">–</);
   assert.match(newbie, /medal gold none">–</);
@@ -370,18 +370,18 @@ test("teamsSeasonsHtml: no seasons says so", () => {
 
 // ---- Head to Head -----------------------------------------------------------------------------------
 
-test("teamsH2hHtml: opponents best win rate first, BEST and WORST flagged, small samples grouped below, playoff-only opponents last", () => {
+test("teamsH2hHtml: opponents best win rate first, Best and Worst flagged, small samples grouped below, playoff-only opponents last", () => {
   const ctx = setup();
   const out = html(ctx, `return teamsH2hHtml(M("alice"))`);
   assert.deepStrictEqual(
     [...out.matchAll(/<li class="tm-h2h-row(?: small| only)?"(?: data-username="([^"]*)")?/g)].map((m) => m[1] || "(group)"),
     ["erin", "bob", "cara", "dan", "gone", "newbie", "(group)"]
   );
-  assert.match(out, /href="#u7">erin<\/a><span class="tm-flag best">BEST<\/span>/);
-  assert.match(out, /href="#u3">cara<\/a><span class="tm-flag worst">WORST<\/span>/);
+  assert.match(out, /href="#u7">erin<\/a><span class="tm-flag best">Best<\/span>/);
+  assert.match(out, /href="#u3">cara<\/a><span class="tm-flag worst">Worst<\/span>/);
   assert.strictEqual(count(out, /tm-flag/g), 2);
-  assert.match(out, /UNDER 5 GAMES · TOO SMALL TO RANK/);
-  assert.ok(out.indexOf("UNDER 5 GAMES") < out.indexOf('data-username="dan"') && out.indexOf('data-username="dan"') < out.indexOf("PLAYOFFS ONLY"));
+  assert.match(out, /Under 5 games · too small to rank/);
+  assert.ok(out.indexOf("Under 5 games") < out.indexOf('data-username="dan"') && out.indexOf('data-username="dan"') < out.indexOf("Playoffs only"));
   assert.strictEqual(count(out, /tm-h2h-row small/g), 3);
   assert.match(out, /<span class="tm-opp-name">Chris, Liam<\/span>[\s\S]*<span class="tm-only-note">One playoff win over each<\/span>[\s\S]*<span class="tm-po up">2-0<\/span>/);
 });

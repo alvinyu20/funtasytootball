@@ -226,7 +226,7 @@ test("Power Rankings preview: preseason is a plain list of who is ranked where; 
   run(ctx, `renderPowerRankingsSnapshot({ preseason: true, rows: [{ rank: 1, username: "a", teamName: "A" }, { rank: 2, username: "b", teamName: "B" }] }, null)`);
   const el = html(ctx, "power-rankings-snapshot");
   assert.strictEqual((el.match(/pr-mini-row pre/g) || []).length, 2);
-  assert.ok(el.includes("PRESEASON") && el.includes('data-username="a"'));
+  assert.ok(el.includes("Preseason") && el.includes('data-username="a"'));
   const many = Array.from({ length: 9 }, (_, i) => ({ rank: i + 1, username: "u" + i, teamName: "T" + i }));
   run(ctx, `renderPowerRankingsSnapshot({ preseason: true, rows: ${JSON.stringify(many)} }, null)`);
   assert.strictEqual((html(ctx, "power-rankings-snapshot").match(/pr-mini-row pre/g) || []).length, 5, "the preseason preview is the top five too");

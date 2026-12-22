@@ -105,7 +105,7 @@ function getSelectedSeasonEntry() {
 
 function renderPicker(selectedKey) {
   const picker = document.getElementById("season-picker");
-  const totalPill = `<a class="season-pill ${selectedKey === "total" ? "active" : ""}" href="#total">TOTAL</a>`;
+  const totalPill = `<a class="season-pill ${selectedKey === "total" ? "active" : ""}" href="#total">Total</a>`;
 
   const sleeperYears = SEASON_CHAIN.map((s) => String(s.league.season));
   const manualYears = ((MANUAL_HISTORY && MANUAL_HISTORY.seasons) || []).map((s) => String(s.year));
@@ -391,7 +391,7 @@ function standingsTableHtml(rows, opts = {}) {
       return `
       <tr class="sn-st-row${i === cut - 1 ? " sn-cut" : ""}${inPlayoffs ? " sn-in" : ""}" data-sn-toggle>
         <td class="sn-c-rank">${r.rank}</td>
-        <td class="sn-c-team"><span class="sn-team"><span class="sn-team-name" data-username="${escapeHtml(r.username || r.name)}">${escapeHtml(r.name)}</span>${titles}${finishBadge(r.finish)}</span></td>
+        <td class="sn-c-team"><span class="sn-team">${avatarHtml(r.username || r.name)}<span class="sn-team-name" data-username="${escapeHtml(r.username || r.name)}">${escapeHtml(r.name)}</span>${titles}${finishBadge(r.finish)}</span></td>
         <td class="sn-num sn-strong">${escapeHtml(r.record)}</td>
         <td class="sn-num">${fmt1(r.pf)}</td>
         <td class="sn-num sn-opt sn-dim">${fmt1(r.pa)}</td>

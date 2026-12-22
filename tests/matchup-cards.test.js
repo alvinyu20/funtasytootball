@@ -164,8 +164,8 @@ test("matchup card (final): W +margin on the winner, L on the loser, scores to o
   assert.ok(html.startsWith("\n      <details class=\"mu-card status-final\""), html.slice(0, 80));
   assert.ok(html.includes("W +22.0") && html.includes("result-win") && html.includes(">L<"));
   assert.ok(html.includes(">120.0<") && html.includes(">98.0<"));
-  assert.ok(/mu-side winner">\s*<span class="mu-name" data-username="alvin"/.test(html), "the winner's side is flagged for styling");
-  assert.strictEqual((html.match(/jspar279879/g) || []).length, 3, "the name, its data-username and data-users: not repeated as a subtitle");
+  assert.ok(/mu-side winner">\s*<span class="av av-md" data-av="alvin"[^>]*>A<\/span>\s*<span class="mu-name" data-username="alvin"/.test(html), "the winner's side is flagged for styling");
+  assert.strictEqual((html.match(/jspar279879/g) || []).length, 4, "the name, its data-username, its avatar and data-users: not repeated as a subtitle");
   assert.ok(!html.includes('class="mu-user">jspar279879'));
   assert.ok(html.includes('class="mu-user">alvin'), "a different username is shown under the team name");
   assert.ok(html.includes('id="mu-cur-1-2"') && html.includes('data-users="alvin|jspar279879"') && html.includes('data-order="0"'));
@@ -243,7 +243,7 @@ test("Featured Matchup: finished games read as finished (W/L tags, the winner fl
   const html = featured(c, "final", 130.5, 101.25);
   assert.ok(html.includes("mu-featured status-final") && html.includes("W +29.3"), "margin shown on the winner");
   assert.ok(html.includes(">4-1<") && html.includes(">3-2-1<"), "records are in the comparison");
-  assert.ok(/mu-side mu-fside winner">\s*<div class="mu-fname mu-name" data-username="alvin"/.test(html));
+  assert.ok(/mu-side mu-fside winner">\s*<span class="av av-lg" data-av="alvin"[^>]*>A<\/span>\s*<div class="mu-fname mu-name" data-username="alvin"/.test(html));
   assert.ok(html.includes("mu-fhead") && html.includes("mu-compare") && html.includes(">130.5<") && html.includes(">101.3<"));
 });
 
