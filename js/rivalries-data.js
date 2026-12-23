@@ -31,39 +31,6 @@ const RivalriesData = (function () {
 
   // ---- short names ---------------------------------------------------------------
 
-  /*
-    Four letters for the chips, the map and the lists: the first four letters of the
-    username (JoeSifBoreDough is JOES, hmart92 is HMAR), except a CamelCase name made of
-    exactly three words, which is its initials (YuWillLose is YWL). Two names that would
-    land on the same letters get longer until they differ. Returns { username: "ABBR" }.
-  */
-  function baseAbbr(name) {
-    const letters = String(name || "").replace(/[^A-Za-z]/g, "");
-    const words = letters.match(/[A-Z][a-z]*|[a-z]+/g) || [];
-    if (words.length === 3) return words.map((w) => w[0]).join("").toUpperCase();
-    return letters.slice(0, 4).toUpperCase() || "?";
-  }
-
-  function abbreviations(names) {
-    const list = [...new Set((names || []).filter(Boolean))];
-    const out = {};
-    list.forEach((n) => (out[n] = baseAbbr(n)));
-    const groups = {};
-    list.forEach((n) => (groups[out[n]] = groups[out[n]] || []).push(n));
-    Object.values(groups).forEach((group) => {
-      if (group.length < 2) return;
-      for (let len = 5; len <= 12; len++) {
-        const tried = group.map((n) => String(n).replace(/[^A-Za-z]/g, "").slice(0, len).toUpperCase());
-        if (new Set(tried).size === group.length) {
-          group.forEach((n, i) => (out[n] = tried[i]));
-          return;
-        }
-      }
-      group.forEach((n, i) => (out[n] = out[n] + (i + 1))); // the same letters all the way down: number them
-    });
-    return out;
-  }
-
   // ---- win-rate colors -------------------------------------------------------------
 
   /*
@@ -477,7 +444,6 @@ const RivalriesData = (function () {
     MIN_RECORD_MEETINGS,
     MIN_STREAK,
     pairKey,
-    abbreviations,
     bandOf,
     gamesBetween,
     summarize,

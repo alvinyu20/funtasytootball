@@ -25,35 +25,6 @@ function withGlobals(c, vars) {
   return c;
 }
 
-test("abbreviations: four letters, a three-word CamelCase name is its initials, digits are ignored", () => {
-  const c = setup();
-  c.__N__ = ["yulovesyou", "YuWillLose", "JoeSifBoreDough", "hmart92", "LyDaniel", "jspar279879", "caityb", "Pathieu"];
-  const a = json(c, "RivalriesData.abbreviations(__N__)");
-  assert.strictEqual(a.yulovesyou, "YULO");
-  assert.strictEqual(a.YuWillLose, "YWL");
-  assert.strictEqual(a.JoeSifBoreDough, "JOES");
-  assert.strictEqual(a.hmart92, "HMAR");
-  assert.strictEqual(a.LyDaniel, "LYDA");
-  assert.strictEqual(a.jspar279879, "JSPA");
-  assert.strictEqual(a.caityb, "CAIT");
-  assert.strictEqual(a.Pathieu, "PATH");
-});
-
-test("abbreviations: two names that start the same get longer until they differ, and the answer never depends on order", () => {
-  const c = setup();
-  c.__N__ = ["mayshisha", "maysonly", "solo"];
-  const a = json(c, "RivalriesData.abbreviations(__N__)");
-  assert.notStrictEqual(a.mayshisha, a.maysonly);
-  assert.strictEqual(a.solo, "SOLO");
-  assert.ok(a.mayshisha.startsWith("MAYS") && a.maysonly.startsWith("MAYS"));
-  c.__N__ = ["solo", "maysonly", "mayshisha"];
-  assert.deepStrictEqual(json(c, "RivalriesData.abbreviations(__N__)"), a);
-  // identical letters all the way down still end up different
-  c.__N__ = ["abc1", "abc2"];
-  const same = json(c, "RivalriesData.abbreviations(__N__)");
-  assert.notStrictEqual(same.abc1, same.abc2);
-});
-
 test("bandOf: the five bands go by the rounded whole percent, so a printed 55% is colored as 55%", () => {
   const c = setup();
   const band = (p) => runInLoadedContext(c, `RivalriesData.bandOf(${p})`);

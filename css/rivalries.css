@@ -286,10 +286,6 @@ body.riv-sheet-open { overflow: hidden; }
   .riv-all { display: inline-block; }
 }
 
-/* ---- the map's column heads: a face, and the name reading upward ---- */
-.riv-map thead th { vertical-align: bottom; }
-.riv-map thead th .av { display: flex; margin: 6px auto 0; }
-.rm-ab { display: block; width: fit-content; margin: 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); }
 @media (max-width: 720px) {
   table.riv-map.fold tr.open > td:not(.fold-keep) { flex-basis: calc((100% - 12px) / 3); }
   table.riv-map.fold tr.open > td.rm-self { display: none; }

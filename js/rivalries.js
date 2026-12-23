@@ -303,7 +303,7 @@ function careerHtml(model) {
 function mapHtml() {
   const map = RivalriesData.leagueMap(RIV.pairGameLog, RIV.managers, { currentIds: RIV.currentIds, meId: RIV.meId, includePast: RIV.includePast });
   const head = map.cols
-    .map((c) => `<th class="rm-col${c.id === RIV.b ? " sel" : ""}${c.isMe ? " me" : ""}${c.past ? " past" : ""}" scope="col" data-name="${esc(c.name)}"><span class="rm-ab">${esc(c.name)}</span>${avatarHtml(c.name)}</th>`)
+    .map((c) => `<th class="rm-col${c.id === RIV.b ? " sel" : ""}${c.isMe ? " me" : ""}${c.past ? " past" : ""}" scope="col" data-name="${esc(c.name)}"><span class="name-up">${esc(c.name)}</span>${avatarHtml(c.name)}</th>`)
     .join("");
   const body = map.rows
     .map((row) => {

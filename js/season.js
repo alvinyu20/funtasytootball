@@ -526,7 +526,7 @@ function seasonGridHtml(grid) {
     .join("");
   const foot = `
       <tr class="sn-g-foot"><th scope="row">League avg</th>${grid.weeks.map((w) => `<td>${Math.round(w.avg)}</td>`).join("")}${po.length ? `<td class="sn-g-gap"></td>${po.map(() => "<td></td>").join("")}` : ""}<td></td><td></td></tr>
-      <tr class="sn-g-foot sn-g-foot-top"><th scope="row">Top scorer</th>${grid.weeks.map((w) => `<td title="${escapeHtml(w.topName)}">${escapeHtml(w.topTag)}</td>`).join("")}${po.length ? `<td class="sn-g-gap"></td>${po.map(() => "<td></td>").join("")}` : ""}<td></td><td></td></tr>`;
+      <tr class="sn-g-foot sn-g-foot-top"><th scope="row">Top scorer</th>${grid.weeks.map((w) => `<td><span class="name-up">${escapeHtml(w.topName)}</span></td>`).join("")}${po.length ? `<td class="sn-g-gap"></td>${po.map(() => "<td></td>").join("")}` : ""}<td></td><td></td></tr>`;
 
   const t = grid.tiles;
   const tiles = [

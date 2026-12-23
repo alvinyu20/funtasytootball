@@ -8,7 +8,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { loadSiteModules, runInLoadedContext } = require("./helpers/site-env.js");
 
-const setup = () => loadSiteModules(["utils.js", "sleeper-api.js", "deep-history.js", "rivalries-data.js", "draft-data.js"]);
+const setup = () => loadSiteModules(["utils.js", "sleeper-api.js", "deep-history.js", "draft-data.js"]);
 const json = (c, code) => JSON.parse(runInLoadedContext(c, `JSON.stringify(${code})`));
 
 const { pick, stats, D2024, D2025, D2026, META, league, draftOf } = require("./helpers/draft-fixture.js");
@@ -253,13 +253,6 @@ test("opts.complete overrides what the data says about whether the season is ove
   assert.strictEqual(json(c, "DraftData.buildDraft(__S__, 2026, { complete: true }).graded"), true);
   assert.strictEqual(json(c, "DraftData.buildDraft(__S__, 2024, { complete: false }).graded"), false);
   assert.strictEqual(json(c, "DraftData.buildDraft(__S__, 2024, { complete: false }).picks.every(p => p.grade === null && p.value === null && p.typical === null && p.vs === null)"), true, "a season treated as unfinished shows no grades even if the picks carry them");
-});
-
-test("teamLabel: YOU for the viewer's own team, otherwise the short name", () => {
-  const c = draftOf(setup(), 2024);
-  assert.strictEqual(json(c, "DraftData.teamLabel(__D__, 'u2', 'u2')"), "YOU");
-  assert.strictEqual(json(c, "DraftData.teamLabel(__D__, 'u2', 'u1')"), json(c, "__D__.abbr['beth']"));
-  assert.strictEqual(json(c, "DraftData.teamLabel(__D__, 'nobody', null)"), "");
 });
 
 // ---- overview -----------------------------------------------------------------------------------------------

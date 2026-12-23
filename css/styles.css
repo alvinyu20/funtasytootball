@@ -4718,16 +4718,23 @@ main:has(~ nav.next) { padding-bottom: 0; }
   table.fold tr::before { content: ""; order: 1; flex: 0 0 100%; height: 0; }
   table.fold tr::after { content: ""; position: absolute; right: 8px; top: 20px; width: 8px; height: 8px; border: solid var(--chalk-dim); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.15s; }
   table.fold tr.open::after { top: 25px; transform: rotate(-135deg); }
-  table.fold tr > :is(td, th) { display: none; width: auto !important; min-width: 0; padding: 0 !important; text-align: center; background: none !important; border: 0; box-shadow: none !important; }
+  table.fold tr > :is(td, th) { display: none; width: auto !important; min-width: 0; padding: 0 !important; text-align: center; background: none !important; border: 0 !important; box-shadow: none !important; }
   table.fold tr > .fold-lead { order: -2; position: static; display: block; flex: 0 1 auto; max-width: none !important; overflow: hidden; text-align: left !important; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md) !important; letter-spacing: 0 !important; }
   table.fold tr > .fold-lead + .fold-keep, table.fold tr > .fold-lead:has(~ .fold-keep):not(:has(~ .fold-lead)) { margin-right: auto; }
   table.fold tr > .fold-keep { order: -1; display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; min-width: 56px; }
   table.fold tr.open > td:not(.fold-never, .fold-keep, .fold-lead) { order: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 calc((100% - 30px) / 6); margin-top: 8px; }
   table.fold-few tr.open > td:not(.fold-never, .fold-keep, .fold-lead) { flex: 1 0 auto; }
   table.fold tr > td[data-h]::before { content: attr(data-h); margin-bottom: 2px; font-family: var(--font-data); font-size: var(--fs-micro); font-weight: 400; line-height: 1.2; color: var(--chalk-dim); white-space: nowrap; }
+  table.fold tr > td.fold-none { display: none !important; }
+  table.fold .name-up { writing-mode: horizontal-tb; transform: none; }
   table.fold tr.mine { background: rgba(243, 242, 237, 0.062); box-shadow: inset 3px 0 0 var(--accent); }
   table.fold tr.open > td > :is(.sn-g, .sn-pr, .sn-odds, .sq) { width: 100%; }
 }
+
+/* ---- a manager over a narrow column: the name reads upward, the face under it ---- */
+.name-up { display: block; width: fit-content; margin: 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+th:has(> .name-up) { vertical-align: bottom; }
+.name-up + .av { display: flex; margin: 6px auto 0; }
 
 /* ---- a Record Book category starts with its records ---- */
 .rb-inside .scoreboard, .rb-inside .fresh-line { display: none; }

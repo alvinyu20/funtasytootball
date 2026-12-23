@@ -47,6 +47,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 ## Draft (`js/draft.js`, `js/draft-data.js`)
 - Six tabs, opening on Overview. Until the regular season ends there are no grades: points, hot starts and injuries instead.
 - Grades are `Metrics`' and are the same on Draft, Teams, Seasons and the Record Book. *Value* = points above a replacement player, *typical* = what nearby slots returned, *vs slot* = the gap (rounded on its own, so it can differ by 1).
+- Managers go by username, never initials: over the board's columns the name reads upward (`.name-up`).
 - S+ is the top half percent. Kickers and defenses are capped at B and never count as steals.
 - A sanity check if grading changes: average vs slot per year stays within about 5 of zero.
 

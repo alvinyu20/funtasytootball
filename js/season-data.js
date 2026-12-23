@@ -23,7 +23,6 @@ const SeasonData = (function () {
   const recordOf = (w, l, t) => `${w || 0}-${l || 0}${t ? "-" + t : ""}`;
   const playoffStartOf = (league) => (league && league.settings && league.settings.playoff_week_start) || null;
   // A short tag for a manager in a narrow cell: the first four letters, in capitals.
-  const abbr = (name) => String(name || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase() || "?";
 
   // ---- games -----------------------------------------------------------------------------------
 
@@ -222,7 +221,7 @@ const SeasonData = (function () {
     const mostTop = Math.max(...rows.map((r) => r.tops));
     const spreads = rows.filter((r) => r.spread != null).sort((a, b) => a.spread - b.spread);
     return {
-      weeks: weekInfo.map((wi) => ({ week: wi.week, avg: wi.avg, topTag: abbr(wi.topName), topName: wi.topName })),
+      weeks: weekInfo.map((wi) => ({ week: wi.week, avg: wi.avg, topName: wi.topName })),
       playoffCols: showPlayoffs ? po.cols.map((c) => ({ label: c.label, week: c.week })) : [],
       rows,
       complete,
@@ -723,7 +722,6 @@ const SeasonData = (function () {
   }
 
   return {
-    abbr,
     recordOf,
     teamGames,
     weekPoints,

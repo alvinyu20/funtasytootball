@@ -561,3 +561,7 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-grid-panel tfoot tr { color: var(--chalk-dim); }
   .fold .sn-c-chip, .fold .sn-g-res { font-size: var(--fs-sm); }
 }
+.sn-g-foot-top .name-up { padding-top: 6px; font-weight: 500; }
+@media (max-width: 720px) {
+  table.fold .sn-g-foot-top.open > td:not(.fold-never, .fold-keep, .fold-lead) { flex-basis: calc((100% - 12px) / 3); }
+}

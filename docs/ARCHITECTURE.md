@@ -17,7 +17,7 @@ Every page first loads `nav.js config.js photo-ids.js utils.js my-team.js ui.js 
 | `history.html` | deep-history, manual-history, history-data, history | |
 | `teams.html` | deep-history, metrics, manual-history, history-data, teams-data, teams | |
 | `season.html` Seasons | deep-history, metrics, charts, animations, manual-history, history-data, season-data, season | `css/season.css` |
-| `draft.html` | deep-history, metrics, rivalries-data, draft-data, draft | `css/draft.css` |
+| `draft.html` | deep-history, metrics, draft-data, draft | `css/draft.css` |
 | `power-rankings.html` | share, power-rankings | |
 | `trades.html` | deep-history, metrics, trades | |
 | `rivalries.html` | deep-history, manual-history, history-data, rivalries-data, rivalries | `css/rivalries.css` |

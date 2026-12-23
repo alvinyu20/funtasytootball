@@ -112,9 +112,9 @@ const MyTeam = (function () {
   // ---- the highlight ------------------------------------------------------
   function markRowFor(el) {
     if (!el || !el.closest || el.closest(SKIP_SELECTOR)) return;
-    const headCell = el.closest("thead th");
+    const headCell = el.closest("thead th, .name-up");
     if (headCell) {
-      // A name used as a column header: tint the name, not the whole header row.
+      // A name used over or under a column: tint the name, not the whole header row.
       headCell.classList.add("mine-name");
       return;
     }

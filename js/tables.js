@@ -36,6 +36,7 @@ const SiteTables = (function () {
       [...row.children].forEach((cell, i) => {
         if (i < lead) return cell.classList.add("fold-lead");
         if (names[i]) cell.setAttribute("data-h", names[i]);
+        if (!cell.textContent.trim() && row.parentElement.tagName === "TFOOT") cell.classList.add("fold-none"); // no average of an average
         if (keep.includes(i)) cell.classList.add("fold-keep");
         else if (!names[i] && !cell.textContent.trim()) cell.classList.add("fold-never");
       });
@@ -102,6 +103,7 @@ const SiteTables = (function () {
     const found = new Set();
     main.querySelectorAll(".mine").forEach((mine) => {
       const row = mine.matches("summary") ? mine.parentElement : mine;
+      if (row.closest(".dr-table")) return; // it has "My picks"
       if (row.matches(ROWS) && rowsOf(row.parentElement).length >= LONG) found.add(row.parentElement);
     });
     main.querySelectorAll("[data-just]").forEach((button) => {

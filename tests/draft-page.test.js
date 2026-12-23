@@ -11,7 +11,7 @@ const { pick, stats, D2024, D2026, META, league, draftOf } = require("./helpers/
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const setup = () => loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "rivalries-data.js", "draft-data.js", "draft.js"]);
+const setup = () => loadSiteModules(["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "draft-data.js", "draft.js"]);
 const run = (c, code) => runInLoadedContext(c, code);
 const count = (html, re) => (html.match(re) || []).length;
 // "46px 58px minmax(0, 1fr) 40px" is four columns
@@ -104,7 +104,7 @@ test("currentIdsFor: the managers with a team in the newest season; null (everyo
 
 test("every row layout has a --cols track for each cell it draws, graded and live", () => {
   const c = page(2024);
-  const cells = /class="c-(?:pick|team|player|grade|vs|rank|pts|ppg|gp|inj)[ "]/g;
+  const cells = /class="c-(?:pick|who|player|grade|vs|rank|pts|ppg|gp|inj)[ "]/g;
   ["round", "team", "mini", "table"].forEach((kind) => {
     [["__D__", "graded"], ["__LIVE__", "live"]].forEach(([d, mode]) => {
       const html = run(c, `rowsHtml(${d}.picks.slice(0, 3), ${d}, null, ${JSON.stringify(kind)})`);
@@ -200,7 +200,7 @@ test("board: a cell for every pick, shaded by band, with the viewer's column and
   assert.strictEqual(count(html, /<button type="button" class="dr-cell /g), 8);
   assert.strictEqual(count(html, /<th scope="col"/g), 4);
   assert.strictEqual(count(html, /<th scope="row" class="dr-round">/g), 2);
-  assert.ok(html.includes(">YOU</th>"), "the viewer's column says YOU");
+  assert.ok(/<th scope="col" class="dr-me-col"><span class="name-up">alvin<\/span>/.test(html), "every column is headed by a username, the viewer's marked");
   assert.strictEqual(count(html, /dr-mine/g), 2, "alvin's two picks");
   assert.ok(html.includes("dr-cell b4 pos-rb dr-mine"), "Ann's +41 is band 4");
   assert.ok(html.includes("dr-cell b5 pos-qb"), "Cy's +80 is band 5");
@@ -534,9 +534,9 @@ test("draft.html: every element the script looks up exists once, and the scripts
   assert.strictEqual(new Set(allIds).size, allIds.length, "no id appears twice");
   const scripts = [...html.matchAll(/<script src="js\/([^"?]+)/g)].map((m) => m[1]);
   const at = (f) => scripts.indexOf(f);
-  ["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "rivalries-data.js", "draft-data.js", "draft.js"].forEach((f) => assert.ok(at(f) >= 0, `${f} is loaded`));
+  ["config.js", "utils.js", "sleeper-api.js", "deep-history.js", "draft-data.js", "draft.js"].forEach((f) => assert.ok(at(f) >= 0, `${f} is loaded`));
   assert.ok(at("config.js") < at("utils.js") && at("utils.js") < at("sleeper-api.js") && at("sleeper-api.js") < at("deep-history.js"));
-  assert.ok(at("rivalries-data.js") < at("draft-data.js") && at("deep-history.js") < at("draft-data.js") && at("draft-data.js") < at("draft.js"));
+  assert.ok(at("deep-history.js") < at("draft-data.js") && at("draft-data.js") < at("draft.js"));
   assert.ok(at("my-team.js") >= 0 && at("my-team.js") < at("draft.js"), "My Team is picked before the page draws");
   // the grades come from Metrics (the same grading the Teams and Seasons pages use), so it must be here and ahead of the page
   assert.ok(at("metrics.js") >= 0, "metrics.js is loaded: without it the page cannot grade a draft");

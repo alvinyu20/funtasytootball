@@ -202,7 +202,6 @@ const DraftData = (function () {
     ranked.forEach((t, i) => (t.rank = i + 1));
     teams.sort(bySlot);
 
-    const names = owners.map(nameOf);
     return {
       season: Number(season),
       complete,
@@ -213,16 +212,8 @@ const DraftData = (function () {
       picks,
       teams,
       ranked,
-      abbr: typeof RivalriesData !== "undefined" ? RivalriesData.abbreviations(names) : {},
       byKey: new Map(picks.map((p) => [p.key, p])),
     };
-  }
-
-  // The label a team goes by in tight places: YOU for the manager picked as My Team, otherwise four letters.
-  function teamLabel(draft, userId, meId) {
-    if (meId && userId === meId) return "YOU";
-    const t = draft.teams.find((x) => x.userId === userId);
-    return t ? (draft.abbr && draft.abbr[t.name]) || t.name : "";
   }
 
   // ---- the overview ----------------------------------------------------------------------
@@ -492,7 +483,6 @@ const DraftData = (function () {
     bandOfVs,
     bandOfTotal,
     buildDraft,
-    teamLabel,
     overviewTiles,
     shortLists,
     boardRows,

@@ -64,7 +64,7 @@ test("Season Grid 2025 (page 3): every score every week, the week's top and lowe
   assert.strictEqual(g.weeks.length, 14);
   assert.deepStrictEqual(g.playoffCols.map((c) => c.label), ["QF", "SF", "F"]);
   assert.deepStrictEqual(g.weeks.map((w) => Math.round(w.avg)), [122, 128, 121, 138, 137, 130, 127, 125, 134, 125, 112, 127, 117, 115]);
-  assert.deepStrictEqual(g.weeks.map((w) => w.topTag).slice(0, 4), ["TDUC", "JOES", "TDUC", "EVAN"]);
+  assert.deepStrictEqual(g.weeks.map((w) => w.topName).slice(0, 4), ["tduchow", "JoeSifBoreDough", "tduchow", "evangonnerman"]);
   const row = (n) => g.rows.find((r) => r.name === n);
   const evan = row("evangonnerman");
   assert.strictEqual(Math.round(evan.cells[8].pts), 193);

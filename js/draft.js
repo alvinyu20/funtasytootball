@@ -143,8 +143,7 @@ const injTagHtml = (p) => (p.injWeeks > 0 ? `<span class="dr-inj">${p.injWeeks} 
 
 function teamTagHtml(d, userId, me) {
   const t = d.teams.find((x) => x.userId === userId);
-  const label = DD.teamLabel(d, userId, me);
-  return `<span class="dr-tt${userId === me ? " dr-tt-me" : ""}" title="${esc(t ? t.name : "")}">${esc(label)}</span>`;
+  return t ? `<span class="dr-tt${userId === me ? " dr-tt-me" : ""}">${esc(t.name)}</span>` : "";
 }
 
 function tilesHtml(tiles) {
@@ -169,8 +168,8 @@ function gradeKeyHtml() {
 
 const COLS = {
   pick: { w: "46px", head: "Pick" },
-  team: { w: "58px", head: "Team" },
   player: { w: "minmax(0, 1fr)", head: "Player" },
+  who: { w: "minmax(0, 1fr)", head: "Player" }, // the player with the manager under the name
   grade: { w: "40px", head: "Grade", ctr: true },
   vs: { w: "68px", head: "Vs slot", ctr: true },
   rank: { w: "116px", head: "Pos. rank" },
@@ -181,11 +180,11 @@ const COLS = {
 };
 
 const LAYOUTS = {
-  round: { graded: ["pick", "team", "player", "grade", "vs", "rank"], live: ["pick", "team", "player", "pts", "ppg", "gp", "inj"] },
+  round: { graded: ["pick", "who", "grade", "vs", "rank"], live: ["pick", "who", "pts", "ppg", "gp", "inj"] },
   team: { graded: ["pick", "player", "grade", "vs", "rank", "gp", "inj"], live: ["pick", "player", "pts", "ppg", "gp", "inj"] },
   mini: { graded: ["pick", "player", "grade", "vs"], live: ["pick", "player", "pts", "ppg"] },
   // the Table tab on a phone: the wide version is a real table, so only what the two lines show matters
-  table: { graded: ["pick", "team", "player", "grade", "vs", "rank", "gp", "inj"], live: ["pick", "team", "player", "pts", "ppg", "rank", "gp", "inj"] },
+  table: { graded: ["pick", "who", "grade", "vs", "rank", "gp", "inj"], live: ["pick", "who", "pts", "ppg", "rank", "gp", "inj"] },
 };
 
 const layoutFor = (kind, graded) => LAYOUTS[kind][graded ? "graded" : "live"];
@@ -200,10 +199,9 @@ function cellHtml(key, p, d, me) {
   switch (key) {
     case "pick":
       return `<span class="c-pick">${esc(p.label)}</span>`;
-    case "team":
-      return `<span class="c-team">${teamTagHtml(d, p.userId, me)}</span>`;
+    case "who":
     case "player":
-      return `<span class="c-player">${posBadgeHtml(p.position)}<span class="c-name">${esc(p.player)}</span>${p.isKeeper ? `<span class="dr-keeper">keeper</span>` : ""}</span>`;
+      return `<span class="c-player">${posBadgeHtml(p.position)}<span class="c-name">${esc(p.player)}${key === "who" ? teamTagHtml(d, p.userId, me) : ""}</span>${p.isKeeper ? `<span class="dr-keeper">keeper</span>` : ""}</span>`;
     case "grade":
       return `<span class="c-grade">${pickGradeHtml(p)}</span>`;
     case "vs":
@@ -227,7 +225,7 @@ function narrowHtml(p, d, me, cols) {
   const has = (k) => cols.includes(k);
   const sub = [];
   sub.push(posBadgeHtml(p.position));
-  if (has("team")) sub.push(teamTagHtml(d, p.userId, me));
+  if (has("who")) sub.push(teamTagHtml(d, p.userId, me));
   if (p.rank && p.rank.text) sub.push(`<span class="n-rank">${rankHtml(p)}</span>`);
   if (has("gp") && p.gp != null) sub.push(`<span>${esc(gamesText(p, d))} GP</span>`);
   const end = d.graded
@@ -271,7 +269,7 @@ function boardCellHtml(cell, d, me) {
 }
 
 function boardHtml(d, me) {
-  const head = d.teams.map((t) => `<th scope="col" class="${t.userId === me ? "dr-me-col" : ""}" title="${esc(t.name)}">${esc(DD.teamLabel(d, t.userId, me))}</th>`).join("");
+  const head = d.teams.map((t) => `<th scope="col" class="${t.userId === me ? "dr-me-col" : ""}"><span class="name-up">${esc(t.name)}</span>${avatarHtml(t.name)}</th>`).join("");
   const rows = DD.boardRows(d)
     .map((r) => `<tr><th scope="row" class="dr-round">${r.round}</th>${r.cells.map((c) => boardCellHtml(c, d, me)).join("")}</tr>`)
     .join("");
@@ -292,7 +290,7 @@ function wdbRowHtml(t, d, me, openId) {
 
 function shortListHtml(lists, d, me) {
   const row = (p) =>
-    `<li><button type="button" class="dr-sl-row${p.userId === me ? " dr-me" : ""}" data-pick="${esc(p.key)}"><span class="dr-sl-pick">${esc(p.label)}</span><span class="dr-sl-name">${esc(p.player)}<small>${teamTagHtml(d, p.userId, me)}</small></span><span class="dr-sl-vs dr-tone-${toneOf(p.vs)}">${DD.signed(p.vs)}</span></button></li>`;
+    `<li><button type="button" class="dr-sl-row${p.userId === me ? " dr-me" : ""}" data-pick="${esc(p.key)}"><span class="dr-sl-pick">${esc(p.label)}</span><span class="dr-sl-name">${esc(p.player)}${teamTagHtml(d, p.userId, me)}</span><span class="dr-sl-vs dr-tone-${toneOf(p.vs)}">${DD.signed(p.vs)}</span></button></li>`;
   return `<ul class="dr-sl">${[...lists.steals, ...lists.costly].map(row).join("")}</ul>`;
 }
 
@@ -334,7 +332,7 @@ function liveOverviewHtml(d, me) {
   const showInj = d.teams.some((t) => t.injWeeks != null);
   const total = (t) => `<li><div class="dr-pt-row${t.userId === me ? " dr-me" : ""}"><span class="dr-rank">${t.rank}</span><span class="dr-pt-name">${esc(t.name)}${t.userId === me ? youTagHtml() : ""}</span><b class="dr-pt-pts">${fmtBig(t.points)}</b>${showInj && t.injWeeks != null ? `<span class="dr-pt-inj">${t.injWeeks} inj</span>` : ""}</div></li>`;
   const listRow = (p, endHtml) =>
-    `<li><button type="button" class="dr-sl-row${p.userId === me ? " dr-me" : ""}" data-pick="${esc(p.key)}"><span class="dr-sl-pick">${esc(p.label)}</span><span class="dr-sl-team">${teamTagHtml(d, p.userId, me)}</span><span class="dr-sl-name">${esc(p.player)}</span><span class="dr-sl-pts">${fmtPts(p.points)}</span>${endHtml}</button></li>`;
+    `<li><button type="button" class="dr-sl-row${p.userId === me ? " dr-me" : ""}" data-pick="${esc(p.key)}"><span class="dr-sl-pick">${esc(p.label)}</span><span class="dr-sl-name">${esc(p.player)}${teamTagHtml(d, p.userId, me)}</span><span class="dr-sl-pts">${fmtPts(p.points)}</span>${endHtml}</button></li>`;
   const hot = m.hotStarts.length
     ? `<section class="panel dr-live-hot" aria-label="Hot starts"><h2>Hot starts after round ${DD.HOT_AFTER_ROUND}</h2><p class="dr-sub">points per game, ${DD.HOT_MIN_GAMES} or more games played</p><ul class="dr-sl dr-sl-live">${m.hotStarts.map((p) => listRow(p, `<span class="dr-sl-end dr-hot">${fmtPts(p.ppg)}/g</span>`)).join("")}</ul></section>`
     : "";
@@ -875,7 +873,7 @@ function wireEvents() {
     if (DR.route && currentRoute().season !== DR.route.season) DR.ui.filter = "all";
     renderPage();
   });
-  // Changing My Team (the nav picker) changes who is YOU.
+  // Changing My Team (the nav picker) changes which picks are yours.
   document.addEventListener("myteam:change", () => {
     DR.meId = meIdFor(LEAGUE_STATS, typeof MyTeam !== "undefined" ? MyTeam.get() : null);
     closeSheet();
