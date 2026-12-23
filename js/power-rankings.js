@@ -470,7 +470,7 @@ function renderMvpRace(extras, snapshot, chip) {
       <div class="mvp-grid">${cards}</div>
       ${
         more.length
-          ? `<div class="heatmap-table-wrap stay-scrollable mvp-more"><table class="stat-table compact-mobile">
+          ? `<div class="heatmap-table-wrap stay-scrollable mvp-more"><table class="stat-table compact-mobile" data-fold="-1" data-fold-lead="2">
         <thead><tr><th>#</th><th>Also in the race</th><th>Rostered by</th><th>Pts above repl.</th><th>Projected</th><th>Chance of #1</th></tr></thead>
         <tbody>${moreRows}</tbody></table></div>`
           : ""
@@ -785,7 +785,7 @@ function renderSlotHeatmap(slots, chip) {
     <div class="wrap"><div class="panel">
       <div class="panel-head"><h2>Where Each Lineup Is Strong Or Thin</h2>${chip}</div>
       <div class="heatmap-table-wrap stay-scrollable">
-        <table class="stat-table compact-mobile sticky-cols-1 slot-table">
+        <table class="stat-table compact-mobile sticky-cols-1 slot-table" data-fold="-1">
           <thead>${head}</thead>
           <tbody>${body}</tbody>
         </table>

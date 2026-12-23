@@ -49,7 +49,7 @@ test("the links follow what the page is showing", () => {
 
 test("the year in view, and what a menu link becomes with it", () => {
   const c = setup();
-  assert.deepStrictEqual(run(c, `[["season", "#2023"], ["season", "#total"], ["season", ""], ["draft", "#2022/board"], ["trades", "#manager=x&year=2021"], ["teams", "#2023"]].map(([p, h]) => SiteLinks.yearInView(p, h))`), [2023, null, null, 2022, 2021, null]);
+  assert.deepStrictEqual(run(c, `[["season", "#2023"], ["season", "#2023/weekly"], ["season", "#total"], ["season", ""], ["draft", "#2022/board"], ["trades", "#manager=x&year=2021"], ["teams", "#2023"]].map(([p, h]) => SiteLinks.yearInView(p, h))`), [2023, 2023, null, null, 2022, 2021, null]);
   assert.deepStrictEqual(run(c, `[["draft", 2023], ["trades", 2023], ["season", 2017], ["draft", 2017], ["draft", null]].map(([p, y]) => SiteLinks.yearHref(p, y))`), ["draft.html#2023", "trades.html#year=2023", "season.html#2017", "draft.html", "draft.html"]);
 });
 

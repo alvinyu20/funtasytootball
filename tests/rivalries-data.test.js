@@ -207,7 +207,7 @@ test("opponentChips: the first manager's record against each opponent, most-met 
   withGlobals(c, { __M__: managers, __CUR__: new Set(current) });
   const chips = json(c, 'RivalriesData.opponentChips(__LOG__, __M__, "u1", { currentIds: __CUR__ })');
   assert.deepStrictEqual(chips.map((x) => `${x.name} ${x.record} ${x.tone}`), ["beth 2-1 lead", "dana 1-1 even", "carl 0-1 trail"]);
-  assert.deepStrictEqual(chips.map((x) => x.abbr), ["BETH", "DANA", "CARL"]);
+  assert.deepStrictEqual(chips.map((x) => x.name.slice(0, 4).toUpperCase()), ["BETH", "DANA", "CARL"]);
   const withPast = json(c, 'RivalriesData.opponentChips(__LOG__, __M__, "u1", { currentIds: __CUR__, selectedB: "u5" })');
   assert.ok(withPast.some((x) => x.name === "ghost"), "a past manager that is picked still shows, so the chip row never loses the selection");
   assert.deepStrictEqual(json(c, 'RivalriesData.opponentChips(__LOG__, __M__, "u4", { currentIds: __CUR__ })').map((x) => x.name), ["alvin"]);

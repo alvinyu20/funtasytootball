@@ -114,7 +114,7 @@ function findChrome() {
 
 async function launchChrome() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "rehearsal-"));
-  const child = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const child = spawn(findChrome(), ["--disable-features=BackForwardCache", "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-sandbox", "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const address = await new Promise((resolve, reject) => {
     let log = "";
     child.stderr.on("data", (d) => {
@@ -172,6 +172,7 @@ const beforePage = (stage, base, me) => `(() => {
 const SETTLED = `!document.querySelector(".skel, .skel-rows, [class*='skel-']")`;
 
 const LOOK = `(() => {
+  document.querySelectorAll("[data-sn-tab]").forEach((tab) => (tab.hidden = false)); // read all four tabs of Seasons
   const text = document.body.innerText;
   const shown = (el) => !!el && el.getClientRects().length > 0;
   const has = (id) => { const el = document.getElementById(id); return el ? el.textContent.replace(/\\s+/g, " ").trim() : ""; };
@@ -196,6 +197,7 @@ const LOOK = `(() => {
     search: !!document.querySelector(".site-nav .find-btn"),
     next: document.querySelectorAll(".next-cards a").length,
     names: document.querySelectorAll("main a.who").length,
+    folded: document.querySelectorAll("table[data-fold]:not(.fold)").length,
     menu: [...document.querySelectorAll(".hist-jump :is(a, button)")].filter(shown).length,
     panels: Object.fromEntries(["featured-matchup-panel", "matchups-list", "last-week-matchups-list", "streaks-panel", "power-rankings-snapshot", "recent-activity-panel", "latest-records"].map((id) => [id, has(id)])),
     empty: [...document.querySelectorAll(".empty-state")].filter(shown).map((el) => el.textContent.trim()),
@@ -223,6 +225,39 @@ function homeProblems(home, seen) {
     }
   }
   return out;
+}
+
+// Scrolls down, opens another page, comes Back: the page has to be where it was.
+const BACK_STAGES = ["semifinals"];
+async function backProblems(ask, send, site) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const evaluate = async (expression) => {
+    for (let i = 0; i < 20; i++) {
+      try {
+        return await ask(expression);
+      } catch (err) {
+        await wait(100); // one page was just being swapped for the next
+      }
+    }
+    return null;
+  };
+  const until = async (expression) => {
+    for (let i = 0; i < 100 && !(await evaluate(expression)); i++) await wait(100);
+  };
+  await send("Page.reload"); // LOOK changed the page
+  await wait(300);
+  await until(`document.readyState === "complete" && ${SETTLED} && !!document.querySelector(".next-cards")`);
+  await wait(400);
+  await evaluate("window.scrollTo({ top: Math.min(1800, document.documentElement.scrollHeight - innerHeight - 200), behavior: 'instant' })");
+  await wait(500);
+  const [from, left] = [await evaluate("location.pathname"), await evaluate("Math.round(scrollY)")];
+  await send("Page.navigate", { url: `${site}/history.html?away` });
+  await until(`location.search === "?away" && document.readyState === "complete"`);
+  await evaluate("history.back()");
+  await until(`location.pathname === ${JSON.stringify(from)} && location.search !== "?away" && Math.abs(scrollY - ${left}) < 3`);
+  await wait(900);
+  const now = await evaluate("Math.round(scrollY)");
+  return Math.abs(now - left) < 3 ? [] : [`Back lands at ${now}, not ${left}`];
 }
 
 async function visit(chrome, base, stage, page, me, shots) {
@@ -263,6 +298,8 @@ async function visit(chrome, base, stage, page, me, shots) {
     if (seen.next !== 3) problems.push(`Where to next has ${seen.next} links`);
     if (["index", "power-rankings", "season"].includes(page) && !seen.names) problems.push("no manager name is a link");
     if (["season", "history"].includes(page) && seen.menu < 3) problems.push(`the section menu has ${seen.menu} links`);
+    if (seen.folded) problems.push(`${seen.folded} wide tables were left unfolded`);
+    if (BACK_STAGES.includes(stage.id)) problems.push(...(await backProblems(evaluate, send, `${base}/${stage.id}/site`)));
     if (page === "index") problems.push(...homeProblems(stage.home, seen));
     if (shots) {
       const height = Math.min(9000, await evaluate("document.documentElement.scrollHeight"));

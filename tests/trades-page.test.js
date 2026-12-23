@@ -59,3 +59,12 @@ test("a view of the trades is an address and back, defaults left out; one trade 
   assert.deepStrictEqual(run(c, `filterTrades(__t, tradeViewFromHash("#manager=CAT")).map((t) => t.week)`), [4, 9], "however the name is typed");
   assert.strictEqual(run(c, `tradeViewFromHash("#sort=nonsense")`).sort, "new");
 });
+
+test("the trade controls offer 'Just me' to a manager who has traded, and to nobody else", () => {
+  const c = setup();
+  const pill = (me, manager) => runInLoadedContext(c, `MyTeam = { get: () => ${JSON.stringify(me)} }; TRADE_VIEW.manager = ${JSON.stringify(manager)}; justMePillHtml(["ann", "bob"])`);
+  c.MyTeam = null;
+  assert.ok(pill("ANN", "").includes('data-only="ann" aria-pressed="false"'));
+  assert.ok(pill("ann", "ann").includes('data-only="" aria-pressed="true"'), "a second tap shows everybody again");
+  assert.strictEqual(pill("zed", ""), "");
+});

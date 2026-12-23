@@ -129,7 +129,6 @@ function buildRivalryState({ stats, currentIds, careers, me }) {
     pairGameLog: stats.pairGameLog || {},
     currentIds: currentIds || null,
     careers: careers || {},
-    abbr: RivalriesData.abbreviations(managers.map(nameOf)),
     meId,
     includePast: false,
     a: null,
@@ -145,8 +144,8 @@ const rivName = (id) => {
   const m = RIV && RIV.byId.get(id);
   return m ? m.username || m.teamName || "" : "";
 };
-// "YOU" for the manager picked as My Team, otherwise their four letters.
-const rivLabel = (id) => (RIV && id === RIV.meId ? "YOU" : (RIV && RIV.abbr[rivName(id)]) || rivName(id));
+// A face and a username, the way a manager is shown everywhere on this page.
+const rivWhoHtml = (name, size) => `<span class="riv-who">${avatarHtml(name, size)}<span>${esc(name)}</span></span>`;
 const esc = (s) => escapeHtml(String(s == null ? "" : s));
 
 // Everything one pair's blocks are drawn from.
@@ -155,20 +154,16 @@ function rivalryModel(a, b) {
   const summary = RivalriesData.summarize(games);
   const nameA = rivName(a);
   const nameB = rivName(b);
-  const labelA = rivLabel(a);
-  const labelB = rivLabel(b);
   return {
     a,
     b,
     nameA,
     nameB,
-    labelA,
-    labelB,
     games,
     summary,
     lines: RivalriesData.seriesLines(summary, nameA, nameB),
     log: RivalriesData.gameLog(games),
-    career: RivalriesData.careerRows(RIV.careers[a], RIV.careers[b], labelA, labelB),
+    career: RivalriesData.careerRows(RIV.careers[a], RIV.careers[b], nameA, nameB),
   };
 }
 
@@ -186,9 +181,8 @@ function chipsHtml(a, b) {
   if (!chips.length) return `<span class="riv-chips-none">${esc(rivName(a))} hasn't played anyone yet.</span>`;
   return chips
     .map((c) => {
-      const label = c.id === RIV.meId ? "YOU" : c.abbr;
       const on = c.id === b;
-      return `<button type="button" class="riv-chip ${c.tone}${on ? " sel" : ""}" data-riv-a="${esc(a)}" data-riv-b="${esc(c.id)}" data-riv-src="chip" aria-pressed="${on}" title="${esc(rivName(a))} vs ${esc(c.name)}: ${esc(c.record)}"><span class="rc-n">${esc(label)}</span><span class="rc-r">${esc(c.record)}</span></button>`;
+      return `<button type="button" class="riv-chip ${c.tone}${on ? " sel" : ""}" data-riv-a="${esc(a)}" data-riv-b="${esc(c.id)}" data-riv-src="chip" aria-pressed="${on}" title="${esc(rivName(a))} vs ${esc(c.name)}: ${esc(c.record)}">${avatarHtml(c.name)}<span class="rc-n">${esc(c.name)}</span><span class="rc-r">${esc(c.record)}</span></button>`;
     })
     .join("");
 }
@@ -216,7 +210,7 @@ function tilesHtml(model) {
   return `
     <div class="riv-tile"><span class="rt-l">Playoffs</span><span class="rt-v">${poRecord}</span><span class="rt-s">${poSub}</span></div>
     <div class="riv-tile"><span class="rt-l">Avg score</span><span class="rt-v${s.avgA > s.avgB ? " good" : s.avgA < s.avgB ? " bad" : ""}">${RivalriesData.fmt1(s.avgA)}</span><span class="rt-s">${esc(model.nameB)} ${RivalriesData.fmt1(s.avgB)}</span></div>
-    <div class="riv-tile"><span class="rt-l">Avg margin</span><span class="rt-v${marginClass}">${RivalriesData.signed1(margin)}</span><span class="rt-s">per game, ${esc(model.labelA)} view</span></div>
+    <div class="riv-tile"><span class="rt-l">Avg margin</span><span class="rt-v${marginClass}">${RivalriesData.signed1(margin)}</span><span class="rt-s">a game for ${esc(model.nameA)}</span></div>
     <div class="riv-tile"><span class="rt-l">Closest</span><span class="rt-v">${RivalriesData.fmt1(c.margin)}</span><span class="rt-s">${c.season} wk ${c.week}${c.isPlayoff ? " · playoffs" : ""}</span></div>`;
 }
 
@@ -233,7 +227,7 @@ function heroHtml(model, { sheet } = {}) {
     <section class="panel riv-hero"${idAttr} aria-label="This rivalry">
       <div class="riv-hero-main">
         <p class="riv-eyebrow">This rivalry · ${esc(range)}</p>
-        <p class="riv-matchup">${avatarHtml(model.nameA, "av-lg")}<span>${esc(model.labelA)}</span> <span class="riv-vs">vs</span> ${avatarHtml(model.nameB, "av-lg")}<span>${esc(model.labelB)}</span></p>
+        <div class="riv-matchup">${rivWhoHtml(model.nameA, "av-lg")}<span class="riv-vs">vs</span>${rivWhoHtml(model.nameB, "av-lg")}</div>
         <div class="riv-record-row">
           <span class="riv-record">${esc(s.record)}</span>
           <p class="riv-lines"><span>${esc(model.lines.lead)}</span><span>${esc(model.lines.detail)}</span></p>
@@ -277,7 +271,7 @@ function logHtml(model) {
   return `
     <div class="panel-head"><h2>Game log</h2><span class="riv-note">newest first · gold score won</span></div>
     <table class="riv-log">
-      <thead><tr><th class="riv-yr">Season</th><th class="riv-wk">Week</th><th class="riv-sc"><span class="riv-th-a">${esc(model.labelA)}</span> <span>${esc(model.labelB)}</span></th><th class="riv-mg">Margin</th><th class="riv-sr">Series</th><th class="riv-nt">Notes</th></tr></thead>
+      <thead><tr><th class="riv-yr">Season</th><th class="riv-wk">Week</th><th class="riv-sc"><span>${esc(model.nameA)}</span><span class="riv-to"> to </span><span>${esc(model.nameB)}</span></th><th class="riv-mg">Margin</th><th class="riv-sr">Series</th><th class="riv-nt">Notes</th></tr></thead>
       <tbody>${body}</tbody>
     </table>
     ${more}`;
@@ -309,7 +303,7 @@ function careerHtml(model) {
 function mapHtml() {
   const map = RivalriesData.leagueMap(RIV.pairGameLog, RIV.managers, { currentIds: RIV.currentIds, meId: RIV.meId, includePast: RIV.includePast });
   const head = map.cols
-    .map((c) => `<th class="rm-col${c.id === RIV.b ? " sel" : ""}${c.isMe ? " me" : ""}${c.past ? " past" : ""}" scope="col"><span class="rm-ab">${esc(c.isMe ? "YOU" : c.abbr)}</span>${c.past ? `<em class="rm-past">past</em>` : ""}</th>`)
+    .map((c) => `<th class="rm-col${c.id === RIV.b ? " sel" : ""}${c.isMe ? " me" : ""}${c.past ? " past" : ""}" scope="col" data-name="${esc(c.name)}"><span class="rm-ab">${esc(c.name)}</span>${avatarHtml(c.name)}</th>`)
     .join("");
   const body = map.rows
     .map((row) => {
@@ -326,7 +320,7 @@ function mapHtml() {
     })
     .join("");
   return `
-    <table class="riv-map">
+    <table class="riv-map" data-fold="-1">
       <thead><tr><th class="rm-corner" scope="col">Row owner vs</th>${head}<th class="rm-allh" scope="col">${esc(map.allLabel)}</th></tr></thead>
       <tbody>${body}</tbody>
     </table>`;
@@ -366,7 +360,7 @@ function streaksHtml() {
       const mine = s.holderId === RIV.meId || s.otherId === RIV.meId;
       return `<button type="button" class="riv-streak${mine ? " mine" : ""}" ${pairAttrs(s.holderId, s.otherId, "streak")}>
         <span class="rs-top"><span class="rs-n">${s.length}</span><span class="rs-w">straight</span></span>
-        <span class="rs-who">${esc(s.holder)} over ${esc(s.other)}</span>
+        <span class="rs-who">${rivWhoHtml(s.holder)} <i>over</i> ${rivWhoHtml(s.other)}</span>
         <span class="rs-since">began ${s.startSeason} wk ${s.startWeek}</span>
       </button>`;
     })
@@ -378,18 +372,13 @@ function recordRowsHtml(rows, kind) {
   return rows
     .map((r) => {
       const mine = r.aId === RIV.meId || r.bId === RIV.meId;
-      const a = rivLabel(r.aId);
-      const b = rivLabel(r.bId);
-      let text;
+      const text = `${rivWhoHtml(rivName(r.aId))} <i>${kind === "even" ? "vs" : "over"}</i> ${rivWhoHtml(rivName(r.bId))}`;
       let right;
       if (kind === "lopsided") {
-        text = `${esc(a)} over ${esc(b)}`;
         right = `<span class="rr-v">${esc(r.record)}</span><span class="rr-s">${r.pct}%</span>`;
       } else if (kind === "even") {
-        text = `${esc(a)} vs ${esc(b)}`;
         right = `<span class="rr-v">${esc(r.record)}</span><span class="rr-s">${r.meetings} games</span>`;
       } else {
-        text = `${esc(a)} over ${esc(b)}`;
         right = `<span class="rr-v">${RivalriesData.fmt1(r.margin)}</span><span class="rr-s">${r.season} wk ${r.week}</span>`;
       }
       return `<button type="button" class="riv-rr${mine ? " mine" : ""}" ${pairAttrs(r.aId, r.bId, "record")}><span class="rr-t">${text}</span>${right}</button>`;
@@ -571,7 +560,13 @@ async function renderRivalriesPage() {
     pickerBox.style.display = "";
     drawLeagueSections();
     renderRivalry(opening.a, opening.b);
-    window.location.hash = `${opening.a}-vs-${opening.b}`;
+    // In place, so that Back leaves the page instead of landing on it again.
+    history.replaceState(history.state, "", `#${opening.a}-vs-${opening.b}`);
+    if (typeof SiteLinks !== "undefined") SiteLinks.refresh();
+    window.addEventListener("hashchange", () => {
+      const [a, b] = parseHash();
+      if (validIds.has(a) && validIds.has(b) && (a !== RIV.a || b !== RIV.b)) renderRivalry(a, b);
+    });
 
     function show(a, b) {
       window.location.hash = `${a}-vs-${b}`;
@@ -624,7 +619,7 @@ async function renderRivalriesPage() {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeSheet();
     });
-    // Changing My Team (the nav picker) changes who is YOU.
+    // Changing My Team (the nav picker) changes which rivalries are yours.
     document.addEventListener("myteam:change", () => {
       const me = typeof MyTeam !== "undefined" ? MyTeam.get() : null;
       const key = String(me || "").trim().toLowerCase();

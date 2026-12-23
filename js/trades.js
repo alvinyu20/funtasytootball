@@ -104,8 +104,17 @@ function tradeControlsHtml(trades) {
   return `
     <div class="tr-sorts" role="group" aria-label="Sort trades">${[["new", "Newest"], ["big", "Biggest wins"], ["close", "Closest"]]
       .map(([key, label]) => `<button type="button" class="pill${TRADE_VIEW.sort === key ? " on" : ""}" data-sort="${key}" aria-pressed="${TRADE_VIEW.sort === key}">${label}</button>`)
-      .join("")}</div>
+      .join("")}${justMePillHtml(managers)}</div>
     <div class="tr-selects">${select("trade-manager", "Manager", "All managers", managers, TRADE_VIEW.manager)}${select("trade-season", "Season", "All years", seasons, TRADE_VIEW.season)}</div>`;
+}
+
+// "Just me": the manager filter set to the picked team, in one tap.
+function justMePillHtml(managers) {
+  const me = typeof MyTeam === "undefined" ? null : MyTeam.get();
+  const name = me && managers.find((m) => m.toLowerCase() === me.toLowerCase());
+  if (!name) return "";
+  const on = String(TRADE_VIEW.manager).toLowerCase() === name.toLowerCase();
+  return `<button type="button" class="pill${on ? " on" : ""}" data-only="${on ? "" : escapeHtml(name)}" aria-pressed="${on}">Just me</button>`;
 }
 
 // Each trade gets its verdict from Metrics: what the trade did to each roster's
@@ -215,14 +224,16 @@ function renderList() {
 }
 
 function showTradeView(change) {
-  Object.assign(TRADE_VIEW, { shown: TRADES_PAGE }, change);
+  // After Back, as many as were showing.
+  const before = typeof SitePlace === "undefined" ? 0 : SitePlace.kept("trades");
+  Object.assign(TRADE_VIEW, { shown: before || TRADES_PAGE }, change);
   document.getElementById("trade-filter").innerHTML = tradeControlsHtml(ALL_TRADES);
   renderList();
 }
 
 function changeTradeView(change) {
   showTradeView(change);
-  history.replaceState(null, "", tradeHash(TRADE_VIEW) || location.pathname);
+  history.replaceState(history.state, "", tradeHash(TRADE_VIEW) || location.pathname);
   if (typeof SiteLinks !== "undefined") SiteLinks.refresh();
 }
 
@@ -231,6 +242,8 @@ function bindTradeControls() {
   document.getElementById("trade-filter").addEventListener("click", (e) => {
     const pill = e.target.closest("[data-sort]");
     if (pill) changeTradeView({ sort: pill.dataset.sort });
+    const only = e.target.closest("[data-only]");
+    if (only) changeTradeView({ manager: only.dataset.only });
     if (e.target.closest("[data-all-trades]")) changeTradeView({ trade: "" });
   });
   document.getElementById("trade-filter").addEventListener("change", (e) => {
@@ -240,6 +253,7 @@ function bindTradeControls() {
   document.getElementById("trades-list").addEventListener("click", (e) => {
     if (!e.target.closest(".tr-more")) return;
     TRADE_VIEW.shown += TRADES_PAGE;
+    if (typeof SitePlace !== "undefined") SitePlace.keep("trades", TRADE_VIEW.shown);
     renderList();
   });
 }

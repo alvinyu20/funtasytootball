@@ -64,7 +64,7 @@ async function renderSeasonPage() {
     MANUAL_HISTORY = manualHistory;
 
     await renderSelectedSeason();
-    window.addEventListener("hashchange", renderSelectedSeason);
+    window.addEventListener("hashchange", onSeasonHash);
   } catch (err) {
     console.error(err);
     errorBox.textContent = "Couldn't load season data — " + err.message;
@@ -90,12 +90,58 @@ function buildSeasonView(summary, seasonEntry, deep) {
   };
 }
 
+// The page's four tabs. The address says which: season.html#2025/weekly (Standings goes unsaid).
+const SN_TABS = [["standings", "Standings"], ["weekly", "Weekly"], ["awards", "Awards"], ["players", "Players"]];
+let SN_SHOWN = null; // the season on screen: moving between its tabs doesn't draw it again
+
+function seasonRoute(hash) {
+  const [key, tab] = decodeURIComponent(String(hash || "").replace(/^#/, "")).split("/");
+  return { key, tab: SN_TABS.some(([id]) => id === tab) ? tab : "standings" };
+}
+
+const seasonHref = (key, tab) => `#${key}${tab && tab !== "standings" ? `/${tab}` : ""}`;
+
+// groups: { standings: html, weekly: html, ... }
+function seasonTabsHtml(key, groups) {
+  const tabs = SN_TABS.filter(([id]) => groups[id] && groups[id].trim());
+  return `
+    <div class="wrap sn-tabs-wrap"><nav class="hist-jump sn-tabs" aria-label="Season views">${tabs.map(([id, label]) => `<a href="${seasonHref(key, id)}" data-sn-go="${id}">${label}</a>`).join("")}</nav></div>
+    ${tabs.map(([id]) => `<div class="sn-tab" data-sn-tab="${id}"${id === "standings" ? "" : " hidden"}>${groups[id]}</div>`).join("")}`;
+}
+
+function showSeasonTab(tab) {
+  const tabs = [...document.querySelectorAll("[data-sn-tab]")];
+  if (!tabs.length) return;
+  const at = tabs.some((el) => el.dataset.snTab === tab) ? tab : "standings";
+  tabs.forEach((el) => (el.hidden = el.dataset.snTab !== at));
+  document.querySelectorAll("[data-sn-go]").forEach((a) => (a.dataset.snGo === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+}
+
+// season.html?go=sn-bracket opens on the tab that has that section.
+function openingTab() {
+  const go = new URLSearchParams(location.search).get("go");
+  const holder = go && !location.hash.includes("/") && document.getElementById(go) && document.getElementById(go).closest("[data-sn-tab]");
+  return holder ? holder.dataset.snTab : seasonRoute(location.hash).tab;
+}
+
+function onSeasonHash() {
+  const { key, tab } = seasonRoute(location.hash);
+  const latest = SEASON_CHAIN.length ? String(SEASON_CHAIN[SEASON_CHAIN.length - 1].league.season) : "";
+  if (!SN_SHOWN || (key || latest) !== SN_SHOWN) return renderSelectedSeason();
+  showSeasonTab(tab);
+  renderPicker(SN_SHOWN);
+  // From far down one tab, start the next at its top.
+  const bar = document.querySelector(".sn-tabs-wrap");
+  const top = bar ? bar.parentElement.getBoundingClientRect().top + window.scrollY - 8 : 0;
+  if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
+}
+
 function isTotalSelected() {
-  return decodeURIComponent(location.hash.replace(/^#/, "")) === "total";
+  return seasonRoute(location.hash).key === "total";
 }
 
 function getSelectedSeasonEntry() {
-  const hashYear = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const hashYear = seasonRoute(location.hash).key;
   if (hashYear && hashYear !== "total") {
     const match = SEASON_CHAIN.find((s) => String(s.league.season) === hashYear);
     if (match) return match;
@@ -105,7 +151,8 @@ function getSelectedSeasonEntry() {
 
 function renderPicker(selectedKey) {
   const picker = document.getElementById("season-picker");
-  const totalPill = `<a class="season-pill ${selectedKey === "total" ? "active" : ""}" href="#total">Total</a>`;
+  const { tab } = seasonRoute(location.hash);
+  const totalPill = `<a class="season-pill ${selectedKey === "total" ? "active" : ""}" href="${seasonHref("total", tab)}">Total</a>`;
 
   const sleeperYears = SEASON_CHAIN.map((s) => String(s.league.season));
   const manualYears = ((MANUAL_HISTORY && MANUAL_HISTORY.seasons) || []).map((s) => String(s.year));
@@ -114,7 +161,7 @@ function renderPicker(selectedKey) {
   const yearPills = allYears
     .map((year) => {
       const isActive = year === String(selectedKey);
-      return `<a class="season-pill ${isActive ? "active" : ""}" href="#${year}">${year}</a>`;
+      return `<a class="season-pill ${isActive ? "active" : ""}" href="${seasonHref(year, tab)}">${year}</a>`;
     })
     .join("");
   picker.innerHTML = totalPill + yearPills;
@@ -124,6 +171,7 @@ async function renderSelectedSeason() {
   const errorBox = document.getElementById("season-error");
   const content = document.getElementById("season-content");
   const progressBox = document.getElementById("progress-status");
+  SN_SHOWN = null;
 
   try {
     if (isTotalSelected()) {
@@ -145,6 +193,8 @@ async function renderSelectedSeason() {
       content.style.display = "";
       CURRENT_METRICS = summary.metrics;
       content.innerHTML = renderSummary(summary);
+      showSeasonTab(openingTab());
+      SN_SHOWN = "total";
       initMetricFilters(content);
       initStandingsToggles(content);
       stopReplay();
@@ -166,7 +216,7 @@ async function renderSelectedSeason() {
     // Sleeper data. Renders a lighter standings + bracket view instead of
     // the full season pipeline, since no week-by-week data exists for
     // these seasons to build that richer view from in the first place.
-    const hashYear = decodeURIComponent(location.hash.replace(/^#/, ""));
+    const hashYear = seasonRoute(location.hash).key;
     const isSleeperYear = SEASON_CHAIN.some((s) => String(s.league.season) === hashYear);
     const manualSeason = !isSleeperYear ? ManualHistory.findSeason(MANUAL_HISTORY, hashYear) : null;
     if (manualSeason) {
@@ -229,6 +279,8 @@ async function renderSelectedSeason() {
     content.style.display = "";
     CURRENT_METRICS = summary.metrics;
     content.innerHTML = renderSummary(summary);
+    showSeasonTab(openingTab());
+    SN_SHOWN = String(seasonEntry.league.season);
     initMetricFilters(content);
     initStandingsToggles(content);
     initBumpFocus(content);
@@ -488,7 +540,7 @@ function seasonGridHtml(grid) {
         <span class="sn-key"><i class="sn-g sn-g-win"></i>win <i class="sn-g sn-g-top"></i>week's top <i class="sn-g sn-g-low"></i>week's lowest</span>
       </div>
       <div class="sn-table-wrap sn-grid-wrap">
-        <table class="sn-grid">
+        <table class="sn-grid" data-fold="-2,-1">
           <thead><tr><th class="sn-g-team"></th>${weekHead}${poHead}<th class="sn-g-h">Avg</th><th class="sn-g-h">Spread</th></tr></thead>
           <tbody>${rows}</tbody>
           <tfoot>${foot}</tfoot>
@@ -733,7 +785,7 @@ function renderPositionTable(positionTable) {
     .join("");
   return `
     <div class="sn-table-wrap">
-      <table class="sn-table sn-slots">
+      <table class="sn-table sn-slots" data-fold="-2,-1">
         <thead><tr><th class="sn-slot-team">Team</th>${head}<th class="sn-num">Total</th><th class="sn-c-chip">Strongest</th><th class="sn-c-chip">Weakest</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -932,11 +984,14 @@ function renderChampionshipRecap(recap, allTimeRecords, seasonStats, extras = {}
       )
     : "";
 
+  // On the page the champion follows the standings, and the rest opens the Awards tab.
+  if (extras.part === "champion") return snSection("sn-champion", "Champion", champCard && `<div class="sn-summary sn-summary-solo">${champCard}</div>`);
+  if (extras.part === "awards") champCard = "";
   return snSection(
     "sn-summary",
     "Season Summary",
     `
-      <div class="sn-summary${c ? "" : " sn-summary-nochamp"}">
+      <div class="sn-summary${champCard ? "" : " sn-summary-nochamp"}">
         ${champCard}
         ${tiles.length ? `<div class="sn-sum-tiles">${tiles.join("")}</div>` : ""}
       </div>
@@ -1155,7 +1210,7 @@ function renderPowerRankHistorySection(season) {
     .join("");
   const rankPanel = snPanel(
     "Power Rank By Week",
-    `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-pr-grid"><thead><tr><th class="sn-g-team"></th>${grid.hasPre ? `<th class="sn-g-h">Pre</th>` : ""}${weekHead}<th class="sn-g-h">${grid.hasPre ? "vs Pre" : ""}</th></tr></thead><tbody>${rankRows}</tbody></table></div>${hasUnknowns ? `<p class="sn-note">Some teams from this season couldn't be matched to a manager and are labeled by their preseason rank.</p>` : ""}`,
+    `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-pr-grid" data-fold="${grid.hasPre ? "-2,-1" : "-2"}"><thead><tr><th class="sn-g-team"></th>${grid.hasPre ? `<th class="sn-g-h">Pre</th>` : ""}${weekHead}<th class="sn-g-h">${grid.hasPre ? "vs Pre" : ""}</th></tr></thead><tbody>${rankRows}</tbody></table></div>${hasUnknowns ? `<p class="sn-note">Some teams from this season couldn't be matched to a manager and are labeled by their preseason rank.</p>` : ""}`,
     { side: "1 is best · sorted by latest rank" }
   );
 
@@ -1185,7 +1240,7 @@ function renderPowerRankHistorySection(season) {
       </tr>`
       )
       .join("");
-    oddsPanel = snPanel("Playoff Odds, Week By Week", `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-odds-grid"><thead><tr><th class="sn-g-team"></th>${head}<th class="sn-g-h">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`, {
+    oddsPanel = snPanel("Playoff Odds, Week By Week", `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-odds-grid" data-fold="-1"><thead><tr><th class="sn-g-team"></th>${head}<th class="sn-g-h">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`, {
       side: "chance of making the playoffs, in percent",
     });
   }
@@ -1712,8 +1767,8 @@ function renderManualSeasonSummary(season) {
   }
   const playoffTeams = season.standings.filter((r) => r.playoffAppearance).length || null;
   return `
+    ${snSection("sn-standings", "Final Standings", snPanel("", standingsTableHtml(manualStandingsRows(season), { kind: "manual", playoffTeams }), { cls: "sn-standings-panel" }))}
     ${snSection("sn-bracket", "Playoff Bracket", renderBracket(bracketData, { standings: season.standings, year: season.year }))}
-    ${snSection("sn-standings", "Final Standings", snPanel("", standingsTableHtml(manualStandingsRows(season), { kind: "manual", playoffTeams })))}
     ${renderPowerRankHistorySection(season.year)}`;
 }
 
@@ -1760,37 +1815,44 @@ function renderSummary(s) {
 
   const trend = isTotal && s.weeklyLeagueAvg && s.weeklyLeagueAvg.length ? snPanel("Average Score By Week Of Season (All Years)", Charts.lineChart(s.weeklyLeagueAvg.map((w) => ({ x: w.week, y: w.avg })), { formatter: (x) => x.toFixed(0) })) : "";
 
-  return `
-    ${isTotal ? "" : renderChampionshipRecap(s.championshipRecap, s.allTimeRecords, { bestValuePick: s.bestValuePick, worstValuePick: s.worstValuePick, pointsLeader: s.pointsLeader, leagueMvp: s.leagueMvp }, { season: s.season, championsAce: s.metrics && s.metrics.awards ? s.metrics.awards.championsAce : null, champRow: v.champRow, finalScore: v.bracket && v.bracket.champion ? v.bracket.champion.finalScore : null, champBye: v.bracket && v.bracket.champion ? v.bracket.champion.path.some((p) => p.bye) : false })}
+  const champ = v.bracket && v.bracket.champion;
+  const recap = (part) =>
+    isTotal
+      ? ""
+      : renderChampionshipRecap(
+          s.championshipRecap,
+          s.allTimeRecords,
+          { bestValuePick: s.bestValuePick, worstValuePick: s.worstValuePick, pointsLeader: s.pointsLeader, leagueMvp: s.leagueMvp },
+          { part, season: s.season, championsAce: s.metrics && s.metrics.awards ? s.metrics.awards.championsAce : null, champRow: v.champRow, finalScore: champ ? champ.finalScore : null, champBye: champ ? champ.path.some((p) => p.bye) : false }
+        );
+  const bracket = v.bracket
+    ? bracketHtml(v.bracket, { year: s.season, oldBracket: s.bracket, finalsMvp: s.bracket && s.bracket.champion ? s.bracket.champion.mvp : null })
+    : s.bracket && !s.view
+      ? renderBracket(s.bracket, { year: s.season })
+      : "";
+  const luck = `<div class="sn-two-col">${snPanel("Top 10 Luckiest Seasons", luckRows(s.top5Luckiest))}${snPanel("Top 10 Unluckiest Seasons", luckRows(s.top5Unluckiest))}</div>`;
 
+  return seasonTabsHtml(isTotal ? "total" : s.season, {
+    standings: `
     ${snSection("sn-standings", standingsLabel(s), standingsHtml)}
-
-    ${!isTotal && (v.bracket || (!s.view && s.bracket)) ? snSection("sn-bracket", "Playoff Bracket", v.bracket ? bracketHtml(v.bracket, { year: s.season, oldBracket: s.bracket, finalsMvp: s.bracket && s.bracket.champion ? s.bracket.champion.mvp : null }) : renderBracket(s.bracket, { year: s.season })) : ""}
-
-    ${!isTotal && v.grid ? snSection("sn-grid", "Season Grid", seasonGridHtml(v.grid)) : ""}
-
-    ${isTotal ? "" : snSection("sn-over-time", "Standings Over Time", renderStandingsReplaySection(s.standingsHistory, s.playoffTeams, s))}
-
-    ${trend ? snSection("sn-trend", "Weekly Scoring Trend", trend) : ""}
-
-    ${isTotal ? "" : renderPowerRankHistorySection(s.season)}
-
-    ${snSection("sn-slots", "Points By Starting Slot", snPanel("", renderPositionTable(s.positionTable), { cls: "sn-slots-panel" }))}
-
-    ${isTotal ? snSection("sn-zero", "Zero-Point Starts", zeroStartsAllTimeHtml(s.zeroAllTime)) : v.zero ? snSection("sn-zero", "Zero-Point Starts", zeroStartsHtml(v.zero)) : ""}
-
-    ${snSection("sn-extremes", "Season Extremes", extremes)}
-
-    ${isTotal ? snSection("sn-luck", "Luck", `<div class="sn-two-col">${snPanel("Top 10 Luckiest Seasons", luckRows(s.top5Luckiest))}${snPanel("Top 10 Unluckiest Seasons", luckRows(s.top5Unluckiest))}</div>`) : ""}
-
+    ${recap("champion")}
+    ${isTotal ? "" : snSection("sn-bracket", "Playoff Bracket", bracket)}
+    ${isTotal ? snSection("sn-luck", "Luck", luck) : snSection("sn-over-time", "Standings Over Time", renderStandingsReplaySection(s.standingsHistory, s.playoffTeams, s))}
+    ${isTotal ? "" : renderPowerRankHistorySection(s.season)}`,
+    weekly: `
+    ${isTotal ? "" : snSection("sn-grid", "Season Grid", seasonGridHtml(v.grid))}
+    ${snSection("sn-trend", "Weekly Scoring Trend", trend)}
+    ${snSection("sn-extremes", "Season Extremes", extremes)}`,
+    awards: `
+    ${recap("awards")}
     ${renderAwardsMetricsSection(s)}
-
+    ${renderAwardsSection(s.season)}`,
+    players: `
     ${renderWireMetricsSection(s)}
-
-    ${renderInjuryMetricsSection(s)}
-
-    ${renderAwardsSection(s.season)}
-  `;
+    ${snSection("sn-slots", "Points By Starting Slot", snPanel("", renderPositionTable(s.positionTable), { cls: "sn-slots-panel" }))}
+    ${snSection("sn-zero", "Zero-Point Starts", isTotal ? zeroStartsAllTimeHtml(s.zeroAllTime) : v.zero ? zeroStartsHtml(v.zero) : "")}
+    ${renderInjuryMetricsSection(s)}`,
+  });
 }
 
 document.addEventListener("DOMContentLoaded", renderSeasonPage);

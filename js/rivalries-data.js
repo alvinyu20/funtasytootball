@@ -231,7 +231,6 @@ const RivalriesData = (function () {
   function opponentChips(pairGameLog, managers, idA, { currentIds, selectedB } = {}) {
     const names = {};
     (managers || []).forEach((m) => (names[m.userId] = nameOf(m)));
-    const abbr = abbreviations((managers || []).map(nameOf));
     const chips = [];
     (managers || []).forEach((m) => {
       if (m.userId === idA) return;
@@ -242,7 +241,6 @@ const RivalriesData = (function () {
       chips.push({
         id: m.userId,
         name: nameOf(m),
-        abbr: abbr[nameOf(m)],
         w: t.w,
         l: t.l,
         t: t.t,
@@ -264,8 +262,7 @@ const RivalriesData = (function () {
   */
   function leagueMap(pairGameLog, managers, { currentIds, meId, includePast } = {}) {
     const ordered = orderManagers(managers, { currentIds, meId, includePast });
-    const abbr = abbreviations((managers || []).map(nameOf));
-    const head = (m) => ({ id: m.userId, name: nameOf(m), abbr: abbr[nameOf(m)], isMe: m.userId === meId, past: !isCurrent(m.userId, currentIds) });
+    const head = (m) => ({ id: m.userId, name: nameOf(m), isMe: m.userId === meId, past: !isCurrent(m.userId, currentIds) });
     const cols = ordered.map(head);
     const known = new Set((managers || []).map((m) => m.userId));
     const rows = ordered.map((row) => {

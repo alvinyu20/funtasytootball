@@ -46,7 +46,7 @@ test("the jump-to links scroll with data-jump, never by hash, because the hash c
 
 test("scripts load in dependency order, with the number crunching before the page", () => {
   const order = [...html.matchAll(/<script src="js\/([a-z-]+)\.js(?:\?v=[0-9a-f]+)?"><\/script>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(order, ["nav", "config", "photo-ids", "utils", "my-team", "ui", "sleeper-api", "deep-history", "manual-history", "history-data", "rivalries-data", "rivalries", "links", "tools"]);
+  assert.deepStrictEqual(order, ["nav", "config", "photo-ids", "utils", "my-team", "ui", "sleeper-api", "deep-history", "manual-history", "history-data", "rivalries-data", "rivalries", "place", "tables", "links", "tools"]);
   assert.ok(!/js\/(?:teams-data|record-book|charts)\.js/.test(html), "nothing the page doesn't use");
 });
 

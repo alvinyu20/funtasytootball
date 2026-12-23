@@ -786,20 +786,9 @@ a.rb-cat:hover .rb-cat-arrow { color: var(--accent); transform: translateX(3px);
   text-transform: uppercase;
   line-height: 1.1;
 }
-.rb-cat-sub { margin: 3px 0 0; font-size: var(--fs-sm); color: var(--chalk-dim); line-height: 1.45; }
 .rb-eras { margin-top: 18px; }
 .rb-era-line { margin: 14px 0 0; font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk-dim); }
 .rb-era-line strong { color: var(--chalk); font-weight: 500; }
-.rb-banner {
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border: 1px dashed var(--accent-dim);
-  border-radius: var(--radius);
-  background: rgba(243, 242, 237, 0.031);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  color: var(--chalk-dim);
-}
 .rb-colhead {
   display: grid;
   grid-template-columns: var(--rb-cols);
@@ -886,9 +875,8 @@ details.rb-row > .rb-summary:hover .rb-chev { color: var(--accent); }
 
 @media (max-width: 720px) {
   .rb-cat-title { font-size: var(--fs-xl); }
-  .rb-cat-head { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; align-items: start; }
+  .rb-cat-head { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 12px; }
   .rb-cat-head > .rb-cat-icon { width: 40px; height: 40px; }
-  .rb-cat-head > .rb-cat-count { grid-column: 1 / -1; }
   .rb-cat-heading { font-size: var(--fs-2xl); }
   .rb-colhead { display: none; }
   .rb-summary {
@@ -4708,3 +4696,44 @@ main:has(~ nav.next) { padding-bottom: 0; }
   .tm-opp-name { font-size: var(--fs-xs); letter-spacing: -0.02em; }
   .tm-h2h-head, .tm-h2h-row { grid-template-columns: minmax(104px, 1.4fr) 34px minmax(40px, 0.7fr) 40px 32px 14px; column-gap: 7px; }
 }
+
+/* ---- wide tables as rows on a phone, and the "Just me" switch (js/tables.js) ---- */
+.not-me { display: none !important; }
+.just-me { flex: none; min-height: 32px; padding: 4px 12px; font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk); background: none; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+.just-me:hover, .just-me:focus-visible { border-color: var(--accent); }
+.just-me[aria-pressed="true"] { font-weight: 600; color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.just-line { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+:is(.panel-head, .sn-panel-head) > .just-me { margin-left: auto; }
+.yard-divider > .just-me { margin: -6px 0; }
+
+@media (max-width: 720px) {
+  .just-me { min-height: 38px; padding: 4px 14px; }
+  .cr-rows.only-me .cr-extra.mine { display: grid; }
+
+  *:has(> table.fold) { overflow-x: visible; }
+  table.fold, table.fold > tbody, table.fold > tfoot { display: block; width: 100%; min-width: 0 !important; border-spacing: 0; }
+  table.fold > thead { display: none; }
+  table.fold tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 48px; padding: 6px 26px 6px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  table.fold tr:last-child { border-bottom: 0; }
+  table.fold tr::before { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+  table.fold tr::after { content: ""; position: absolute; right: 8px; top: 20px; width: 8px; height: 8px; border: solid var(--chalk-dim); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.15s; }
+  table.fold tr.open::after { top: 25px; transform: rotate(-135deg); }
+  table.fold tr > :is(td, th) { display: none; width: auto !important; min-width: 0; padding: 0 !important; text-align: center; background: none !important; border: 0; box-shadow: none !important; }
+  table.fold tr > .fold-lead { order: -2; position: static; display: block; flex: 0 1 auto; max-width: none !important; overflow: hidden; text-align: left !important; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md) !important; letter-spacing: 0 !important; }
+  table.fold tr > .fold-lead + .fold-keep, table.fold tr > .fold-lead:has(~ .fold-keep):not(:has(~ .fold-lead)) { margin-right: auto; }
+  table.fold tr > .fold-keep { order: -1; display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; min-width: 56px; }
+  table.fold tr.open > td:not(.fold-never, .fold-keep, .fold-lead) { order: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 calc((100% - 30px) / 6); margin-top: 8px; }
+  table.fold-few tr.open > td:not(.fold-never, .fold-keep, .fold-lead) { flex: 1 0 auto; }
+  table.fold tr > td[data-h]::before { content: attr(data-h); margin-bottom: 2px; font-family: var(--font-data); font-size: var(--fs-micro); font-weight: 400; line-height: 1.2; color: var(--chalk-dim); white-space: nowrap; }
+  table.fold tr.mine { background: rgba(243, 242, 237, 0.062); box-shadow: inset 3px 0 0 var(--accent); }
+  table.fold tr.open > td > :is(.sn-g, .sn-pr, .sn-odds, .sq) { width: 100%; }
+}
+
+/* ---- a Record Book category starts with its records ---- */
+.rb-inside .scoreboard, .rb-inside .fresh-line { display: none; }
+.rb-inside main.wrap { margin-top: 4px; }
+.rb-cat-head > .rb-back { grid-column: 1 / -1; margin: 0; justify-self: start; }
+.rb-counts { margin-top: 28px; padding: 16px; font-size: var(--fs-sm); line-height: 1.5; color: var(--chalk-dim); background: var(--card); border-radius: var(--radius); }
+.rb-counts h3 { margin: 0 0 6px; font-size: var(--fs-md); color: var(--chalk); }
+.rb-counts p { margin: 0 0 8px; }
+.rb-counts p:last-child { margin: 0; }

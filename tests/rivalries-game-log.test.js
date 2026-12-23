@@ -102,11 +102,11 @@ test("game log: long histories show a few meetings and a button for the rest; sh
   assert.strictEqual(count(html(few, "riv-log-panel"), /riv-extra/g), 0);
 });
 
-test("top card: your own name reads YOU, everyone else is four letters, and the page's copy has the jump-to id the sheet's copy lacks", () => {
+test("top card: both managers by face and username, and the page's copy has the jump-to id the sheet's copy lacks", () => {
   const c = page(fakeStats([raw("u1", "u2", 130, 100, 2023, 5)]));
   c.renderRivalry("u1", "u2");
   const hero = html(c, "riv-hero");
-  assert.ok(/<span>YOU<\/span> <span class="riv-vs">vs<\/span> <span class="av av-lg" data-av="hmart92"[^>]*>H<\/span><span>HMAR<\/span>/.test(hero));
+  assert.ok(/<span>yulovesyou<\/span><\/span><span class="riv-vs">vs<\/span><span class="riv-who"><span class="av av-lg" data-av="hmart92"[^>]*>H<\/span><span>hmart92<\/span>/.test(hero));
   assert.ok(hero.includes('id="riv-this"'));
   assert.ok(hero.includes('<span class="riv-record">1-0</span>'));
   const model = runInLoadedContext(c, 'rivalryModel("u1", "u2")');
@@ -143,13 +143,13 @@ test("names are escaped everywhere they are printed", () => {
   assert.ok(everything.includes("&lt;img"), "it is printed as text instead");
 });
 
-test("opponent chips: your own is YOU, the open one is pressed, and the color says who leads", () => {
+test("opponent chips: usernames, the open one is pressed, and the color says who leads", () => {
   const stats = fakeStats([raw("u1", "u2", 130, 100, 2023, 5), raw("u1", "u2", 120, 100, 2023, 6)]);
   const c = page(stats);
   c.renderRivalry("u2", "u1");
   const chips = html(c, "riv-chips");
   assert.strictEqual(count(chips, /<button/g), 1);
-  assert.ok(chips.includes('<span class="rc-n">YOU</span><span class="rc-r">0-2</span>'), "hmart92's record against you");
+  assert.ok(chips.includes('<span class="rc-n">yulovesyou</span><span class="rc-r">0-2</span>'), "hmart92's record against you");
   assert.ok(chips.includes("riv-chip trail sel"), "hmart92 trails and this chip is the open one");
   assert.ok(chips.includes('aria-pressed="true"'));
   c.renderRivalry("u1", "u2");
@@ -211,10 +211,11 @@ test("streaks and record lists: your own rows are highlighted, and a row opens w
   const streaks = runInLoadedContext(c, "streaksHtml()");
   assert.ok(streaks.includes("riv-streak mine"));
   assert.ok(streaks.includes('data-riv-a="u1" data-riv-b="u2"'), "the card for a rivalry you are in opens from your side even though hmart92 holds the streak");
-  assert.ok(streaks.includes("hmart92 over yulovesyou") === true);
+  const words = (h) => h.replace(/<span class="av.*?<\/span>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  assert.ok(words(streaks).includes("hmart92 over yulovesyou"));
   const rows = runInLoadedContext(c, 'recordRowsHtml(RIV.records.lopsided, "lopsided")');
   assert.ok(rows.includes("riv-rr mine"));
-  assert.ok(rows.includes("YOU over CAIT"));
+  assert.ok(words(rows).includes("yulovesyou over caityb"));
   assert.ok(rows.includes('<span class="rr-v">8-1</span><span class="rr-s">89%</span>'));
   const blow = runInLoadedContext(c, 'recordRowsHtml(RIV.records.blowouts, "blowouts")');
   assert.ok(/<span class="rr-v">[\d.]+<\/span><span class="rr-s">2023 wk \d+<\/span>/.test(blow), "a margin and the game it came from");
@@ -238,13 +239,13 @@ test("career compare: the leader of each row is marked on its own side, and the 
   assert.strictEqual(count(cc, /riv-cc-row/g), 9);
   assert.strictEqual(count(cc, /cc-pill win-a/g), 9, "yulovesyou leads every row");
   assert.strictEqual(count(cc, /cc-pill win-b/g), 0);
-  assert.ok(cc.includes("9 to 0 for YOU"));
-  assert.ok(cc.includes("YOU +4"), "titles: 5 against 1");
+  assert.ok(cc.includes("9 to 0 for yulovesyou"));
+  assert.ok(cc.includes("yulovesyou +4"), "titles: 5 against 1");
   assert.ok(cc.includes("ESPN years included"));
   c.renderRivalry("u2", "u1");
   const flipped = html(c, "riv-compare-panel");
   assert.strictEqual(count(flipped, /cc-pill win-b/g), 9, "swap the sides and the winner moves to the other column");
-  assert.ok(flipped.includes("9 to 0 for YOU"));
+  assert.ok(flipped.includes("9 to 0 for yulovesyou"));
 });
 
 test("career compare: with no career data for a manager the block is left out instead of drawn empty", () => {

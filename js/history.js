@@ -299,7 +299,7 @@ function seasonGridHtml(data, liveSeason) {
 
   return `
     <div class="sg-wrap stay-scrollable">
-      <table class="sg-table"><thead>${head}</thead><tbody>${body}</tbody></table>
+      <table class="sg-table" data-fold="-1"><thead>${head}</thead><tbody>${body}</tbody></table>
     </div>
     ${seasonLegendHtml(latestYear, !!liveYear, false)}`;
 }

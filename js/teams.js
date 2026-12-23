@@ -766,7 +766,7 @@ function renderRoute() {
   // #me is "whoever picked a team here": their own page, or the picker for somebody new.
   const me = id === "me" && typeof MyTeam !== "undefined" ? MyTeam.get() : null;
   const owner = id ? TEAMS.owners.find((o) => (me ? MyTeam.isMine(o.name) : o.userId === id)) : null;
-  if (id === "me" && owner && typeof history !== "undefined" && history.replaceState) history.replaceState(null, "", `#${encodeURIComponent(owner.userId)}`);
+  if (id === "me" && owner && typeof history !== "undefined" && history.replaceState) history.replaceState(history.state, "", `#${encodeURIComponent(owner.userId)}`);
   if (id === "me" && !me && typeof MyTeam !== "undefined") MyTeam.open();
   const manager = owner ? TEAMS.stats.managers.find((m) => m.userId === owner.userId) : null;
   if (owner && manager) showProfile(owner, manager);

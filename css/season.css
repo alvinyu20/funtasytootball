@@ -550,3 +550,14 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-team-name, .sn-li-owner, .sn-g-team, .sn-slot-team { font-size: var(--fs-xs) !important; letter-spacing: -0.02em !important; }
   .sn-standings-panel .sn-table :is(th, td) { padding-left: 4px; padding-right: 4px; }
 }
+
+/* ---- the four tabs ---- */
+.sn-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 560px; }
+.sn-tabs a { justify-content: center; padding: 0 8px; }
+.sn-tab[hidden] { display: none; }
+.sn-summary-solo { grid-template-columns: minmax(0, 1fr); }
+.sn-tab > .sn-section:first-child > .yard-divider { margin-top: 16px; }
+@media (max-width: 720px) {
+  .sn-grid-panel tfoot tr { color: var(--chalk-dim); }
+  .fold .sn-c-chip, .fold .sn-g-res { font-size: var(--fs-sm); }
+}

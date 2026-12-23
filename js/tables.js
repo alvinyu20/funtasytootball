@@ -1,0 +1,139 @@
+/*
+  Long and wide lists, made easier to read. Pages only mark them up; this file does the rest,
+  whenever a page draws something new.
+
+    Wide tables   <table data-fold="-2,-1"> on a phone each row shows its name and those columns
+                  (counted like Array.at, 0 is the first), and a tap opens the others under it,
+                  each with its column's name. data-fold-lead="2" when the name is the second cell.
+    Just me       a switch on any list of eight or more managers that has you in it.
+                  It hides everybody else's row in that list.
+*/
+const SiteTables = (function () {
+  const LONG = 8;
+
+  // ---- wide tables ----------------------------------------------------------------------
+  // Which cells stay in view: "-2,-1" of 12 -> [10, 11]
+  function keptCells(spec, count) {
+    return String(spec || "")
+      .split(",")
+      .map((n) => Number(n))
+      .map((n) => (n < 0 ? count + n : n))
+      .filter((n) => Number.isInteger(n) && n >= 0 && n < count);
+  }
+
+  function fold(table) {
+    const names = [...table.querySelectorAll("thead tr:last-child > *")].map((th) => {
+      const short = th.querySelector(".short-label");
+      return th.getAttribute("data-name") || (short || th).textContent.trim();
+    });
+    const lead = Number(table.getAttribute("data-fold-lead")) || 1;
+    const keep = keptCells(table.getAttribute("data-fold"), names.length);
+    table.classList.add("fold");
+    table.classList.toggle("fold-few", names.length - lead - keep.length <= 4);
+    table.querySelectorAll("tbody > tr, tfoot > tr").forEach((row) => {
+      if (row.hasAttribute("data-fold-row")) return;
+      row.setAttribute("data-fold-row", "");
+      [...row.children].forEach((cell, i) => {
+        if (i < lead) return cell.classList.add("fold-lead");
+        if (names[i]) cell.setAttribute("data-h", names[i]);
+        if (keep.includes(i)) cell.classList.add("fold-keep");
+        else if (!names[i] && !cell.textContent.trim()) cell.classList.add("fold-never");
+      });
+    });
+  }
+
+  // ---- just me --------------------------------------------------------------------------------
+  const ROWS = "tr, .pr-phone-item, .sos-row, .strip-row, .cr-row, .sn-li, .sn-li-item, .sn-inj-row, .sn-inj-item";
+  const NOT_ROWS = ".sn-st-more, .sn-inj-head, .sos-axis, .strip-axis";
+  const rowsOf = (list) => [...list.children].filter((el) => el.matches(ROWS) && !el.matches(NOT_ROWS));
+  const isMine = (row) => row.classList.contains("mine") || !!row.querySelector(":scope > .mine");
+
+  function filter(list, on) {
+    list.classList.toggle("only-me", on);
+    rowsOf(list).forEach((row) => {
+      const hide = on && !isMine(row);
+      row.classList.toggle("not-me", hide);
+      const more = row.nextElementSibling; // the hidden row a tap opens
+      if (more && more.matches(".sn-st-more")) more.classList.toggle("not-me", hide);
+    });
+  }
+
+  const lists = (button) => [...document.querySelectorAll("main .only-me, main tbody, main ol, main div")].filter((l) => l.justMe === button);
+
+  function mount(list) {
+    const table = list.closest("table");
+    const panel = list.closest(".panel");
+    // In the panel's heading; without one, in the line over the section it opens.
+    const section = panel && panel.closest(".sn-section");
+    const head = panel && (panel.querySelector(":scope > .panel-head, :scope > .sn-panel-head") || (section && section.querySelector(".panel") === panel && section.querySelector(".yard-divider")));
+    // The same list drawn twice (a table, and cards for phones) shares one switch.
+    list.justMe = head && head.querySelector("[data-just]");
+    if (list.justMe) return;
+    const block = table ? table.closest(".sn-table-wrap, .stay-scrollable, .riv-map-scroll, .heatmap-table-wrap") || table : list;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "just-me";
+    button.setAttribute("data-just", "");
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = "Just me";
+    if (head) head.appendChild(button);
+    else {
+      const line = document.createElement("div");
+      line.className = "just-line";
+      line.appendChild(button);
+      block.before(line);
+    }
+    button.addEventListener("click", () => {
+      const on = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(on));
+      lists(button).forEach((l) => {
+        filter(l, on);
+        const row = on && l.querySelector(":scope > tr.mine[data-fold-row]");
+        if (row) row.classList.add("open");
+      });
+    });
+    list.justMe = button;
+  }
+
+  // Called after My Team has marked the page (js/my-team.js), and when the team changes.
+  function markMine() {
+    const main = document.querySelector("main:not(.home, .teams)");
+    if (!main) return;
+    const found = new Set();
+    main.querySelectorAll(".mine").forEach((mine) => {
+      const row = mine.matches("summary") ? mine.parentElement : mine;
+      if (row.matches(ROWS) && rowsOf(row.parentElement).length >= LONG) found.add(row.parentElement);
+    });
+    main.querySelectorAll("[data-just]").forEach((button) => {
+      const mine = [...found].filter((l) => l.justMe === button);
+      const on = button.getAttribute("aria-pressed") === "true";
+      if (mine.length) return mine.forEach((l) => filter(l, on));
+      lists(button).forEach((l) => filter(l, false));
+      const line = button.closest(".just-line");
+      (line || button).remove();
+    });
+    found.forEach((list) => (!list.justMe || !list.justMe.isConnected) && mount(list));
+  }
+
+  // ---- start ---------------------------------------------------------------------------------
+  function init() {
+    const main = document.querySelector("main") || document.body;
+    const foldAll = () => main.querySelectorAll("table[data-fold]").forEach(fold);
+    foldAll();
+    let waiting = false;
+    new MutationObserver((changes) => {
+      if (waiting || !changes.some((c) => c.addedNodes.length)) return;
+      waiting = true;
+      requestAnimationFrame(() => ((waiting = false), foldAll()));
+    }).observe(main, { childList: true, subtree: true });
+    document.addEventListener("click", (e) => {
+      const row = e.target.closest && e.target.closest("tr[data-fold-row]");
+      if (!row || e.target.closest("a, button, summary, input") || !window.matchMedia("(max-width: 720px)").matches) return;
+      row.classList.toggle("open");
+    });
+  }
+
+  if (typeof document !== "undefined" && document.addEventListener && document.body && typeof MutationObserver !== "undefined") init();
+
+  return { keptCells, markMine };
+})();

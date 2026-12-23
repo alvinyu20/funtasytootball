@@ -13,7 +13,10 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - **Where to next**: three links at the foot of every page, chosen from what the page shows, plus "Copy link to this page".
 - Seasons, Draft and Trades keep the year when you go from one to another.
 - **Search** opens on recent results, takes "hmart vs artmane" or "me vs joe", and lists former managers too.
-- **Section menu**: Seasons, Power Rankings, Trophy Case, Teams and Rivalries have a bar of sections that stays on screen and marks where you are. `season.html?go=sn-bracket#2026` opens at a section.
+- **Back** returns to the same spot with the same rows open (`js/place.js`). Tapping the tab you are on goes to the top.
+- **Just me** (`js/tables.js`): a switch on any list of eight or more managers with you in it; Trades has one that sets its manager filter.
+- **Wide tables on a phone** show a name and the columns that matter; a tap opens the rest (`data-fold` on the table).
+- **Section menu**: Power Rankings, Trophy Case, Teams and Rivalries have a bar of sections that stays on screen and marks where you are. `season.html?go=sn-bracket#2026` opens at a section.
 - A dotted underline on a stat's name opens its meaning.
 - Loading placeholders are gray shapes; if Sleeper is unreachable they become "Not available right now."
 - Bars grow and numbers count up once per panel. Off for people who prefer reduced motion.
@@ -33,7 +36,11 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - **Share** (`js/share.js`) draws the whole table as an image to send or save.
 
 ## Seasons (`js/season.js`, `js/season-data.js`)
-- Order: Summary, Final Standings, Bracket, Season Grid, Standings Over Time, Power Rank History, Points By Starting Slot, Zero-Point Starts, Extremes, MVP & Draft Awards, Waiver Wire, Injury Luck, Awards.
+- Four tabs, in the address (`#2025/weekly`), kept when you change year:
+  - Standings: standings, champion, bracket, Standings Over Time, Power Rank History.
+  - Weekly: Season Grid, extremes. Awards: summary tiles, records set, MVP and draft awards.
+  - Players: Waiver Wire, Points By Starting Slot, Zero-Point Starts, Injury Luck.
+- 2015–2019 have no tabs: standings, then the bracket.
 - PF and points per game are regular season only. The 5th-place game is left out of the grid.
 - Zero-Point Starts counts exactly 0 points, not negative scores.
 
@@ -61,9 +68,11 @@ Current behavior and the decisions behind it, one section per page. Replace what
 ## Record Book (`js/records.js`, `js/record-book.js`, `js/record-defs.js`)
 - Opens on six categories, each with two headline records (`RB_HEADLINES`), from the search file until the live numbers are ready. "Yours" (`#yours`) lists the picked team's records, `#by/<username>` anybody's.
 - Careers and Seasons include 2015–2019; the other categories are Sleeper era only. One entry per record in `js/record-defs.js`.
+- A category opens on its records; what counts and what is still locked is said at the bottom.
 - Rate records need three seasons. Blowout = 30+ points, narrow = 5 or less. Ties share a rank.
 - Dates and NEW badges come from a week-by-week replay (`scripts/build-records-feed.js`).
 
 ## Rivalries (`js/rivalries.js`, `js/rivalries-data.js`)
 - Opens on the link's pair, then your hottest rivalry, then this week's featured matchup. The pair is in the address (`#idA-vs-idB`).
+- Managers go by face and username everywhere on the page, never initials.
 - The game log and map start in 2020; career numbers include the ESPN years.

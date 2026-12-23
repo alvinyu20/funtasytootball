@@ -130,6 +130,11 @@ const MyTeam = (function () {
 
   function decorate(root) {
     if (!root || !root.querySelectorAll) return;
+    markAll(root);
+    if (typeof SiteTables !== "undefined") SiteTables.markMine();
+  }
+
+  function markAll(root) {
     root.querySelectorAll(".mine, .mine-name").forEach((el) => el.classList.remove("mine", "mine-name"));
     const me = normalize(get());
     if (!me) return;

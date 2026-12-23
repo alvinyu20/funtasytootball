@@ -73,7 +73,7 @@ test("renderManualSeasonSummary: every one of the 5 real seasons renders without
   }
 });
 
-test("renderManualSeasonSummary: Playoff Bracket renders before Final Standings", () => {
+test("renderManualSeasonSummary: Final Standings come first, then the Playoff Bracket", () => {
   const ctx = setup();
   const season2019 = ctx.ManualHistory.findSeason(REAL_MANUAL_HISTORY, 2019);
   const html = ctx.renderManualSeasonSummary(season2019);
@@ -81,7 +81,7 @@ test("renderManualSeasonSummary: Playoff Bracket renders before Final Standings"
   const bracketIdx = html.indexOf(">Playoff Bracket<");
   const standingsIdx = html.indexOf(">Final Standings<");
   assert.ok(bracketIdx > -1 && standingsIdx > -1, "both section labels should be present");
-  assert.ok(bracketIdx < standingsIdx, "Playoff Bracket should come before Final Standings");
+  assert.ok(standingsIdx < bracketIdx);
 });
 
 test("renderManualSeasonSummary: Final Standings has an Avg/Wk column instead of a Playoffs column, correctly computed from PF and games played", () => {

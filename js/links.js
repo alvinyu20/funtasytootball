@@ -90,7 +90,7 @@ const SiteLinks = (function () {
     if (page === "index") links = [mine ? pagePlace(mine) : teams, rankings, records];
     else if (page === "power-rankings") links = latest ? [seasonLink(latest), draftLink(latest), tradesLink(latest)] : [season, draft, teams];
     else if (page === "season") {
-      const y = year || (raw === "total" ? null : latest);
+      const y = year || (raw.split("/")[0] === "total" ? null : latest);
       if (!y) links = [trophies, records, rivalries];
       else if (y < FIRST_DRAFT_YEAR) links = [seasonLink(y + 1), trophies, records];
       else links = [draftLink(y), tradesLink(y), y > FIRST_YEAR ? seasonLink(y - 1) : trophies];

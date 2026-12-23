@@ -55,6 +55,8 @@ const KNOWN_EXPORTS = {
   "draft-data.js": ["DraftData"],
   "tools.js": ["SiteTools"],
   "links.js": ["SiteLinks"],
+  "place.js": ["SitePlace"],
+  "tables.js": ["SiteTables"],
   "share.js": ["Share"],
 };
 

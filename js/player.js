@@ -401,7 +401,7 @@ function renderOwnershipHistory(player) {
     </div>
     <div class="chart-tab-panel" data-chart-panel="by-span">
       <div class="heatmap-table-wrap stay-scrollable">
-        <table class="stat-table compact-mobile ownership-table">
+        <table class="stat-table compact-mobile ownership-table" data-fold="-3,-1">
           <thead><tr><th>Owner</th><th>Span</th><th><span class="full-label">Games Owned</span><span class="short-label">Owned</span></th><th><span class="full-label">Games Started</span><span class="short-label">Started</span></th><th>PPG</th></tr></thead>
           <tbody>${spanRows}</tbody>
         </table>

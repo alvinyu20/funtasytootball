@@ -375,18 +375,16 @@ function rbCategoryHtml(opts) {
 
   return `
     <div class="rb-category">
-      <a class="rb-back" href="#">← Record Book</a>
       <header class="rb-cat-head">
+        <a class="rb-back" href="#">← Record Book</a>
         <span class="rb-cat-icon rb-cat-icon-lg">${rbIcon(category.icon)}</span>
         <div>
           <h2 class="rb-cat-heading">${escapeHtml(category.title)}</h2>
-          <p class="rb-cat-sub">${escapeHtml(category.blurb)}</p>
         </div>
         <span class="rb-cat-count">${rbPlural(total, "record")}</span>
       </header>
       ${rbEraPillsHtml(category.id, eras, era)}
       <p class="rb-era-line">Showing <strong>${escapeHtml(rbEraSummary(seasons))}</strong> · tap a record for its top 10</p>
-      ${notices.map((n) => `<p class="rb-banner">${escapeHtml(n)}</p>`).join("")}
       <div class="rb-colhead" aria-hidden="true">
         <span>Record</span><span>Record Holder</span><span>Record Value</span><span></span>
       </div>
@@ -403,6 +401,7 @@ function rbCategoryHtml(opts) {
       </section>`
         )
         .join("")}
+      ${notices.length ? `<section class="rb-counts"><h3>What counts</h3>${notices.map((n) => `<p>${escapeHtml(n)}</p>`).join("")}</section>` : ""}
     </div>`;
 }
 
@@ -441,6 +440,8 @@ function rbRenderView() {
   if (!root) return;
   const route = rbParseRoute(location.hash);
   const counts = RecordBook.countByCategory();
+  // Inside a category its own heading is enough: the records start on the first screen.
+  if (document.body && document.body.classList) document.body.classList.toggle("rb-inside", !!route.category);
 
   if (!route.category) {
     const me = typeof MyTeam === "undefined" ? null : MyTeam.get();

@@ -108,7 +108,7 @@ const SiteTools = (function () {
     if (!host) return;
     const labels = [...host.querySelectorAll(".yard-divider > .label")];
     const old = host.querySelector(":scope > .sec-made");
-    if (old || labels.length < 3) return;
+    if (old || labels.length < 3 || host.querySelector(".sn-tabs")) return; // Seasons has tabs instead
     const links = labels.map((label, i) => {
       const target = label.closest(".sn-section") || label.parentElement;
       if (!target.id) target.id = `sec-${i + 1}`;
@@ -120,7 +120,6 @@ const SiteTools = (function () {
     // Power Rankings opens with the table itself; the bar waits under it.
     const first = labels[0].closest(".sn-section") || labels[0].parentElement;
     host.insertBefore(bar, host.id === "pr-content" ? first : host.firstElementChild);
-    followLink();
   }
 
   function targetOf(link) {
@@ -130,7 +129,7 @@ const SiteTools = (function () {
 
   // Marks the section being read, and hides links to sections this season doesn't have.
   function spy() {
-    const bar = document.querySelector(".hist-jump");
+    const bar = document.querySelector(".hist-jump:not(.sn-tabs)");
     if (!bar || !bar.offsetParent) return;
     const line = bar.getBoundingClientRect().bottom + 24;
     let current = null;
@@ -326,6 +325,7 @@ const SiteTools = (function () {
     const refresh = () => {
       waiting = false;
       buildSectionBar();
+      followLink();
       markTerms(document.body);
       spy();
     };
