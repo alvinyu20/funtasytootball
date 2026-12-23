@@ -1,6 +1,25 @@
 let ALL_TRADES = [];
 const TRADES_PAGE = 20;
-const TRADE_VIEW = { sort: "new", manager: "", season: "", shown: TRADES_PAGE };
+const TRADE_VIEW = { sort: "new", manager: "", season: "", trade: "", shown: TRADES_PAGE };
+
+// The view lives in the address, so any of them can be sent to somebody:
+//   #manager=artmane&year=2025&sort=big    #trade=<id> (one trade, open)
+function tradeViewFromHash(hash) {
+  const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  const sort = q.get("sort");
+  return { sort: ["big", "close"].includes(sort) ? sort : "new", manager: q.get("manager") || "", season: q.get("year") || "", trade: q.get("trade") || "" };
+}
+
+function tradeHash(view) {
+  const q = new URLSearchParams();
+  if (view.trade) q.set("trade", view.trade);
+  else {
+    if (view.manager) q.set("manager", view.manager);
+    if (view.season) q.set("year", view.season);
+    if (view.sort !== "new") q.set("sort", view.sort);
+  }
+  return String(q) ? `#${q}` : "";
+}
 
 async function renderTradesPage() {
   const errorBox = document.getElementById("trades-error");
@@ -37,8 +56,7 @@ async function renderTradesPage() {
 
     if (ALL_TRADES.length) {
       filterBox.style.display = "";
-      filterBox.innerHTML = tradeControlsHtml(ALL_TRADES);
-      renderList();
+      showTradeView(tradeViewFromHash(location.hash));
     } else {
       listBox.innerHTML = `<div class="empty-state">No trades recorded yet — check back once your league starts wheeling and dealing.</div>`;
     }
@@ -66,8 +84,9 @@ function tradeResult(trade) {
 
 // The trades the controls ask for. Trades without a verdict go last when sorting by one.
 function filterTrades(trades, view) {
+  if (view.trade) return trades.filter((t) => String(t.transactionId) === view.trade);
   const list = trades.filter(
-    (t) => (!view.season || String(t.season) === String(view.season)) && (!view.manager || t.teams.some((x) => tradeName(x) === view.manager))
+    (t) => (!view.season || String(t.season) === String(view.season)) && (!view.manager || t.teams.some((x) => tradeName(x).toLowerCase() === view.manager.toLowerCase()))
   );
   if (view.sort === "new") return list;
   const gap = new Map(list.map((t) => [t, tradeResult(t).gap]));
@@ -80,7 +99,8 @@ function tradeControlsHtml(trades) {
   const managers = [...new Set(trades.flatMap((t) => t.teams.map(tradeName)))].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
   const option = (value, text, on) => `<option value="${escapeHtml(value)}"${on ? " selected" : ""}>${escapeHtml(text)}</option>`;
   const select = (id, label, all, values, current) =>
-    `<select class="tr-select" id="${id}" aria-label="${label}">${option("", all, !current)}${values.map((v) => option(v, v, v === current)).join("")}</select>`;
+    `<select class="tr-select" id="${id}" aria-label="${label}">${option("", all, !current)}${values.map((v) => option(v, v, v.toLowerCase() === String(current).toLowerCase())).join("")}</select>`;
+  if (TRADE_VIEW.trade) return `<button type="button" class="pill" data-all-trades>← All trades</button>`;
   return `
     <div class="tr-sorts" role="group" aria-label="Sort trades">${[["new", "Newest"], ["big", "Biggest wins"], ["close", "Closest"]]
       .map(([key, label]) => `<button type="button" class="pill${TRADE_VIEW.sort === key ? " on" : ""}" data-sort="${key}" aria-pressed="${TRADE_VIEW.sort === key}">${label}</button>`)
@@ -139,6 +159,14 @@ function tradeGotText(team) {
   return `Got ${items.slice(0, 2).join(", ")}${items.length > 2 ? ` +${items.length - 2} more` : ""}`;
 }
 
+// Where a trade leads: the two managers' rivalry, its season, and its own address.
+function tradeLinksHtml(trade, order) {
+  const ids = order.map((t) => t.info.userId);
+  const pair = order.length === 2 && ids[0] && ids[1] ? `<a href="rivalries.html#${ids[0]}-vs-${ids[1]}">${escapeHtml(tradeName(order[0]))} vs ${escapeHtml(tradeName(order[1]))}</a>` : "";
+  const own = trade.transactionId ? `<button type="button" data-copy-link="#trade=${escapeHtml(String(trade.transactionId))}">Copy link</button>` : "";
+  return `${pair}<a href="season.html#${escapeHtml(String(trade.season))}">${escapeHtml(String(trade.season))} season</a>${own}`;
+}
+
 // One line per side, winner first; everything else waits for a tap.
 function renderTradeCard(trade) {
   const result = tradeResult(trade);
@@ -167,33 +195,43 @@ function renderTradeCard(trade) {
     .join("");
 
   return `
-    <details class="trade-card">
+    <details class="trade-card"${TRADE_VIEW.trade ? " open" : ""}>
       <summary>
         <span class="tr-top"><span class="tr-when">${escapeHtml(String(trade.season))} · Week ${trade.week}</span>${result.label ? `<span class="tr-result ${result.state}">${escapeHtml(result.label)}</span>` : ""}</span>
         ${lines}
       </summary>
       <div class="trade-sides">${sides}</div>
+      <div class="tr-next">${tradeLinksHtml(trade, result.order)}</div>
     </details>`;
 }
 
 function renderList() {
   const list = filterTrades(ALL_TRADES, TRADE_VIEW);
   const left = list.length - TRADE_VIEW.shown;
+  document.getElementById("sb-title").textContent = `${list.length} Trade${list.length === 1 ? "" : "s"}`;
   document.getElementById("trades-list").innerHTML = list.length
     ? `<div class="tr-list">${list.slice(0, TRADE_VIEW.shown).map(renderTradeCard).join("")}</div>${left > 0 ? `<button type="button" class="pill tr-more">Show ${Math.min(left, TRADES_PAGE)} more of ${left}</button>` : ""}`
     : `<div class="empty-state">No trades match.</div>`;
 }
 
-function changeTradeView(change) {
+function showTradeView(change) {
   Object.assign(TRADE_VIEW, { shown: TRADES_PAGE }, change);
   document.getElementById("trade-filter").innerHTML = tradeControlsHtml(ALL_TRADES);
   renderList();
 }
 
+function changeTradeView(change) {
+  showTradeView(change);
+  history.replaceState(null, "", tradeHash(TRADE_VIEW) || location.pathname);
+  if (typeof SiteLinks !== "undefined") SiteLinks.refresh();
+}
+
 function bindTradeControls() {
+  window.addEventListener("hashchange", () => ALL_TRADES.length && showTradeView(tradeViewFromHash(location.hash)));
   document.getElementById("trade-filter").addEventListener("click", (e) => {
     const pill = e.target.closest("[data-sort]");
     if (pill) changeTradeView({ sort: pill.dataset.sort });
+    if (e.target.closest("[data-all-trades]")) changeTradeView({ trade: "" });
   });
   document.getElementById("trade-filter").addEventListener("change", (e) => {
     if (e.target.id === "trade-manager") changeTradeView({ manager: e.target.value });

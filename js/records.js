@@ -13,6 +13,7 @@
 
     #                      landing (the six categories, each with its top marks)
     #yours                 the records the picked team holds
+    #by/artmane            the records a manager holds
     #careers               Careers, all seasons
     #careers/last3         Careers, last three seasons
     #careers/2024          Careers, 2024 only
@@ -92,9 +93,9 @@ function rbMarkHtml([, , title, holder, value]) {
 }
 
 // "All" or the picked manager's own records.
-function rbTabsHtml(mine) {
+function rbTabsHtml(mine, other) {
   const tab = (href, label, on) => `<a class="pill${on ? " on" : ""}" href="${href}"${on ? ' aria-current="true"' : ""}>${label}</a>`;
-  return `<div class="rb-tabs" role="group" aria-label="Which records">${tab("#", "All records", !mine)}${tab("#yours", "Yours", mine)}</div>`;
+  return `<div class="rb-tabs" role="group" aria-label="Which records">${tab("#", "All records", !mine && !other)}${tab("#yours", "Yours", mine)}${other ? tab(`#by/${encodeURIComponent(other)}`, escapeHtml(other), true) : ""}</div>`;
 }
 
 function rbLandingHtml(counts, era, marks) {
@@ -123,7 +124,18 @@ function rbHeldBy(marks, name) {
 
 function rbYoursHtml(marks, name) {
   if (!name) return `${rbTabsHtml(true)}<div class="empty-state">Pick your team to see the records you hold. <button type="button" class="pill" data-myteam-open>Pick your team</button></div>`;
-  if (!marks) return `${rbTabsHtml(true)}${skeletonHtml(6)}`;
+  return rbHeldHtml(marks, name, true);
+}
+
+// "#by/artmane" -> "artmane"
+function rbByName(hash) {
+  const m = /^#by\/(.+)$/.exec(String(hash || ""));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function rbHeldHtml(marks, name, mine) {
+  const tabs = rbTabsHtml(mine, mine ? null : name);
+  if (!marks) return `${tabs}${skeletonHtml(6)}`;
   const held = rbHeldBy(marks, name);
   const groups = RecordBook.CATEGORIES.map((c) => {
     const rows = held.filter((m) => m[1] === c.id);
@@ -134,7 +146,7 @@ function rbYoursHtml(marks, name) {
       : "";
   }).join("");
   return `
-    ${rbTabsHtml(true)}
+    ${tabs}
     <p class="rb-yours-count"><b>${held.length}</b> of ${marks.length} records belong to ${escapeHtml(name)}</p>
     <div class="rb-yours-grid">${groups}</div>`;
 }
@@ -431,8 +443,10 @@ function rbRenderView() {
   const counts = RecordBook.countByCategory();
 
   if (!route.category) {
-    const mine = /^#yours$/.test(location.hash);
-    root.innerHTML = mine ? rbYoursHtml(rbMarks(), typeof MyTeam === "undefined" ? null : MyTeam.get()) : rbLandingHtml(counts, "all", rbMarks());
+    const me = typeof MyTeam === "undefined" ? null : MyTeam.get();
+    const by = rbByName(location.hash);
+    const mine = /^#yours$/.test(location.hash) || (by && me && by.toLowerCase() === me.toLowerCase());
+    root.innerHTML = by && !mine ? rbHeldHtml(rbMarks(), by, false) : mine ? rbYoursHtml(rbMarks(), me) : rbLandingHtml(counts, "all", rbMarks());
     RB_STATE.shownCategory = null;
     return;
   }
@@ -489,7 +503,7 @@ async function renderRecords() {
     window.addEventListener("hashchange", rbRenderView);
   }
 
-  fetchJsonSafe(SEARCH_INDEX_FILE, null).then((index) => {
+  loadSiteIndex().then((index) => {
     if (!index || !Array.isArray(index.records) || RB_STATE.facts) return;
     RB_STATE.saved = index.records;
     if (!rbParseRoute(location.hash).category) rbRenderView();

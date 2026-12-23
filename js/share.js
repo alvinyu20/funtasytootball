@@ -92,7 +92,7 @@ const Share = (function () {
       box.addEventListener("click", (e) => {
         if (e.target === box || e.target.closest("[data-share-close]")) box.close();
         if (e.target.closest("[data-share-image]")) sendImage(box);
-        if (e.target.closest("[data-share-link]")) copyLink(e.target);
+        if (e.target.closest("[data-share-link]")) copyLink(location.href.split("#")[0], e.target);
       });
     }
     box.querySelector("[data-share-image]").textContent = canSendFiles() ? "Share image" : "Save image";
@@ -122,16 +122,6 @@ const Share = (function () {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }, "image/png");
-  }
-
-  async function copyLink(button) {
-    const url = location.href.split("#")[0];
-    try {
-      await navigator.clipboard.writeText(url);
-      button.textContent = "Copied";
-    } catch (err) {
-      window.prompt("Copy this link:", url);
-    }
   }
 
   if (typeof document !== "undefined" && document.addEventListener) {

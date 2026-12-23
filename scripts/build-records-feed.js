@@ -33,6 +33,7 @@ const path = require("node:path");
 const { loadSiteModules } = require("./lib/load-site-modules");
 const { replay } = require("./lib/records-replay");
 const { reachItems } = require("./lib/records-reach");
+const { people } = require("./lib/people");
 
 const ROOT = path.join(__dirname, "..");
 const DEFAULT_KEEP = 60;
@@ -83,8 +84,11 @@ function loadArchives() {
 }
 
 // Every name the search box can find, and every record with who holds it right now.
-function searchIndex(RecordBook, facts, archives, playerIndex) {
+function searchIndex(RecordBook, facts, archives, playerIndex, directory, manual) {
   const latest = archives[archives.length - 1] || {};
+  const teamNames = new Map((latest.users || []).map((u) => [u.user_id, (u.metadata && u.metadata.team_name) || ""]));
+  const { cards, trades, h2h } = people(archives, directory, manual);
+  const played = (p) => (p.totals ? p.totals.gamesOwned * 1000 + p.totals.gamesStarted : 0);
   const records = !facts
     ? []
     : RecordBook.CATEGORIES.flatMap((c) =>
@@ -98,8 +102,11 @@ function searchIndex(RecordBook, facts, archives, playerIndex) {
         )
       );
   return {
-    managers: (latest.users || []).map((u) => [u.user_id, u.display_name, (u.metadata && u.metadata.team_name) || ""]),
-    players: Object.entries(playerIndex.players || {}).map(([id, p]) => [id, p.name, p.position]),
+    // [id, username, team name, former, seasons, record, title years, trades]
+    people: cards.filter((c) => c.userId).map((c) => [c.userId, c.name, teamNames.get(c.userId) || "", c.former ? 1 : 0, c.seasons, c.record, c.titleYears, trades[c.userId] || 0]),
+    h2h, // "idA|idB" -> [A's wins, B's wins, ties]
+    // The players this league has rostered longest come first.
+    players: Object.entries(playerIndex.players || {}).sort(([, a], [, b]) => played(b) - played(a)).map(([id, p]) => [id, p.name, p.position]),
     records,
   };
 }
@@ -127,7 +134,7 @@ function buildFeed({ keep = DEFAULT_KEEP, quiet = false } = {}) {
   return {
     feed: { generatedAt: stamp, asOf, events: events.slice(0, keep).map(feedEvent), reach },
     history: { generatedAt: stamp, asOf, records: historyFor(events, current) },
-    search: { generatedAt: stamp, asOf, ...searchIndex(base.RecordBook, finalFacts, base.archives, readJson("data/player-index.json", { players: {} })) },
+    search: { generatedAt: stamp, asOf, ...searchIndex(base.RecordBook, finalFacts, base.archives, readJson("data/player-index.json", { players: {} }), base.playerDirectory, base.manual) },
     totalEvents: events.length,
     points,
     seconds: (Date.now() - started) / 1000,
@@ -154,13 +161,13 @@ if (require.main === module) {
   };
   keepStamp(out, feed, (f) => [f.asOf, f.events, f.reach]);
   keepStamp(historyOut, history, (h) => [h.asOf, h.records]);
-  keepStamp(searchOut, search, (s) => [s.asOf, s.managers, s.players, s.records]);
+  keepStamp(searchOut, search, (s) => [s.asOf, s.people, s.h2h, s.players, s.records]);
   fs.writeFileSync(searchOut, JSON.stringify(search) + "\n");
   fs.writeFileSync(out, JSON.stringify(feed, null, 1) + "\n");
   fs.writeFileSync(historyOut, JSON.stringify(history) + "\n");
   console.log(`Replayed ${points} weeks in ${seconds.toFixed(1)}s: ${totalEvents} record changes, kept the newest ${feed.events.length} -> ${path.relative(ROOT, out)}`);
   console.log(`  timelines for ${Object.keys(history.records).length} records -> ${path.relative(ROOT, historyOut)}`);
-  console.log(`  search: ${search.players.length} players, ${search.managers.length} managers, ${search.records.length} records -> ${path.relative(ROOT, searchOut)}`);
+  console.log(`  search: ${search.players.length} players, ${search.people.length} managers, ${search.records.length} records -> ${path.relative(ROOT, searchOut)}`);
   feed.reach.forEach((r) => console.log(`  in reach: ${r.challenger} is ${r.gap} behind ${r.holder} on ${r.title} (${r.current} vs ${r.record})`));
   feed.events.slice(0, 12).forEach((e) =>
     console.log(`  ${e.season} wk ${String(e.week).padStart(2)}  ${e.kind.padEnd(9)} ${e.title} — ${e.holder} ${e.value}${e.previous ? `  (was ${e.previous.holder} ${e.previous.value})` : ""}`)

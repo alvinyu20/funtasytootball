@@ -194,6 +194,8 @@ const LOOK = `(() => {
     // Everybody goes by one name on Home: what is shown is the username it is marked with.
     renamed: [...document.querySelectorAll("main.home [data-username]")].filter((el) => el.childElementCount < 2 && el.textContent.trim() !== el.getAttribute("data-username")).map((el) => el.textContent.trim()),
     search: !!document.querySelector(".site-nav .find-btn"),
+    next: document.querySelectorAll(".next-cards a").length,
+    names: document.querySelectorAll("main a.who").length,
     menu: [...document.querySelectorAll(".hist-jump :is(a, button)")].filter(shown).length,
     panels: Object.fromEntries(["featured-matchup-panel", "matchups-list", "last-week-matchups-list", "streaks-panel", "power-rankings-snapshot", "recent-activity-panel", "latest-records"].map((id) => [id, has(id)])),
     empty: [...document.querySelectorAll(".empty-state")].filter(shown).map((el) => el.textContent.trim()),
@@ -258,6 +260,8 @@ async function visit(chrome, base, stage, page, me, shots) {
     if (seen.sideways > 0) problems.push(`scrolls ${seen.sideways}px sideways on a phone`);
     if (seen.length < 200) problems.push("the page is all but blank");
     if (!seen.search) problems.push("no search button");
+    if (seen.next !== 3) problems.push(`Where to next has ${seen.next} links`);
+    if (["index", "power-rankings", "season"].includes(page) && !seen.names) problems.push("no manager name is a link");
     if (["season", "history"].includes(page) && seen.menu < 3) problems.push(`the section menu has ${seen.menu} links`);
     if (page === "index") problems.push(...homeProblems(stage.home, seen));
     if (shots) {

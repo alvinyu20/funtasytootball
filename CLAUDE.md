@@ -55,7 +55,7 @@ A direct push to `main` is live before its tests finish, so don't, workflow file
 - The Power Rankings table is shared as one screenshot: it must fit one and explain itself without expanding anything.
 - Show every nonzero chance, even 0.1%. Luck is a percentage to one decimal.
 - No builder talk on a page (file names, workflows, "ask me") and no source labels like "ESPN era".
-- Everyone goes by username; the team name is only ever the small line beside it. A name in a list gets `avatarHtml(username)`.
+- Everyone goes by username; the team name is only ever the small line beside it. A name in a list gets `avatarHtml(username)`, and `js/links.js` makes any text that is exactly a username tappable by itself.
 - On a phone nothing tappable is under about 36 px, and the four smallest font sizes go up one.
 - A new stat label needs its meaning in `js/tools.js` (`MEANINGS`).
 - The nav is repeated in all ten HTML files: change them together.

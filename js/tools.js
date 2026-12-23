@@ -3,7 +3,7 @@
 
     Section menu   on long pages, a bar of the page's sections that stays at the top
                    of the screen and marks the one being read.
-    Search         players, managers, records and pages, from the magnifier in the top
+    Search         players, managers, rivalries, records and pages, from the magnifier in the top
                    bar or the "/" key. Reads data/search-index.json when first opened.
     Meanings       a stat's name (Luck, Ovr, PR Score...) opens a line saying what it is.
 
@@ -173,7 +173,7 @@ const SiteTools = (function () {
   }
 
   // index: data/search-index.json -> [{ kind, title, note, href }], best first within each kind.
-  function find(index, typed) {
+  function find(index, typed, me) {
     const pick = (rows, most) =>
       rows
         .map((r, i) => ({ ...r, i, score: Math.min(...r.names.map((n) => fit(n, typed) ?? 9)) }))
@@ -181,17 +181,76 @@ const SiteTools = (function () {
         .sort((a, b) => a.score - b.score || a.i - b.i)
         .slice(0, most)
         .map(({ kind, title, note, href, user, player }) => ({ kind, title, note, href, user, player }));
-    const { managers = [], players = [], records = [] } = index || {};
+    const { people = [], players = [], records = [] } = index || {};
+    const pairs = findPairs(index, typed, me);
+    if (pairs.length) return pairs;
     return [
-      ...pick(managers.map(([id, name, team]) => ({ kind: "Managers", names: [name, team], title: name, note: team === name ? "" : team, href: `teams.html#${id}`, user: name })), 4),
+      ...pick(people.map(([id, name, team, former]) => ({ kind: "Managers", names: [name, team], title: name, note: former ? "Former manager" : team === name ? "" : team, href: `teams.html#${id}`, user: name })), 4),
       ...pick(PAGES.map(([name, href]) => ({ kind: "Pages", names: [name], title: name, note: "", href })), 3),
       ...pick(players.map(([id, name, position]) => ({ kind: "Players", names: [name], title: name, note: position, href: `player.html#${id}`, player: id })), 8),
       ...pick(records.map(([id, category, title, holder, value]) => ({ kind: "Records", names: [title], title, note: `${holder} · ${value}`, href: `records.html#${category}/all/${id}` })), 6),
     ];
   }
 
-  let indexPromise = null;
-  const loadIndex = () => (indexPromise = indexPromise || fetchJsonSafe(SEARCH_INDEX_FILE, {}));
+  // "hmart vs artmane", "me v joe", "hmart vs": the pairs that fits, best first.
+  function findPairs(index, typed, me) {
+    const m = /^\s*(.+?)\s+(?:vs?\.?|versus|against)(?:\s+(.*))?$/i.exec(typed);
+    if (!m) return [];
+    const people = ((index && index.people) || []).map(([id, name, team]) => ({ id, name, team }));
+    const who = (text) => {
+      if (/^(me|my|i)$/i.test(text.trim())) return people.filter((p) => plain(p.name) === plain(me));
+      return people
+        .map((p, i) => ({ ...p, i, score: Math.min(fit(p.name, text) ?? 9, fit(p.team, text) ?? 9) }))
+        .filter((p) => p.score < 9)
+        .sort((a, b) => a.score - b.score || a.i - b.i);
+    };
+    const left = who(m[1]).slice(0, 2);
+    const right = m[2] && m[2].trim() ? who(m[2]).slice(0, 3) : people;
+    return left
+      .flatMap((a) => right.filter((b) => b.id !== a.id).map((b) => ({ a, b, met: SiteLinks.against(index, a.id, b.id) })))
+      .filter((p) => p.met)
+      .slice(0, 6)
+      .map(({ a, b, met }) => ({ kind: "Rivalries", title: `${a.name} vs ${b.name}`, note: SiteLinks.scoreText(met), href: SiteLinks.rivalryOf(a, b), user: a.name }));
+  }
+
+  // Before anything is typed: the last results opened here, then a few good places to start.
+  function startList(index, me, recent) {
+    const mine = SiteLinks.byName(index, me);
+    const start = [];
+    if (mine) {
+      start.push({ title: "Your page", note: `${mine.record} all-time`, href: SiteLinks.pageOf(mine), user: mine.name });
+      // Your closest rivalry: the most even of the ones with at least eight games.
+      const even = ((index && index.people) || [])
+        .map((p) => ({ p: SiteLinks.byId(index, p[0]), met: SiteLinks.against(index, mine.id, p[0]) }))
+        .filter(({ p, met }) => met && p.id !== mine.id && met[0] + met[1] + met[2] >= 8)
+        .sort((a, b) => Math.abs(a.met[0] - a.met[1]) - Math.abs(b.met[0] - b.met[1]))[0];
+      if (even) start.push({ title: `You vs ${even.p.name}`, note: `${SiteLinks.scoreText(even.met)}`, href: SiteLinks.rivalryOf(mine, even.p), user: even.p.name });
+    }
+    ((index && index.players) || []).slice(0, 3).forEach(([id, name, position]) => start.push({ title: name, note: `${position} · most rostered`, href: `player.html#${id}`, player: id }));
+    const seen = new Set(recent.map((r) => r.href));
+    return [...recent.map((r) => ({ ...r, kind: "Recent" })), ...start.filter((r) => !seen.has(r.href)).map((r) => ({ ...r, kind: "Start here" })), ...PAGES.map(([title, href]) => ({ kind: "Pages", title, href, note: "" }))];
+  }
+
+  const RECENT_KEY = "funtasy.recent";
+  const RECENT_MOST = 5;
+  function readRecent() {
+    try {
+      const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      return Array.isArray(list) ? list.filter((r) => r && r.href && r.title).slice(0, RECENT_MOST) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function remember(result) {
+    if (!result || result.kind === "Pages") return;
+    const { title, note, href, user, player } = result;
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify([{ title, note, href, user, player }, ...readRecent().filter((r) => r.href !== href)].slice(0, RECENT_MOST)));
+    } catch (err) {
+      // storage blocked: no recents
+    }
+  }
 
   function resultsHtml(results, typed) {
     if (!results.length) return typed.trim() ? `<p class="find-none">Nothing found for “${escapeHtml(typed.trim())}”.</p>` : "";
@@ -213,14 +272,16 @@ const SiteTools = (function () {
       box.className = "find";
       box.setAttribute("aria-label", "Search");
       box.innerHTML = `
-        <div class="find-top"><input type="search" class="find-input" placeholder="Players, managers, records" aria-label="Search players, managers and records" autocomplete="off" autocapitalize="off" spellcheck="false" /><button type="button" class="find-close">Close</button></div>
+        <div class="find-top"><input type="search" class="find-input" placeholder="Player, manager, or A vs B" aria-label="Search players, managers and records" autocomplete="off" autocapitalize="off" spellcheck="false" /><button type="button" class="find-close">Close</button></div>
         <div class="find-results" aria-live="polite"></div>`;
       document.body.appendChild(box);
       const input = box.querySelector("input");
       const out = box.querySelector(".find-results");
       const draw = async () => {
-        const index = await loadIndex();
-        out.innerHTML = resultsHtml(input.value.trim() ? find(index, input.value) : PAGES.map(([title, href]) => ({ kind: "Pages", title, href, note: "" })), input.value);
+        const index = await loadSiteIndex();
+        const me = typeof MyTeam === "undefined" ? null : MyTeam.get();
+        box.results = input.value.trim() ? find(index, input.value, me) : startList(index, me, readRecent());
+        out.innerHTML = resultsHtml(box.results, input.value);
         out.scrollTop = 0;
       };
       box.draw = draw;
@@ -236,7 +297,9 @@ const SiteTools = (function () {
       });
       // A result on the page you are already on only changes the hash, so close by hand.
       box.addEventListener("click", (e) => {
-        if (e.target === box || e.target.closest(".find-close, a")) box.close();
+        const row = e.target.closest("a");
+        if (row) remember(box.results[[...out.querySelectorAll("a")].indexOf(row)]);
+        if (row || e.target === box || e.target.closest(".find-close")) box.close();
       });
     }
     box.showModal();
@@ -295,5 +358,5 @@ const SiteTools = (function () {
 
   if (typeof document !== "undefined" && document.addEventListener && document.body && typeof MutationObserver !== "undefined") init();
 
-  return { find, fit, meaningOf, MEANINGS };
+  return { find, findPairs, startList, fit, meaningOf, MEANINGS };
 })();

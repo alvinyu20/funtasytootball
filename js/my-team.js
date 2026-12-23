@@ -5,8 +5,8 @@
   first.
 
   It's saved in this browser only (localStorage), so there's no login and
-  nothing to set up. Every page loads this file: it adds a star button to
-  the top bar, opens the picker, and tints whichever rows, cards and lists
+  nothing to set up. Every page loads this file: it adds a star to the
+  top bar that leads to their own page, opens the picker, and tints whichever rows, cards and lists
   belong to the picked manager. Pages never need to know — they just show
   usernames (or put data-username="..." on a cell that shows a team name)
   and this file finds them, including content a page draws later.
@@ -26,6 +26,8 @@ const MyTeam = (function () {
   // data-no-mine marks a name that is only there as context (the team a champion beat), so it
   // never lights up the card it sits on.
   const SKIP_SELECTOR = ".site-nav, .nav-drawer, .myteam-overlay, .my-team-card, [data-no-mine], script, style, noscript";
+
+  const MY_PAGE = "teams.html#me"; // the Teams page turns it into the picked manager's page
 
   let memory = null; // fallback when the browser blocks localStorage
   let managersPromise = null;
@@ -167,18 +169,18 @@ const MyTeam = (function () {
     if (!button) return;
     const me = get();
     button.classList.toggle("is-set", !!me);
-    button.setAttribute("aria-label", me ? `Your team: ${me}. Change it.` : "Pick your team");
-    button.title = me ? `Your team: ${me}` : "Pick your team";
+    button.setAttribute("aria-label", me ? `Your page, ${me}` : "Pick your team");
+    button.title = me ? "Your page" : "Pick your team";
     button.innerHTML = STAR_SVG + (me ? `<span class="myteam-name">${escapeHtml(me)}</span>` : "");
   }
 
   function mountButton() {
     const nav = document.querySelector(".site-nav");
     if (!nav || nav.querySelector(".myteam-btn")) return;
-    button = document.createElement("button");
-    button.type = "button";
+    button = document.createElement("a");
+    button.href = MY_PAGE;
     button.className = "myteam-btn";
-    button.addEventListener("click", openPicker);
+    button.setAttribute("data-me", "");
     const toggle = nav.querySelector(".nav-toggle");
     nav.insertBefore(button, toggle || null);
     refreshButton();
@@ -215,7 +217,8 @@ const MyTeam = (function () {
       </div>`;
   }
 
-  async function openPicker() {
+  // then: what to do once somebody has been picked.
+  async function openPicker(then) {
     if (document.querySelector(".myteam-overlay")) return;
     const overlay = document.createElement("div");
     overlay.className = "myteam-overlay";
@@ -237,7 +240,8 @@ const MyTeam = (function () {
       const pick = e.target.closest("[data-pick]");
       if (pick) {
         set(pick.getAttribute("data-pick"));
-        return closePicker();
+        closePicker();
+        return typeof then === "function" ? then() : undefined;
       }
       if (e.target.closest("[data-clear]")) {
         clear();
@@ -249,6 +253,7 @@ const MyTeam = (function () {
         if (input && input.value.trim()) {
           set(input.value);
           closePicker();
+          if (typeof then === "function") then();
         }
       }
     });
@@ -267,7 +272,15 @@ const MyTeam = (function () {
     startObserver();
     // Anything on a page can open the picker with data-myteam-open.
     document.addEventListener("click", (e) => {
-      if (e.target.closest && e.target.closest("[data-myteam-open]")) openPicker();
+      if (!e.target.closest) return;
+      if (e.target.closest("[data-myteam-open]")) openPicker();
+      const claim = e.target.closest("[data-myteam-set]");
+      if (claim) set(claim.getAttribute("data-myteam-set"));
+      // The star and the Me tab go to your page; the first time they ask who you are.
+      if (e.target.closest("[data-me]") && !get()) {
+        e.preventDefault();
+        openPicker(() => (location.href = MY_PAGE));
+      }
     });
   }
 

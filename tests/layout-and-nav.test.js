@@ -45,18 +45,26 @@ test("the links sit in the top bar from 1000px; below that a tab bar at the bott
   assert.match(css, /body \{ padding-bottom: calc\(var\(--tab-bar\) \+ env\(safe-area-inset-bottom, 0px\)\); \}/, "the bar never covers the end of a page");
 });
 
-test("every page has the same tab bar (Home, Rankings, Teams, History, More) and marks where you are in both navs", () => {
+test("every page has the same tab bar (Home, Rankings, Season, League, Me) and marks where you are in both navs", () => {
   for (const f of pages) {
     const html = read(f);
     const bar = html.match(/<nav class="tab-bar"[\s\S]*?<\/nav>/)[0];
-    assert.deepStrictEqual([...bar.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]), ["Home", "Rankings", "Teams", "History", "More"], f);
+    assert.deepStrictEqual([...bar.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]), ["Home", "Rankings", "Season", "League", "Me"], f);
     assert.strictEqual((bar.match(/tab-item[^"]* active/g) || []).length, 1, `${f}: one tab is lit`);
     const inTabs = bar.includes(`href="${f}"`);
-    assert.ok(inTabs ? bar.includes(`active" href="${f}" aria-current="page"`) : /nav-toggle active/.test(bar), `${f}: its own tab, or More`);
+    assert.ok(inTabs ? bar.includes(`active" href="${f}" aria-current="page"`) : /nav-toggle active/.test(bar), `${f}: its own tab, or League`);
+    assert.ok(bar.includes('href="teams.html#me" data-me'), `${f}: Me goes to your own page`);
     const links = html.match(/<nav class="nav-drawer"[\s\S]*?<\/nav>/)[0];
     assert.strictEqual((links.match(/nav-link active/g) || []).length, 1, f);
     assert.ok(links.includes(`nav-link active" href="${f}" aria-current="page"`), f);
   }
+});
+
+test("every page in the menu has an icon and a line saying what it is for", () => {
+  const { loadSiteModules, runInLoadedContext } = require("./helpers/site-env.js");
+  const hints = JSON.parse(runInLoadedContext(loadSiteModules(["nav.js"]), "JSON.stringify(NAV_HINTS)"));
+  assert.deepStrictEqual(Object.keys(hints).map((k) => `${k}.html`).sort(), pages.filter((f) => f !== "index.html").sort());
+  Object.values(hints).forEach(([line, icon]) => assert.ok(line.length < 40 && icon.startsWith("<")));
 });
 
 test("the ten pages are grouped into five top-level items, two of them menus", () => {

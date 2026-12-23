@@ -7,6 +7,12 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - Under 1000 px the nav is a tab bar (Home, Rankings, Teams, History, More); above it, one row: Home, This Season, Teams, Players, League History.
 - **My Team** (`js/my-team.js`) is saved in the browser and highlights that manager everywhere.
 - **Search** (`js/tools.js`): the magnifier or `/` finds players, managers, records and pages from `data/search-index.json`.
+- **Phone tabs**: Home, Rankings, Season, League (the menu of every page, as tiles) and Me. On a wide screen the star does Me's job.
+- **Your page** is `teams.html#me`, which turns into the picked manager's page, or asks who you are.
+- **Names** open a quick card (`js/links.js`): this season, all-time, your record against them, links to their page, trades and records.
+- **Where to next**: three links at the foot of every page, chosen from what the page shows, plus "Copy link to this page".
+- Seasons, Draft and Trades keep the year when you go from one to another.
+- **Search** opens on recent results, takes "hmart vs artmane" or "me vs joe", and lists former managers too.
 - **Section menu**: Seasons, Power Rankings, Trophy Case, Teams and Rivalries have a bar of sections that stays on screen and marks where you are. `season.html?go=sn-bracket#2026` opens at a section.
 - A dotted underline on a stat's name opens its meaning.
 - Loading placeholders are gray shapes; if Sleeper is unreachable they become "Not available right now."
@@ -38,7 +44,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - A sanity check if grading changes: average vs slot per year stays within about 5 of zero.
 
 ## Trades (`js/trades.js`)
-- One line a side (who won, wins, what they got); a tap opens the players. Sort by newest, biggest or closest; filter by manager and year. Under 0.1 wins apart is "Even", 1 or more is "won big".
+- One line a side (who won, wins, what they got); a tap opens the players. Sort by newest, biggest or closest; filter by manager and year. The view is in the address (`#manager=artmane&year=2025&sort=big`), and one trade is `#trade=<id>`. Under 0.1 wins apart is "Even", 1 or more is "won big".
 - Verdicts are net wins over the rest of the regular season, judged once it ends; until then "Pending". The Record Book uses the same numbers.
 
 ## Teams (`js/teams.js`, `js/teams-data.js`)
@@ -53,7 +59,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - Only finished seasons count toward playoff trips and average finish. A player earns a ring for being on the champion's roster at any point; kickers and defenses don't.
 
 ## Record Book (`js/records.js`, `js/record-book.js`, `js/record-defs.js`)
-- Opens on six categories, each with two headline records (`RB_HEADLINES`), from the search file until the live numbers are ready. "Yours" (`#yours`) lists the picked team's records.
+- Opens on six categories, each with two headline records (`RB_HEADLINES`), from the search file until the live numbers are ready. "Yours" (`#yours`) lists the picked team's records, `#by/<username>` anybody's.
 - Careers and Seasons include 2015–2019; the other categories are Sleeper era only. One entry per record in `js/record-defs.js`.
 - Rate records need three seasons. Blowout = 30+ points, narrow = 5 or less. Ties share a rank.
 - Dates and NEW badges come from a week-by-week replay (`scripts/build-records-feed.js`).

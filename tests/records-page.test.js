@@ -546,3 +546,11 @@ test("Yours: the records a manager holds, shared ones included, never somebody w
   assert.ok(page.includes("<b>2</b> of 4 records belong to alice") && page.includes('href="#matchups/all/b"') && page.includes("bob vs alice"));
   assert.ok(evalHtml(ctx, `rbYoursHtml(null, null)`).includes("data-myteam-open"));
 });
+
+test("#by/<name>: anybody's records have an address, with the name marked among the tabs", () => {
+  const ctx = setup();
+  assert.strictEqual(evalHtml(ctx, `rbByName("#by/A%20b")`), "A b");
+  assert.strictEqual(evalHtml(ctx, `rbByName("#yours")`), null);
+  const html = evalHtml(ctx, `rbHeldHtml([["a", "careers", "A", "bob", "1"]], "bob", false)`);
+  assert.ok(html.includes('class="pill on" href="#by/bob"') && html.includes("records belong to bob"));
+});

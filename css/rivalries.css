@@ -5,7 +5,7 @@
    nothing here is green or red.
    ========================================================================== */
 
-.page-rivalries main.rivalries { padding-bottom: 60px; }
+.page-rivalries main.rivalries { padding-bottom: 0; }
 .page-rivalries .wrap + .wrap { margin-top: 16px; }
 .page-rivalries .panel + .panel { margin-top: 0; }
 .page-rivalries .panel h2 { margin-bottom: 0; }

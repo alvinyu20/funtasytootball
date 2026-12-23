@@ -40,6 +40,24 @@ function titleLabel(pct) {
   return `${num1(pct)}%`;
 }
 
+// The weekly index of managers, players and records (search, name links, quick cards), once a page.
+let siteIndexPromise = null;
+function loadSiteIndex() {
+  return (siteIndexPromise = siteIndexPromise || fetchJsonSafe(SEARCH_INDEX_FILE, {}));
+}
+
+// Copies an address and says so on the button that asked.
+async function copyLink(url, button) {
+  const label = button.textContent;
+  try {
+    await navigator.clipboard.writeText(url);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = label), 2000);
+  } catch (err) {
+    window.prompt("Copy this link:", url);
+  }
+}
+
 function escapeHtml(str) {
   return String(str).replace(
     /[&<>"']/g,

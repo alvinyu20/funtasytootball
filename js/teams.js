@@ -230,6 +230,24 @@ function teamsPickerHtml(activeId) {
     .join("");
 }
 
+const tmIsMe = (name) => typeof MyTeam !== "undefined" && MyTeam.isMine(name);
+
+// The other pages that are about this manager, and the way to say "this is me".
+function teamsLinksHtml(owner) {
+  const mine = tmIsMe(owner.name);
+  const me = typeof MyTeam === "undefined" ? null : MyTeam.get();
+  const myOwner = me ? TEAMS.owners.find((o) => tmIsMe(o.name)) : null;
+  const name = encodeURIComponent(owner.name);
+  const links = [
+    myOwner && !mine && myOwner.userId ? `<a class="pill" href="rivalries.html#${encodeURIComponent(myOwner.userId)}-vs-${encodeURIComponent(owner.userId)}">You vs ${escapeHtml(owner.name)}</a>` : "",
+    `<a class="pill" href="trades.html#manager=${name}">Trades</a>`,
+    `<a class="pill" href="records.html#by/${name}">Records held</a>`,
+    mine ? `<a class="pill" href="rivalries.html">Rivalries</a><button type="button" class="pill" data-myteam-open>Change team</button>` : "",
+    !me && !owner.former ? `<button type="button" class="pill" data-myteam-set="${escapeHtml(owner.name)}">This is me</button>` : "",
+  ];
+  return `<div class="wrap tm-links">${links.join("")}</div>`;
+}
+
 function teamsHeroHtml(f, teamName, rep) {
   const tagline = [teamName, `playing since ${f.since}`, f.now].filter(Boolean).join(" · ");
   const rings = f.titleYears.length
@@ -246,7 +264,7 @@ function teamsHeroHtml(f, teamName, rep) {
     <header class="tm-hero${rep ? " has-rep" : ""}" data-username="${escapeHtml(f.name)}">
       <div class="tm-hero-main">
         ${avatarHtml(f.name, "av-xl")}
-        <p class="tm-eyebrow">Team profile</p>
+        <p class="tm-eyebrow">${tmIsMe(f.name) ? "Your page" : "Team profile"}</p>
         <h1 class="tm-hero-name">${escapeHtml(f.name)}</h1>
         <p class="tm-tagline">${escapeHtml(tagline)}</p>
       </div>
@@ -675,6 +693,7 @@ function teamsProfileHtml(owner, manager) {
       <nav class="tm-picker" id="tm-picker" aria-label="Pick a team">${teamsPickerHtml(owner.userId)}</nav>
     </div>
     <div class="wrap">${teamsHeroHtml(f, card ? card.teamName : "", rep[0] || null)}</div>
+    ${teamsLinksHtml(owner)}
     <div class="wrap tm-tiles">${teamsTilesHtml(f)}</div>
     <div class="wrap">${teamsStripHtml(owner)}</div>
     <div class="wrap">${teamsJumpHtml(jump)}</div>
@@ -744,7 +763,11 @@ function showProfile(owner, manager) {
 
 function renderRoute() {
   const id = decodeURIComponent((location.hash || "").replace(/^#/, ""));
-  const owner = id ? TEAMS.owners.find((o) => o.userId === id) : null;
+  // #me is "whoever picked a team here": their own page, or the picker for somebody new.
+  const me = id === "me" && typeof MyTeam !== "undefined" ? MyTeam.get() : null;
+  const owner = id ? TEAMS.owners.find((o) => (me ? MyTeam.isMine(o.name) : o.userId === id)) : null;
+  if (id === "me" && owner && typeof history !== "undefined" && history.replaceState) history.replaceState(null, "", `#${encodeURIComponent(owner.userId)}`);
+  if (id === "me" && !me && typeof MyTeam !== "undefined") MyTeam.open();
   const manager = owner ? TEAMS.stats.managers.find((m) => m.userId === owner.userId) : null;
   if (owner && manager) showProfile(owner, manager);
   else showIndex();

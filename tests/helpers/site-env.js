@@ -54,6 +54,7 @@ const KNOWN_EXPORTS = {
   "rivalries-data.js": ["RivalriesData"],
   "draft-data.js": ["DraftData"],
   "tools.js": ["SiteTools"],
+  "links.js": ["SiteLinks"],
   "share.js": ["Share"],
 };
 
@@ -69,6 +70,7 @@ const KNOWN_EXPORTS = {
 function loadSiteModules(filenames) {
   const context = {
     console,
+    URLSearchParams,
     // A few browser globals the site's code touches that don't exist in
     // Node by default. Deliberately minimal — just enough for the pure
     // computation functions under test to run; nothing here should ever

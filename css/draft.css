@@ -6,7 +6,7 @@
    report card: b5 (a steal) is the bright yellow, b1 (a costly pick) the bright blue, b3 the quiet middle.
    ========================================================================== */
 
-.page-draft main.draft { padding-bottom: 64px; }
+.page-draft main.draft { padding-bottom: 0; }
 .page-draft .wrap-wide + .wrap-wide { margin-top: 0; }
 .page-draft .panel + .panel { margin-top: 0; }
 .page-draft .panel h2 { margin-bottom: 0; }

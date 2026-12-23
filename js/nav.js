@@ -3,17 +3,39 @@
     - from 1000px up it sits in the top bar, with This Season and League
       History as drop-downs;
     - below that the same list is a sheet that slides up from the tab bar's
-      More button.
+      League button.
   Kept as its own small, dependency-free file since every page needs it.
 */
 
 const NAV_WIDE_QUERY = "(min-width: 1000px)";
+
+// What each page is for: an icon and a line, shown on the menu's tiles and in the drop-downs.
+const NAV_HINTS = {
+  "power-rankings": ["Every team ranked, with the odds", '<path d="M5 20v-6M12 20V4M19 20v-9"/>'],
+  season: ["Standings, bracket, weekly scores", '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>'],
+  draft: ["Every pick, graded", '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'],
+  trades: ["Who won each one", '<path d="M4 8.5h15l-4-4M20 15.5H5l4 4"/>'],
+  teams: ["Every manager's history", '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.4.7 4 2.7 4 5.5"/>'],
+  player: ["Who has owned any NFL player", '<ellipse cx="12" cy="12" rx="9.5" ry="6" transform="rotate(-35 12 12)"/><path d="M9 14.5l6-5M10.5 11l1.8 2.2M12.6 9.4l1.8 2.2"/>'],
+  history: ["Champions and every finish", '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.3 4.8 3.9 5M17 6h3.5c0 3-1.3 4.8-3.9 5M12 14v3.5M8 20.5h8"/>'],
+  records: ["The bests, the worsts, who holds them", '<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/>'],
+  rivalries: ["Any two managers, head to head", '<path d="M5 4l12 12M19 4L7 16M14 19l5-5M5 14l5 5"/>'],
+};
+
+function addNavHints(drawer) {
+  drawer.querySelectorAll(".nav-link").forEach((link) => {
+    const hint = NAV_HINTS[String(link.getAttribute("href")).replace(".html", "")];
+    if (!hint) return;
+    link.innerHTML = `<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">${hint[1]}</svg><span class="nav-name">${link.textContent}</span><small class="nav-hint">${hint[0]}</small>`;
+  });
+}
 
 function initNavDrawer() {
   const toggle = document.querySelector(".nav-toggle");
   const drawer = document.getElementById("nav-drawer");
   const backdrop = document.querySelector(".nav-backdrop");
   if (!toggle || !drawer) return;
+  addNavHints(drawer);
 
   function setDrawer(open) {
     drawer.classList.toggle("open", open);

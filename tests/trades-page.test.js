@@ -45,3 +45,17 @@ test("a trade is one line a side until it is opened: wins, what each got, and no
   assert.ok(summary.includes("Got Jameson Williams, Bo Nix +1 more") && !summary.includes("Bucky Irving") && html.includes("Bucky Irving"));
   assert.ok(!runInLoadedContext(c, `renderTradeCard(__t[3])`).includes(" W<"));
 });
+
+test("a view of the trades is an address and back, defaults left out; one trade is its own", () => {
+  const c = setup();
+  const round = (view) => run(c, `tradeViewFromHash(tradeHash(${JSON.stringify(view)}))`);
+  const view = { sort: "big", manager: "artmane", season: "2025", trade: "" };
+  assert.strictEqual(run(c, `tradeHash(${JSON.stringify(view)})`), "#manager=artmane&year=2025&sort=big");
+  assert.deepStrictEqual(round(view), view);
+  assert.strictEqual(run(c, `tradeHash({ sort: "new", manager: "", season: "", trade: "" })`), "");
+  assert.strictEqual(run(c, `tradeHash({ ...${JSON.stringify(view)}, trade: "77" })`), "#trade=77");
+  c.__t[1].transactionId = 77;
+  assert.deepStrictEqual(run(c, `filterTrades(__t, tradeViewFromHash("#trade=77")).map((t) => t.week)`), [4]);
+  assert.deepStrictEqual(run(c, `filterTrades(__t, tradeViewFromHash("#manager=CAT")).map((t) => t.week)`), [4, 9], "however the name is typed");
+  assert.strictEqual(run(c, `tradeViewFromHash("#sort=nonsense")`).sort, "new");
+});
