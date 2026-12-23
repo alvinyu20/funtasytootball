@@ -120,7 +120,17 @@ const SiteTables = (function () {
   // ---- start ---------------------------------------------------------------------------------
   function init() {
     const main = document.querySelector("main") || document.body;
-    const foldAll = () => main.querySelectorAll("table[data-fold]").forEach(fold);
+    // A chart wider than its panel starts at the newest week, where the names are.
+    const chartsToEnd = () =>
+      main.querySelectorAll(".sn-bump-wrap, .line-chart-wrap").forEach((wrap) => {
+        if (wrap.dataset.atEnd || !wrap.clientWidth) return;
+        wrap.dataset.atEnd = "1";
+        wrap.scrollLeft = wrap.scrollWidth;
+      });
+    const foldAll = () => {
+      main.querySelectorAll("table[data-fold]").forEach(fold);
+      chartsToEnd();
+    };
     foldAll();
     let waiting = false;
     new MutationObserver((changes) => {
@@ -129,6 +139,7 @@ const SiteTables = (function () {
       requestAnimationFrame(() => ((waiting = false), foldAll()));
     }).observe(main, { childList: true, subtree: true });
     document.addEventListener("click", (e) => {
+      requestAnimationFrame(chartsToEnd); // a chart in a tab that was closed until now
       const row = e.target.closest && e.target.closest("tr[data-fold-row]");
       if (!row || e.target.closest("a, button, summary, input") || !window.matchMedia("(max-width: 720px)").matches) return;
       row.classList.toggle("open");

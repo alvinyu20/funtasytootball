@@ -291,3 +291,5 @@ body.riv-sheet-open { overflow: hidden; }
   table.riv-map.fold tr.open > td.rm-self { display: none; }
   table.riv-map.fold td[data-h]::before { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
+
+@media (max-width: 720px) { .riv-sheet-x { min-width: 44px; min-height: 44px; } }

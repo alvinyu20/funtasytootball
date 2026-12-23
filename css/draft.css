@@ -540,3 +540,14 @@ body.dr-sheet-open { overflow: hidden; }
   .dr-tile-main { font-size: var(--fs-xl); }
   .dr-tile { padding: 11px 12px 12px; }
 }
+
+/* ---- 375px ---- */
+.dr-pos:is(.pos-rb, .pos-wr), .dr-mixchip:is(.pos-rb, .pos-wr) { color: var(--bg); }
+@media (max-width: 720px) {
+  .dr-tab { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 2px; font-size: var(--fs-sm); }
+  .dr-tile-main { font-size: var(--fs-lg); white-space: normal; overflow-wrap: anywhere; }
+  .dr-sortsel select { font-size: var(--fs-lg); }
+  .dr-rchip { width: 40px; height: 40px; }
+  .dr-ychip { min-height: 38px; }
+  .dr-sheet-x { min-width: 44px; min-height: 44px; }
+}

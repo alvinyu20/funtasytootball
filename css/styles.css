@@ -4744,3 +4744,46 @@ th:has(> .name-up) { vertical-align: bottom; }
 .rb-counts h3 { margin: 0 0 6px; font-size: var(--fs-md); color: var(--chalk); }
 .rb-counts p { margin: 0 0 8px; }
 .rb-counts p:last-child { margin: 0; }
+
+/* ==========================================================================
+   PHONES, checked at 375px: no page scrolls sideways, names are easy to hit,
+   nothing under 12px, headings keep their switch on the same line.
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* The season pills reach the screen's edge (10px), not past it. */
+  .rb-category > .rb-eras { margin-inline: -10px; padding: 2px 10px; }
+
+  /* Under 16px, an iPhone zooms the page in when you tap a field and leaves it zoomed. */
+  .player-search-input, .tr-select { font-size: var(--fs-lg); }
+
+  /* These cut long names off, and cut the link's tap area to one line of text with them. */
+  :is(table.fold tr > .fold-lead, .pr-mini-name, .tb-row-name, .sn-bk-name, .sn-bp-name, .sn-faab-name, .sn-inj-team, .dr-wdb-name, .dr-tile-main, .dr-rcp-main > b):has(> a, > span > a) { padding-block: 10px !important; margin-block: -10px !important; }
+  .defending, .dr-pc-link { min-height: 38px; display: inline-flex; align-items: center; }
+  .site-nav .brand { padding-block: 8px; }
+  .tm-pick, .riv-more, .myteam-actions button { min-height: 38px; }
+  .tm-riv { min-width: 38px; margin-left: -24px; justify-content: flex-end; }
+  .find-btn { width: 44px; height: 44px; }
+  .qc-close { width: 44px; height: 44px; margin: -12px -12px 0 0; }
+  .find-close { min-height: 44px; }
+
+  /* Charts keep readable labels and scroll inside their panel (js/tables.js starts them at the newest week). */
+  .line-chart-wrap svg { min-width: 720px; }
+  .career-arc-scroll text { font-size: var(--fs-micro); }
+  .muted-inline { font-size: var(--fs-micro); }
+  .rb-set, .rb-tied { color: var(--chalk-dim); }
+  .mu-card.playoff-consolation, .lw-row.playoff-consolation { opacity: 0.9; }
+
+  /* Title and switch on one line, the small print under them. */
+  :is(.panel-head, .sn-panel-head):has(> .just-me) > :is(h2, h3) { flex: 1 1 0; min-width: 0; }
+  :is(.panel-head, .sn-panel-head):has(> .just-me) > :not(h2, h3, .just-me, .share-btn) { order: 2; flex: 1 0 100%; }
+  .panel-head:has(> .share-btn) { flex-wrap: wrap; }
+  .panel-head:has(> .share-btn) > :not(.just-me, .share-btn) { order: -1; }
+  .panel-head > .share-btn { margin-left: 0; }
+  .pr-phone-name { font-size: var(--fs-md); }
+  .pr-phone-name .pr-name { flex-wrap: nowrap; }
+}
+/* On a short phone the League menu fits without scrolling: icons and names only. */
+@media (max-width: 999.98px) and (max-height: 740px) {
+  .nav-drawer .nav-hint { display: none; }
+  .nav-drawer .nav-link { min-height: 48px; padding: 8px 12px; align-content: center; font-size: var(--fs-md); }
+}
