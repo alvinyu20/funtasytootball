@@ -5,6 +5,7 @@ Working guide for coding agents. Keep it short and current: replace lines, don't
 A stats and history site for Alvin's 12-team Sleeper league (he is the commissioner; the readers are the league's managers). Static HTML, CSS and plain JavaScript: no framework, no build step, no dependencies, no server.
 
 - Live: https://alvinyu20.github.io/funtasytootball/ (repo `alvinyu20/funtasytootball`, public). GitHub Pages serves `main`, so anything on `main` is live in 1–2 minutes.
+- `.nojekyll` (empty, on purpose) tells Pages to publish the files as they are. Without it Pages runs a Jekyll build that needs GitHub Actions, which was unavailable on this account from 2026-12-22. Keep it.
 - Covers Sleeper seasons (2020 on) and ESPN seasons (2015–2019, typed in by hand, season totals only).
 
 ## Status (2026-12-22)
