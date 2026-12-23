@@ -1665,6 +1665,12 @@ details.bracket-game.championship {
 .player-photo-lg { width: 88px; height: 88px; }
 .player-photo-lg .player-photo-fallback { font-size: var(--fs-3xl); }
 .player-photo-sm { width: 56px; height: 56px; border-width: 1px; }
+.player-photo-page { width: 128px; height: 128px; }
+.player-photo-md { width: 40px; height: 40px; border: 1px solid var(--line-strong); }
+.player-photo-md .player-photo-fallback { font-size: var(--fs-lg); }
+.player-photo-find { width: 32px; height: 32px; border: 1px solid var(--line-strong); }
+.player-photo-find .player-photo-fallback { font-size: var(--fs-md); }
+.rank-list-row.player-board-row { grid-template-columns: 18px 40px minmax(0, 1fr) auto; gap: 10px; }
 .player-photo-xs { width: 26px; height: 26px; border-width: 1px; }
 .player-photo-xs .player-photo-fallback { font-size: var(--fs-xs); }
 .player-photo-sm .player-photo-fallback { font-size: var(--fs-xl); }

@@ -9,6 +9,7 @@ The regular season is finished and its last Power Rankings are published. Still 
 2. **After the awards vote:** add 2026 to `data/season-awards.json`.
 3. **When Sleeper renews the league:** put the new league id in `LEAGUE_ID` in `js/config.js`.
 4. **Before the 2027 season:** enter preseason ranks (`preseason: true` in `data/power-rankings-snapshot.json`; see `scripts/update-power-rankings.js`), then ROS ranks weekly in `data/team-strength.json`.
+5. **After the 2027 draft:** `node scripts/build-photo-ids.js`, then `npm run stamp`, so rookies get the sharper photo too.
 
 Nothing is needed during Weeks 15–17. `npm run rehearse` has already opened every page at each of these points.
 

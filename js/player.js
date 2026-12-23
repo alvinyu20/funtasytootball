@@ -120,6 +120,7 @@ function leaderboardHtml(title, note, rows) {
           (r, i) => `
       <a class="rank-list-row player-board-row" href="#${encodeURIComponent(r.id)}">
         <span class="rank-num">${i + 1}</span>
+        ${playerPhotoHtml(r.id, r.name, "player-photo-md")}
         <span class="desc">${escapeHtml(r.name)}${r.position ? ` <span class="muted-inline">${escapeHtml(r.position)}</span>` : ""}<span class="sub">${escapeHtml(r.sub)}</span></span>
         <span class="val">${escapeHtml(r.valueText)}</span>
       </a>`
@@ -284,7 +285,7 @@ function renderPlayerDetail(playerId, player) {
 
   return `
     <div class="player-header">
-      ${playerPhotoHtml(playerId, player.name, "player-photo-lg")}
+      ${playerPhotoHtml(playerId, player.name, "player-photo-lg player-photo-page")}
       <div>
         <div class="player-header-name">${escapeHtml(player.name)}</div>
         ${player.position ? `<div class="player-header-position">${escapeHtml(player.position.toUpperCase())}</div>` : ""}

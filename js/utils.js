@@ -134,22 +134,40 @@ function luckBadge(pct) {
   return `<span class="${cls}">${text}</span>`;
 }
 
-// A round manager/team avatar with the same graceful initial-letter
-// fallback as playerPhotoHtml. avatarId should already be a full CDN
-// URL (from SleeperAPI.avatarUrl) or null/undefined for no avatar.
-// A round player headshot with a graceful fallback (an initial-letter
-// tile) if the image 404s — Sleeper's headshot CDN is undocumented and
-// doesn't have a photo for every player (notably team defenses).
-// sizeClass: "player-photo-lg" or "player-photo-sm" (see styles.css).
+// The addresses a player's photo can come from, best first. From about 60px up a phone's
+// screen can show more than Sleeper's 350x254, so those ask ESPN (600x436) first; the small
+// ones ask Sleeper, whose files are lighter. Either stands in where the other has no photo.
+function playerPhotoUrls(playerId, sizeClass) {
+  const espnId = typeof ESPN_PHOTO_IDS === "undefined" ? null : ESPN_PHOTO_IDS[playerId];
+  const sleeper = SleeperAPI.playerImageUrl(playerId);
+  if (!espnId) return [sleeper];
+  const espn = `https://a.espncdn.com/i/headshots/nfl/players/full/${espnId}.png`;
+  return /photo-(lg|xl|hero)\b/.test(sizeClass || "") ? [espn, sleeper] : [sleeper, espn];
+}
+
+// An image that failed: try its other address, then show the letter behind it.
+function nextPhoto(img) {
+  const next = img.getAttribute("data-next");
+  if (next) {
+    img.removeAttribute("data-next");
+    img.src = next;
+    return;
+  }
+  img.style.display = "none";
+  img.nextElementSibling.style.display = "flex";
+}
+
+// A round player headshot, or his initial when nobody has a photo (team defenses, mostly).
+// sizeClass: player-photo-xs, -md, -sm, -lg or -hero (see styles.css).
 function playerPhotoHtml(playerId, playerName, sizeClass) {
   const initial = playerName ? playerName.trim().charAt(0).toUpperCase() : "?";
   if (!playerId) {
     return `<div class="player-photo-wrap ${sizeClass || ""}"><div class="player-photo-fallback" style="display:flex;">${escapeHtml(initial)}</div></div>`;
   }
-  const url = SleeperAPI.playerImageUrl(playerId);
+  const [url, other] = playerPhotoUrls(playerId, sizeClass);
   return `
     <div class="player-photo-wrap ${sizeClass || ""}">
-      <img src="${url}" alt="${escapeHtml(playerName || "")}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <img src="${url}"${other ? ` data-next="${other}"` : ""} alt="${escapeHtml(playerName || "")}" loading="lazy" decoding="async" onerror="nextPhoto(this)" />
       <div class="player-photo-fallback">${escapeHtml(initial)}</div>
     </div>`;
 }

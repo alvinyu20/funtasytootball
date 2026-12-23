@@ -9,7 +9,7 @@ Purpose: where everything lives and what feeds what, so an agent can open the ri
 - `fetchJsonSafe` (in `js/utils.js`) fetches `data/` files with `cache: "no-cache"`; JS/CSS URLs carry a content hash (`npm run stamp`). Player directory is cached in `localStorage` up to a week, a live-fetched finished season up to a day.
 
 ## Pages and their scripts (load order)
-Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.js` and last `tools.js`; in between:
+Every page first loads `nav.js config.js photo-ids.js utils.js my-team.js ui.js sleeper-api.js` and last `tools.js`; in between:
 
 | Page | Then loads | Extra CSS |
 |---|---|---|
@@ -43,6 +43,7 @@ Every page first loads `nav.js config.js utils.js my-team.js ui.js sleeper-api.j
 
 ## scripts/
 - `backup-sleeper-data.js` — saves every season from Sleeper into `data/sleeper-archive/<season>.json` and `players.json`; finished seasons are fetched once.
+- `build-photo-ids.js` — `js/photo-ids.js`, ESPN ids for the large player photos. By hand, once a year.
 - `build-fast-data.js` — `data/sleeper-archive/index.json` and `data/players-slim.json` from the backup.
 - `build-player-index.js` — `data/player-index.json` (ownership timeline per started player).
 - `update-injuries.js` — `data/injuries.json` from nflverse injury reports (CC-BY 4.0) + DynastyProcess ID crosswalk.

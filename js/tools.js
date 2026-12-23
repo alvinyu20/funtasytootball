@@ -180,12 +180,12 @@ const SiteTools = (function () {
         .filter((r) => r.score < 9)
         .sort((a, b) => a.score - b.score || a.i - b.i)
         .slice(0, most)
-        .map(({ kind, title, note, href, user }) => ({ kind, title, note, href, user }));
+        .map(({ kind, title, note, href, user, player }) => ({ kind, title, note, href, user, player }));
     const { managers = [], players = [], records = [] } = index || {};
     return [
       ...pick(managers.map(([id, name, team]) => ({ kind: "Managers", names: [name, team], title: name, note: team === name ? "" : team, href: `teams.html#${id}`, user: name })), 4),
       ...pick(PAGES.map(([name, href]) => ({ kind: "Pages", names: [name], title: name, note: "", href })), 3),
-      ...pick(players.map(([id, name, position]) => ({ kind: "Players", names: [name], title: name, note: position, href: `player.html#${id}` })), 8),
+      ...pick(players.map(([id, name, position]) => ({ kind: "Players", names: [name], title: name, note: position, href: `player.html#${id}`, player: id })), 8),
       ...pick(records.map(([id, category, title, holder, value]) => ({ kind: "Records", names: [title], title, note: `${holder} · ${value}`, href: `records.html#${category}/all/${id}` })), 6),
     ];
   }
@@ -200,7 +200,7 @@ const SiteTools = (function () {
       .map((r) => {
         const head = r.kind === kind ? "" : `<h3>${r.kind}</h3>`;
         kind = r.kind;
-        return `${head}<a class="find-row" href="${escapeHtml(r.href)}">${r.user ? avatarHtml(r.user) : ""}<span class="find-title">${escapeHtml(r.title)}</span><span class="find-note">${escapeHtml(r.note)}</span></a>`;
+        return `${head}<a class="find-row" href="${escapeHtml(r.href)}">${r.user ? avatarHtml(r.user) : r.player ? playerPhotoHtml(r.player, r.title, "player-photo-find") : ""}<span class="find-title">${escapeHtml(r.title)}</span><span class="find-note">${escapeHtml(r.note)}</span></a>`;
       })
       .join("");
   }
