@@ -8,6 +8,15 @@
   stay in sync with the rest of the design automatically.
 */
 
+// What a chart of several lines says to someone who can't see it: where every line ends, best first.
+function spokenLines(series, formatter, lowIsBest) {
+  const ends = series
+    .map((s) => ({ name: s.name, y: s.points[s.points.length - 1].y }))
+    .filter((e) => e.y != null)
+    .sort((a, b) => (lowIsBest ? a.y - b.y : b.y - a.y));
+  return `Line chart. Latest: ${ends.map((e) => `${e.name} ${formatter(e.y)}`).join(", ")}`;
+}
+
 const Charts = {
   // data: [{ label, value }]
   barChart(data, { formatter = (v) => v.toFixed(1) } = {}) {
@@ -104,7 +113,7 @@ const Charts = {
 
     return `
       <div class="line-chart-wrap">
-        <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMinYMin meet">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMinYMin meet" role="img" aria-label="${escapeHtml(`Line chart, ${points[0].x} to ${points[points.length - 1].x}: from ${formatter(points[0].y)} to ${formatter(points[points.length - 1].y)}`)}">
           ${gridLines}
           ${yLabels}
           <path class="lc-line" d="${path}"></path>
@@ -348,7 +357,7 @@ const Charts = {
 
     return `
       <div class="line-chart-wrap">
-        <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMinYMin meet">
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="xMinYMin meet" role="img" aria-label="${escapeHtml(spokenLines(validSeries, formatter, rankMode || invertY))}">
           ${playoffBandHtml}
           ${gridLines}
           ${yLabels}

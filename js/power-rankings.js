@@ -435,7 +435,7 @@ function renderMvpRace(extras, snapshot, chip) {
       (r, i) => `
       <div class="mvp-card${i === 0 ? " lead" : ""}">
         <div class="mvp-card-top"><span class="mvp-rank">${i + 1}</span><span class="mvp-pos">${escapeHtml(r.position)}</span></div>
-        ${playerLinkHtml(r.playerId, playerPhotoHtml(r.playerId, r.player, "player-photo-sm"))}
+        ${playerFaceHtml(r.playerId, r.player, "player-photo-sm")}
         <div class="mvp-name">${playerLinkHtml(r.playerId, escapeHtml(r.player))}</div>
         <div class="mvp-owner">${escapeHtml(r.owner || "free agent")}</div>
         <div class="mvp-par"><b>${Math.round(r.par)}</b><span> pts</span><small>above repl. · ${r.wins.toFixed(1)} W</small></div>

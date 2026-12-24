@@ -48,7 +48,7 @@
 .sn-tile-sub { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--chalk-dim); }
 
 /* tables */
-.sn-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sn-table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .sn-table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
 .sn-table th { padding: 8px 10px; font-family: var(--font-data); font-size: var(--fs-xs); font-weight: 500; color: var(--chalk-dim); text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .sn-table td { padding: 9px 10px; border-bottom: 1px solid rgba(38, 45, 43, 0.6); vertical-align: middle; }
@@ -259,7 +259,7 @@ td:not(.sn-num) > .sn-two, .sn-player .sn-two { align-items: flex-start; }
 .sn-pr-1 { background: var(--bad); color: var(--bg); font-weight: 700; }
 .sn-pr-none, .sn-odds-none { background: transparent; }
 .sn-odds-in { background: var(--good); color: var(--bg); font-weight: 700; }
-.sn-odds-hi { background: rgba(196, 138, 38, 0.85); color: var(--chalk); }
+.sn-odds-hi { background: rgba(196, 138, 38, 0.85); color: var(--bg); font-weight: 600; }
 .sn-odds-mid { background: rgba(138, 98, 26, 0.7); color: var(--chalk); }
 .sn-odds-low { background: #222A28; color: var(--chalk); }
 .sn-odds-vlow { background: var(--heat-low); color: var(--chalk); }
@@ -573,3 +573,10 @@ a:has(> .sn-photo) { flex: none; display: inline-flex; text-decoration: none; }
   .sn-inj-team { letter-spacing: -0.02em; }
   .sn-z-row > * { padding-block: 9px !important; }
 }
+
+/* Two names stacked in one cell stay far enough apart to click the right one. */
+@media (min-width: 721px) { .sn-two:has(> a) { gap: 9px; } .sn-li-main:has(> :not(.sn-li-title) a), .sn-bp-main:has(> :not(.sn-bp-name) a) { gap: 6px; } }
+
+/* Color isn't the only clue in the Season Grid: a win has a short line under its number. */
+:is(.sn-g-win, .sn-g-top, .sn-g-pwin) { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: center bottom 4px; background-size: min(12px, 50%) 2px; }
+@media (max-width: 350px) { .sn-wire :is(th, td) { padding-inline: 2px; } }

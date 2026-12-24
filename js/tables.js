@@ -5,6 +5,8 @@
     Wide tables   <table data-fold="-2,-1"> on a phone each row shows its name and those columns
                   (counted like Array.at, 0 is the first), and a tap opens the others under it,
                   each with its column's name. data-fold-lead="2" when the name is the second cell.
+                  A button in the row does the same for the Tab key and for screen readers.
+    Wide charts   scroll inside their panel, from the newest week, by hand or with the arrow keys.
     Just me       a switch on any list of eight or more managers that has you in it.
                   It hides everybody else's row in that list.
 */
@@ -42,6 +44,26 @@ const SiteTables = (function () {
       });
     });
   }
+
+  // ---- a row that opens, without a mouse ----------------------------------------------------
+  // The row itself takes the tap; this unseen button is what the Tab key lands on.
+  const OPENS = "tr[data-fold-row], tr[data-sn-toggle]";
+  const isOpen = (row) => row.classList.contains("open") || row.classList.contains("sn-open");
+
+  function addOpener(row) {
+    if (row.querySelector(".row-open")) return;
+    const cell = row.querySelector(".sn-c-team") || [...row.querySelectorAll(".fold-lead")].pop() || row.cells[0];
+    const words = cell.cloneNode(true);
+    words.querySelectorAll("[aria-hidden=true]").forEach((el) => el.remove());
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `row-open visually-hidden${row.classList.contains("sn-z-row") ? "" : " phone-only"}`;
+    button.setAttribute("aria-expanded", String(isOpen(row)));
+    button.setAttribute("aria-label", `More about ${words.textContent.trim().replace(/\s+/g, " ")}`);
+    cell.appendChild(button);
+  }
+
+  const syncOpeners = () => document.querySelectorAll("main .row-open").forEach((b) => b.setAttribute("aria-expanded", String(isOpen(b.closest("tr")))));
 
   // ---- just me --------------------------------------------------------------------------------
   const ROWS = "tr, .pr-phone-item, .sos-row, .strip-row, .cr-row, .sn-li, .sn-li-item, .sn-inj-row, .sn-inj-item";
@@ -98,7 +120,7 @@ const SiteTables = (function () {
 
   // Called after My Team has marked the page (js/my-team.js), and when the team changes.
   function markMine() {
-    const main = document.querySelector("main:not(.home, .teams)");
+    const main = document.querySelector("main:not(:has(> .home), .teams)");
     if (!main) return;
     const found = new Set();
     main.querySelectorAll(".mine").forEach((mine) => {
@@ -121,14 +143,21 @@ const SiteTables = (function () {
   function init() {
     const main = document.querySelector("main") || document.body;
     // A chart wider than its panel starts at the newest week, where the names are.
-    const chartsToEnd = () =>
-      main.querySelectorAll(".sn-bump-wrap, .line-chart-wrap").forEach((wrap) => {
-        if (wrap.dataset.atEnd || !wrap.clientWidth) return;
+    const chartsToEnd = () => {
+      main.querySelectorAll(".sn-bump-wrap, .line-chart-wrap, .career-arc-scroll").forEach((wrap) => {
+        if (!wrap.clientWidth || wrap.scrollWidth <= wrap.clientWidth + 1) return;
+        wrap.tabIndex = 0; // the arrow keys scroll it
+        const name = wrap.closest(".panel, .sn-panel, section") && wrap.closest(".panel, .sn-panel, section").querySelector("h2, h3, [role=heading]");
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("aria-label", `${name ? `${name.textContent.trim()}, chart` : "Chart"} that scrolls sideways`);
+        if (wrap.dataset.atEnd || wrap.matches(".career-arc-scroll")) return;
         wrap.dataset.atEnd = "1";
         wrap.scrollLeft = wrap.scrollWidth;
       });
+    };
     const foldAll = () => {
       main.querySelectorAll("table[data-fold]").forEach(fold);
+      main.querySelectorAll(OPENS).forEach(addOpener);
       chartsToEnd();
     };
     foldAll();
@@ -139,9 +168,9 @@ const SiteTables = (function () {
       requestAnimationFrame(() => ((waiting = false), foldAll()));
     }).observe(main, { childList: true, subtree: true });
     document.addEventListener("click", (e) => {
-      requestAnimationFrame(chartsToEnd); // a chart in a tab that was closed until now
+      requestAnimationFrame(() => (chartsToEnd(), syncOpeners())); // a chart in a tab that was closed until now
       const row = e.target.closest && e.target.closest("tr[data-fold-row]");
-      if (!row || e.target.closest("a, button, summary, input") || !window.matchMedia("(max-width: 720px)").matches) return;
+      if (!row || e.target.closest("a, button:not(.row-open), summary, input, [data-to]") || !window.matchMedia("(max-width: 720px)").matches) return;
       row.classList.toggle("open");
     });
   }

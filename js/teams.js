@@ -256,7 +256,7 @@ function teamsHeroHtml(f, teamName, rep) {
   const photo = rep
     ? `
     <figure class="tm-rep-fig">
-      ${playerLinkHtml(rep.playerId, playerPhotoHtml(rep.playerId, rep.name, "player-photo-hero"))}
+      ${playerFaceHtml(rep.playerId, rep.name, "player-photo-hero")}
       <figcaption><span>Player rep</span><b>${playerLinkHtml(rep.playerId, escapeHtml(rep.name))}</b><em>${rep.weeks} wks</em></figcaption>
     </figure>`
     : "";
@@ -420,7 +420,7 @@ function teamsH2hRowHtml(r, tag, small, managerId) {
   const bar = small ? tmCenterBar(half, r.winPct >= 50, "dim") : tmCenterBar(half, r.winPct >= 50);
   const pctCls = small ? "dim" : r.winPct > 50 ? "up" : r.winPct < 50 ? "down" : "";
   const name = r.userId ? `<a class="subtle-link tm-opp-name" href="#${encodeURIComponent(r.userId)}">${escapeHtml(r.name)}</a>` : `<span class="tm-opp-name">${escapeHtml(r.name)}</span>`;
-  const riv = r.userId && managerId ? `<a class="tm-riv" href="rivalries.html#${encodeURIComponent(managerId)}-vs-${encodeURIComponent(r.userId)}" aria-label="Rivalry with ${escapeHtml(r.name)}"><span class="tm-riv-long">Rivalry →</span><span class="tm-riv-short">→</span></a>` : `<span class="tm-riv"></span>`;
+  const riv = r.userId && managerId ? `<a class="tm-riv" href="rivalries.html#${encodeURIComponent(managerId)}-vs-${encodeURIComponent(r.userId)}" aria-label="Rivalry with ${escapeHtml(r.name)}"><span class="tm-riv-long">Rivalry <span aria-hidden="true">→</span></span><span class="tm-riv-short" aria-hidden="true">→</span></a>` : `<span class="tm-riv"></span>`;
   return `
       <li class="tm-h2h-row${small ? " small" : ""}" data-username="${escapeHtml(r.name)}">
         <span class="tm-opp">${name}${tag ? `<span class="tm-flag ${tag.cls}">${tag.text}</span>` : ""}</span>

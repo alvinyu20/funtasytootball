@@ -153,7 +153,7 @@ function titlesBarHtml(t) {
       </li>`
     )
     .join("");
-  return `<div class="tb-bar" role="img" aria-label="${escapeHtml(t.owners.map((o) => `${o.name} ${o.titles}`).join(", "))}">${bar}</div><ul class="tb-rows">${rows}</ul>`;
+  return `<div class="tb-bar" role="group" aria-label="${escapeHtml(t.owners.map((o) => `${o.name} ${o.titles}`).join(", "))}">${bar}</div><ul class="tb-rows">${rows}</ul>`;
 }
 
 function titlesMetaText(t) {
@@ -410,7 +410,7 @@ function ringsListHtml(rings) {
       return `
       <li class="rg-row${i >= RINGS_PHONE_ROWS ? " rg-extra" : ""}">
         <span class="rg-rank">${i + 1}</span>
-        <span class="rg-player">${playerLinkHtml(p.playerId, playerPhotoHtml(p.playerId, p.name, "player-photo-xs"))}<span class="rg-name">${playerLinkHtml(p.playerId, escapeHtml(p.name))}</span></span>
+        <span class="rg-player">${playerFaceHtml(p.playerId, p.name, "player-photo-xs")}<span class="rg-name">${playerLinkHtml(p.playerId, escapeHtml(p.name))}</span></span>
         ${ringIconsHtml(p.rings.length)}
         <span class="rg-squares">${squares}</span>
         <span class="rg-gs">${barHtml((p.totalGamesStarted / maxStarts) * 100, "dim", false)}<b>${p.totalGamesStarted}</b></span>

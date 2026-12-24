@@ -33,7 +33,7 @@
 .riv-select-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .riv-caret { position: absolute; right: 14px; font-size: var(--fs-xs); color: var(--chalk-dim); pointer-events: none; }
 .riv-swap { padding: 10px 18px; font-family: var(--font-data); font-size: var(--fs-sm); color: var(--chalk); background: transparent; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
-.riv-swap:hover, .riv-swap:focus-visible { color: var(--accent); border-color: var(--accent-dim); outline: none; }
+.riv-swap:hover, .riv-swap:focus-visible { color: var(--accent); border-color: var(--accent-dim); }
 
 .riv-chips-row { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
 .riv-chips-label { flex: none; font-family: var(--font-data); font-size: var(--fs-micro); color: var(--chalk-dim); }
@@ -43,7 +43,7 @@
 .riv-chip.lead { background: var(--heat-high); border-color: var(--gold-dim); }
 .riv-chip.trail { background: var(--heat-low); border-color: var(--bad-dim); }
 .riv-chip .rc-n { font-weight: 600; }
-.riv-chip:hover, .riv-chip:focus-visible { border-color: var(--chalk); outline: none; }
+.riv-chip:hover, .riv-chip:focus-visible { border-color: var(--chalk); }
 .riv-chip.sel { outline: 2px solid var(--chalk); outline-offset: 1px; }
 
 .riv-jump { margin: 0; }
@@ -174,7 +174,7 @@ tr.rm-on th.rm-name { box-shadow: inset 3px 0 0 var(--accent); }
 .riv-streaks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .riv-streak { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px; font-family: var(--font-body); text-align: left; color: var(--chalk); background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--chalk-dim); border-radius: var(--radius); cursor: pointer; }
 .riv-streak.mine { border-color: var(--accent); }
-.riv-streak:hover, .riv-streak:focus-visible { border-color: var(--chalk-dim); outline: none; }
+.riv-streak:hover, .riv-streak:focus-visible { border-color: var(--chalk-dim); }
 .riv-streak.mine:hover, .riv-streak.mine:focus-visible { border-color: var(--accent); }
 .rs-top { display: flex; align-items: baseline; gap: 8px; }
 .rs-n { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: var(--fs-5xl); line-height: 0.95; color: var(--good); }
@@ -185,7 +185,7 @@ tr.rm-on th.rm-name { box-shadow: inset 3px 0 0 var(--accent); }
 .riv-records { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .riv-rec { padding: 16px 18px; }
 .riv-rr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 10px; width: 100%; padding: 8px 8px; font-family: var(--font-data); font-size: var(--fs-sm); text-align: left; color: var(--chalk); background: transparent; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
-.riv-rr:hover, .riv-rr:focus-visible { background: rgba(255, 255, 255, 0.04); outline: none; }
+.riv-rr:hover, .riv-rr:focus-visible { background: rgba(255, 255, 255, 0.04); }
 .riv-rr.mine { background: rgba(243, 242, 237, 0.062); box-shadow: inset 3px 0 0 var(--accent); }
 .rr-t, .rs-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .rr-t i, .rs-who i { font-style: normal; font-weight: 400; color: var(--chalk-dim); }

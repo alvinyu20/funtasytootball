@@ -20,6 +20,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 - A dotted underline on a stat's name opens its meaning.
 - Loading placeholders are gray shapes; if Sleeper is unreachable they become "Not available right now."
 - Bars grow and numbers count up once per panel. Off for people who prefer reduced motion.
+- **By keyboard**: the first Tab offers "Skip to content", a white ring shows where you are, Enter opens a row, Escape closes a pop-up and puts you back.
 - A phone never scrolls the page sideways; a wide grid scrolls inside its own card.
 
 ## Home (`js/dashboard.js`)

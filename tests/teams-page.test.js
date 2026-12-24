@@ -244,8 +244,8 @@ test("teamsHeroHtml: the Player Representative's photo is in the top bar, large,
   const out = html(ctx, `return teamsHeroHtml(FACTS("alice"), "Team Alice", TeamsData.playerRep(M("alice"))[0])`);
   assert.match(out, /<header class="tm-hero has-rep"/);
   assert.match(out, /<figure class="tm-rep-fig">[\s\S]*player-photo-wrap player-photo-hero[\s\S]*<\/figure>/);
-  assert.match(out, /<img src="[^"]*p1\.jpg" alt="Player One"/);
-  assert.match(out, /<a href="player\.html#p1" class="subtle-link">\s*<div class="player-photo-wrap player-photo-hero">/, "the photo itself links to the player");
+  assert.match(out, /<img src="[^"]*p1\.jpg" alt=""/, "his name is right beside it");
+  assert.match(out, /<a href="player\.html#p1" class="subtle-link" tabindex="-1" aria-hidden="true">\s*<div class="player-photo-wrap player-photo-hero"/, "the photo itself links to the player");
   assert.match(out, /<figcaption><span>Player rep<\/span><b><a href="player\.html#p1" class="subtle-link">Player One<\/a><\/b><em>40 wks<\/em><\/figcaption>/);
   // The page sizes it as a portrait, well beyond the usual 40px thumbnail (it was trimmed from 132px when the top got more compact).
   const css = read("css/styles.css");
@@ -401,7 +401,7 @@ test("teamsH2hRowHtml: record, games, a bar that grows right for a winning recor
 test("teamsH2hRowHtml: each opponent with an id gets a Rivalry link to the Rivalries page for that pair; none without an id on either side", () => {
   const ctx = setup();
   const out = html(ctx, `return teamsH2hHtml(M("alice"))`);
-  assert.match(out, /<a class="tm-riv" href="rivalries\.html#u1-vs-u2" aria-label="Rivalry with bob"><span class="tm-riv-long">Rivalry →<\/span><span class="tm-riv-short">→<\/span><\/a>/);
+  assert.match(out, /<a class="tm-riv" href="rivalries\.html#u1-vs-u2" aria-label="Rivalry with bob"><span class="tm-riv-long">Rivalry <span aria-hidden="true">→<\/span><\/span><span class="tm-riv-short" aria-hidden="true">→<\/span><\/a>/);
   assert.strictEqual(count(out, /class="tm-riv" href="rivalries\.html#u1-vs-/g), 6);
   const noId = html(ctx, `return teamsH2hRowHtml({ userId: null, name: "Zed", record: "1-0", games: 1, winPct: 100, poGames: 0 }, null, false, "u1")`);
   assert.match(noId, /<span class="tm-opp-name">Zed<\/span>/);

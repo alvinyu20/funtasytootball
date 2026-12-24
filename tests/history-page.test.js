@@ -97,7 +97,7 @@ test("titlesBarHtml: also draws a bar per owner for the phone, and describes the
   const ctx = setup();
   const out = html(ctx, `return titlesBarHtml(HistoryData.titlesByOwner(ledger))`);
   assert.match(out, /<ul class="tb-rows">[\s\S]*tb-row-name">alice<[\s\S]*<b>3<\/b>/);
-  assert.match(out, /role="img" aria-label="alice 3"/);
+  assert.match(out, /role="group" aria-label="alice 3"/);
   assert.match(html(setup(), `return titlesBarHtml({ owners: [], seasonsComplete: 0, champions: 0 })`), /No champions crowned yet/);
 });
 

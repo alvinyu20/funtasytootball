@@ -176,7 +176,7 @@ const SiteLinks = (function () {
   const pageName = () => (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
   let INDEX = null;
 
-  const NOT_HERE = "a, button, select, option, label, svg, dialog, header.site-nav, .tab-bar, .site-footer, .myteam-overlay, .tm-hero, .next, h1, script, style, .chart-tooltip";
+  const NOT_HERE = "a, [data-to], button, select, option, label, svg, dialog, header.site-nav, .tab-bar, .site-footer, .myteam-overlay, .tm-hero, .next, h1, script, style, .chart-tooltip";
 
   // Turns every text that is exactly a manager's name into a link to their page.
   function linkNames(root) {
@@ -198,6 +198,45 @@ const SiteLinks = (function () {
       text.replaceWith(link);
       link.appendChild(text);
     });
+    root.querySelectorAll("summary a[href]").forEach(outOfSummary);
+  }
+
+  // A row that opens is one button, and a button can't hold links: a screen reader loses them.
+  // So a name in it stays tappable but steps out of the Tab order, and the same link waits
+  // at the end of what the row opens, showing up when the Tab key gets there.
+  function outOfSummary(link) {
+    const details = link.closest("details");
+    const name = link.textContent.trim();
+    const href = link.getAttribute("href");
+    const plain = document.createElement("span");
+    [...link.attributes].forEach((a) => !["href", "tabindex", "aria-hidden"].includes(a.name) && plain.setAttribute(a.name, a.value));
+    plain.setAttribute("data-to", href);
+    plain.append(...link.childNodes);
+    link.replaceWith(plain);
+    if (!details || !name || link.hasAttribute("aria-hidden")) return;
+    let list = details.querySelector(":scope > .row-links");
+    if (!list) {
+      list = document.createElement("p");
+      list.className = "row-links";
+      details.append(list);
+    }
+    if ([...list.children].some((a) => a.getAttribute("href") === href)) return;
+    const copy = document.createElement("a");
+    copy.href = href;
+    copy.textContent = `${name}'s page`;
+    list.append(copy);
+  }
+
+  function onNameInRow(e) {
+    const to = e.target.closest && e.target.closest("[data-to]");
+    if (!to) return;
+    e.preventDefault(); // the row stays as it is
+    e.stopPropagation();
+    const href = to.getAttribute("data-to");
+    const name = to.textContent.trim();
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(href, "_blank");
+    else if (href.startsWith("teams.html#") && byName(INDEX, name)) openCard(name, to);
+    else location.href = href;
   }
 
   function drawNext() {
@@ -276,6 +315,7 @@ const SiteLinks = (function () {
   }
 
   if (typeof document !== "undefined" && document.addEventListener && document.body && typeof MutationObserver !== "undefined") {
+    document.addEventListener("click", onNameInRow, true);
     document.addEventListener("click", onClick);
     init();
   }

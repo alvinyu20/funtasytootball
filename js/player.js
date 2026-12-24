@@ -222,7 +222,9 @@ function initPlayerSearch() {
   const input = document.getElementById("player-search");
   const results = document.getElementById("player-search-results");
 
+  const count = document.getElementById("player-search-count");
   function renderResults(matches) {
+    if (count) count.textContent = input.value.trim() ? (matches.length ? `${matches.length} player${matches.length === 1 ? "" : "s"} found` : "No players found") : "";
     if (!matches.length) {
       results.style.display = "none";
       results.innerHTML = "";

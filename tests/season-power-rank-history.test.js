@@ -17,7 +17,7 @@ function section(c, history, season) {
   runInLoadedContext(c, "POWER_RANK_CSV_HISTORY = __H__;");
   return c.renderPowerRankHistorySection(season);
 }
-const panels = (html) => ["Power Rank By Week", "Power Score History", "Playoff Odds, Week By Week"].filter((t) => html.includes(`<h2>${t}</h2>`));
+const panels = (html) => ["Power Rank By Week", "Power Score History", "Playoff Odds, Week By Week"].filter((t) => html.includes(`<h2 aria-level="3">${t}</h2>`));
 const strip = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("every season since 2021, including the current one, shows all three views", () => {
@@ -64,7 +64,7 @@ test("the current season: a rank square and an odds square per team per finished
   assert.strictEqual((html.match(/class="sn-pr sn-pr-[1-5]"/g) || []).length, teams.length * weeks + pre);
   assert.strictEqual((html.match(/class="sn-odds sn-odds-(?!none)/g) || []).length, teams.length * weeks);
   // Power Score History is one chart with a line per team (hover picks one out), not a card each
-  const score = html.slice(html.indexOf("<h2>Power Score History</h2>"), html.indexOf("<h2>Playoff Odds"));
+  const score = html.slice(html.indexOf('<h2 aria-level="3">Power Score History</h2>'), html.indexOf('<h2 aria-level="3">Playoff Odds'));
   assert.strictEqual((score.match(/class="line-chart-wrap/g) || []).length, 1, "a single chart");
   for (const team of teams) assert.ok(score.includes(`data-series="${team}"`), `${team} has a line`);
   assert.ok(!html.includes("sn-spark"), "no small multiples");

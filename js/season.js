@@ -325,7 +325,7 @@ function snSection(id, label, inner) {
     <section class="sn-section" id="${id}">
       <div class="yard-divider">
         <span class="tick"></span><div class="line"></div>
-        <span class="label">${escapeHtml(label)}</span>
+        <span class="label" role="heading" aria-level="2">${escapeHtml(label)}</span>
         <div class="line"></div>
       </div>
       <div class="wrap sn-wrap">${inner}</div>
@@ -336,7 +336,7 @@ function snPanel(title, inner, opts = {}) {
   const side = opts.side ? `<span class="sn-panel-side">${opts.side}</span>` : "";
   return `
     <div class="panel sn-panel${opts.cls ? " " + opts.cls : ""}">
-      ${title || side ? `<div class="sn-panel-head">${title ? `<h2>${title}</h2>` : ""}${side}</div>` : ""}
+      ${title || side ? `<div class="sn-panel-head">${title ? `<h2 aria-level="3">${title}</h2>` : ""}${side}</div>` : ""}
       ${inner}
     </div>`;
 }
@@ -347,7 +347,7 @@ function snTile(label, main, sub, tone) {
 
 // A player's headshot (an initial when there is none), linked to his page. size: "sm" 40px, "md" 52px, "lg" 72px.
 function snPhoto(playerId, name, size = "sm") {
-  return playerLinkHtml(playerId, playerPhotoHtml(playerId, name, `player-photo-sm sn-photo sn-photo-${size}`));
+  return playerFaceHtml(playerId, name, `player-photo-sm sn-photo sn-photo-${size}`);
 }
 
 function posChip(pos) {
@@ -505,12 +505,12 @@ function seasonGridHtml(grid) {
   const cell = (x) => {
     if (!x) return `<td class="sn-g-c"><span class="sn-g sn-g-none"></span></td>`;
     const cls = x.top ? "sn-g-top" : x.bottom ? "sn-g-low" : x.result === "W" ? "sn-g-win" : x.result === "T" ? "sn-g-tie" : "sn-g-loss";
-    return `<td class="sn-g-c"><span class="sn-g ${cls}" title="${fmt1(x.pts)} · ${x.result === "W" ? "won" : x.result === "T" ? "tied" : "lost"}">${Math.round(x.pts)}</span></td>`;
+    return `<td class="sn-g-c"><span class="sn-g ${cls}" title="${fmt1(x.pts)} · ${x.result === "W" ? "won" : x.result === "T" ? "tied" : "lost"}">${Math.round(x.pts)}<span class="visually-hidden"> ${x.result === "W" ? "won" : x.result === "T" ? "tied" : "lost"}${x.top ? ", week's top" : x.bottom ? ", week's lowest" : ""}</span></span></td>`;
   };
   const poCell = (x) => {
     if (!x) return `<td class="sn-g-c"><span class="sn-g sn-g-none"></span></td>`;
     if (x.bye) return `<td class="sn-g-c"><span class="sn-g sn-g-bye">bye</span></td>`;
-    return `<td class="sn-g-c"><span class="sn-g ${x.won ? "sn-g-pwin" : "sn-g-ploss"}${x.game === "final" && x.won ? " sn-g-champ" : ""}" title="${fmt1(x.pts)} · ${x.won ? "won" : "lost"}">${Math.round(x.pts)}</span></td>`;
+    return `<td class="sn-g-c"><span class="sn-g ${x.won ? "sn-g-pwin" : "sn-g-ploss"}${x.game === "final" && x.won ? " sn-g-champ" : ""}" title="${fmt1(x.pts)} · ${x.won ? "won" : "lost"}">${Math.round(x.pts)}<span class="visually-hidden"> ${x.won ? "won" : "lost"}</span></span></td>`;
   };
   const rows = grid.rows
     .map(
@@ -536,12 +536,12 @@ function seasonGridHtml(grid) {
 
   return `
     <div class="panel sn-panel sn-grid-panel">
-      <div class="sn-panel-head"><h2>Every Score, Every Week</h2>
+      <div class="sn-panel-head"><h2 aria-level="3">Every Score, Every Week</h2>
         <span class="sn-key"><i class="sn-g sn-g-win"></i>win <i class="sn-g sn-g-top"></i>week's top <i class="sn-g sn-g-low"></i>week's lowest</span>
       </div>
       <div class="sn-table-wrap sn-grid-wrap">
         <table class="sn-grid" data-fold="-2,-1">
-          <thead><tr><th class="sn-g-team"></th>${weekHead}${poHead}<th class="sn-g-h">Avg</th><th class="sn-g-h">Spread</th></tr></thead>
+          <thead><tr><th class="sn-g-team"><span class="visually-hidden">Team</span></th>${weekHead}${poHead}<th class="sn-g-h">Avg</th><th class="sn-g-h">Spread</th></tr></thead>
           <tbody>${rows}</tbody>
           <tfoot>${foot}</tfoot>
         </table>
@@ -650,7 +650,7 @@ function bracketHtml(model, opts = {}) {
         <p class="sn-eyebrow">${escapeHtml(String(opts.year || ""))} Champion</p>
         <p class="sn-champ-name${String(c.name).length > 11 ? " sn-long" : ""}">${escapeHtml(c.name)}</p>
         ${SeasonData.championStory(c) ? `<p class="sn-champ-story">${escapeHtml(SeasonData.championStory(c))}</p>` : ""}
-        ${mvp ? `<div class="sn-champ-mvp">${playerLinkHtml(mvp.playerId, playerPhotoHtml(mvp.playerId, mvp.player, "player-photo-sm"))}<span><span class="sn-tile-label">Finals MVP</span><b>${playerLinkHtml(mvp.playerId, escapeHtml(mvp.player))}</b> <span class="sn-dim">${fmt1(mvp.points)} pts</span></span></div>` : ""}
+        ${mvp ? `<div class="sn-champ-mvp">${playerFaceHtml(mvp.playerId, mvp.player, "player-photo-sm")}<span><span class="sn-tile-label">Finals MVP</span><b>${playerLinkHtml(mvp.playerId, escapeHtml(mvp.player))}</b> <span class="sn-dim">${fmt1(mvp.points)} pts</span></span></div>` : ""}
       </div>`;
   }
   const seeds = seedTitlesHtml(opts.year);
@@ -688,7 +688,7 @@ function zeroListHtml(list) {
     .map((x) =>
       x.empty
         ? `<span class="sn-z-item"><span class="sn-chip">Wk ${x.week}</span><span class="sn-dim">Empty ${escapeHtml(x.slot || "")} slot</span></span>`
-        : `<span class="sn-z-item"><span class="sn-chip">Wk ${x.week}</span>${playerLinkHtml(x.playerId, playerPhotoHtml(x.playerId, x.player, "player-photo-xs"))}<span class="sn-pos-mini">${escapeHtml(x.position)}</span>${playerLinkHtml(x.playerId, escapeHtml(x.player))}</span>`
+        : `<span class="sn-z-item"><span class="sn-chip">Wk ${x.week}</span>${playerFaceHtml(x.playerId, x.player, "player-photo-xs")}<span class="sn-pos-mini">${escapeHtml(x.position)}</span>${playerLinkHtml(x.playerId, escapeHtml(x.player))}</span>`
     )
     .join("")}</div>`;
 }
@@ -718,7 +718,7 @@ function zeroStartsHtml(z) {
     "",
     `<div class="sn-table-wrap">
       <table class="sn-table sn-zero">
-        <thead><tr><th class="sn-slot-team">Team</th>${cols.map((p) => `<th class="sn-num">${escapeHtml(p)}</th>`).join("")}${z.hasEmpty ? `<th class="sn-num" title="A starting slot left empty">Empty</th>` : ""}<th class="sn-num">Total</th><th class="sn-num sn-opt" title="Share of all starts that scored 0">Of starts</th><th></th></tr></thead>
+        <thead><tr><th class="sn-slot-team">Team</th>${cols.map((p) => `<th class="sn-num">${escapeHtml(p)}</th>`).join("")}${z.hasEmpty ? `<th class="sn-num" title="A starting slot left empty">Empty</th>` : ""}<th class="sn-num">Total</th><th class="sn-num sn-opt" title="Share of all starts that scored 0">Of starts</th><th><span class="visually-hidden">Weeks</span></th></tr></thead>
         <tbody>${rows}</tbody>
         <tfoot>${foot}</tfoot>
       </table>
@@ -1063,7 +1063,7 @@ function renderStandingsReplaySection(standingsHistory, playoffTeams, summary) {
         <div class="chart-tab-panel" data-chart-panel="replay" style="display:none;">
           <div class="replay-controls">
             <button class="replay-btn" id="replay-play-btn" type="button">▶ Play</button>
-            <input type="range" class="replay-slider" id="replay-slider" min="1" max="${standingsHistory.length}" value="1" />
+            <input type="range" class="replay-slider" id="replay-slider" aria-label="Week" min="1" max="${standingsHistory.length}" value="1" />
             <span class="replay-week-label" id="replay-week-label">Week ${standingsHistory[0].week}</span>
           </div>
           <div class="replay-bars" id="replay-bars" data-playoff-teams="${playoffTeams || ""}"></div>
@@ -1157,7 +1157,10 @@ function renderReplayWeek(index) {
   const weekLabel = document.getElementById("replay-week-label");
   if (weekLabel) weekLabel.textContent = `Week ${snapshot.week}`;
   const slider = document.getElementById("replay-slider");
-  if (slider) slider.value = index + 1;
+  if (slider) {
+    slider.value = index + 1;
+    slider.setAttribute("aria-valuetext", `Week ${snapshot.week}`);
+  }
 }
 
 // ===============================================================================================
@@ -1210,7 +1213,7 @@ function renderPowerRankHistorySection(season) {
     .join("");
   const rankPanel = snPanel(
     "Power Rank By Week",
-    `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-pr-grid" data-fold="${grid.hasPre ? "-2,-1" : "-2"}"><thead><tr><th class="sn-g-team"></th>${grid.hasPre ? `<th class="sn-g-h">Pre</th>` : ""}${weekHead}<th class="sn-g-h">${grid.hasPre ? "vs Pre" : ""}</th></tr></thead><tbody>${rankRows}</tbody></table></div>${hasUnknowns ? `<p class="sn-note">Some teams from this season couldn't be matched to a manager and are labeled by their preseason rank.</p>` : ""}`,
+    `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-pr-grid" data-fold="${grid.hasPre ? "-2,-1" : "-2"}"><thead><tr><th class="sn-g-team"><span class="visually-hidden">Team</span></th>${grid.hasPre ? `<th class="sn-g-h">Pre</th>` : ""}${weekHead}<th class="sn-g-h">${grid.hasPre ? "vs Pre" : `<span class="visually-hidden">Change</span>`}</th></tr></thead><tbody>${rankRows}</tbody></table></div>${hasUnknowns ? `<p class="sn-note">Some teams from this season couldn't be matched to a manager and are labeled by their preseason rank.</p>` : ""}`,
     { side: "1 is best · sorted by latest rank" }
   );
 
@@ -1240,7 +1243,7 @@ function renderPowerRankHistorySection(season) {
       </tr>`
       )
       .join("");
-    oddsPanel = snPanel("Playoff Odds, Week By Week", `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-odds-grid" data-fold="-1"><thead><tr><th class="sn-g-team"></th>${head}<th class="sn-g-h">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`, {
+    oddsPanel = snPanel("Playoff Odds, Week By Week", `<div class="sn-table-wrap sn-grid-wrap"><table class="sn-grid sn-odds-grid" data-fold="-1"><thead><tr><th class="sn-g-team"><span class="visually-hidden">Team</span></th>${head}<th class="sn-g-h">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`, {
       side: "chance of making the playoffs, in percent",
     });
   }
@@ -1557,7 +1560,7 @@ function injuryTeamRowsHtml(teams) {
       .map(
         (p) => `
         <div class="sn-inj-detail">
-          ${playerLinkHtml(p.playerId, playerPhotoHtml(p.playerId, p.player, "player-photo-xs"))}
+          ${playerFaceHtml(p.playerId, p.player, "player-photo-xs")}
           ${posChip(p.position)}
           <span>${playerLinkHtml(p.playerId, escapeHtml(p.player))}</span>
           <span class="sn-inj-detail-pts">${p.pointsLost.toFixed(1)} pts lost</span>
@@ -1644,7 +1647,7 @@ function initStandingsToggles(root) {
   root.dataset.snToggles = "1";
   root.addEventListener("click", (e) => {
     const row = e.target.closest("[data-sn-toggle]");
-    if (!row || e.target.closest("a")) return;
+    if (!row || e.target.closest("a, [data-to]")) return;
     const next = row.nextElementSibling;
     if (!next || !next.classList.contains("sn-st-more")) return;
     const open = !row.classList.contains("sn-open");

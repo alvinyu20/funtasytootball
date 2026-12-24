@@ -180,14 +180,36 @@ function nextPhoto(img) {
 function playerPhotoHtml(playerId, playerName, sizeClass) {
   const initial = playerName ? playerName.trim().charAt(0).toUpperCase() : "?";
   if (!playerId) {
-    return `<div class="player-photo-wrap ${sizeClass || ""}"><div class="player-photo-fallback" style="display:flex;">${escapeHtml(initial)}</div></div>`;
+    return `<div class="player-photo-wrap ${sizeClass || ""}" aria-hidden="true"><div class="player-photo-fallback" style="display:flex;">${escapeHtml(initial)}</div></div>`;
   }
   const [url, other] = playerPhotoUrls(playerId, sizeClass);
   return `
-    <div class="player-photo-wrap ${sizeClass || ""}">
-      <img src="${url}"${other ? ` data-next="${other}"` : ""} alt="${escapeHtml(playerName || "")}" loading="lazy" decoding="async" onerror="nextPhoto(this)" />
+    <div class="player-photo-wrap ${sizeClass || ""}" aria-hidden="true">
+      <img src="${url}"${other ? ` data-next="${other}"` : ""} alt="" loading="lazy" decoding="async" onerror="nextPhoto(this)" />
       <div class="player-photo-fallback">${escapeHtml(initial)}</div>
     </div>`;
+}
+
+// The same photo as a link to his page. His name is always beside it as a link of its own, so
+// this one is for the mouse and the thumb: the Tab key and screen readers skip it.
+function playerFaceHtml(playerId, playerName, sizeClass) {
+  const photo = playerPhotoHtml(playerId, playerName, sizeClass);
+  return playerId ? `<a href="player.html#${encodeURIComponent(playerId)}" class="subtle-link" tabindex="-1" aria-hidden="true">${photo}</a>` : photo;
+}
+
+// While a pop-up is open the page behind it can't be reached, by the Tab key or a screen reader.
+// box is the pop-up's outermost element, a child of <body>.
+function holdBehind(box, on) {
+  [...((document.body && document.body.children) || [])].forEach((el) => {
+    if (el === box || /^(SCRIPT|STYLE|DIALOG)$/.test(el.tagName)) return;
+    if (on && !el.inert) {
+      el.inert = true;
+      el.setAttribute("data-held", "");
+    } else if (!on && el.hasAttribute("data-held")) {
+      el.inert = false;
+      el.removeAttribute("data-held");
+    }
+  });
 }
 
 // Wraps arbitrary already-built HTML (a name, a photo, a photo+name

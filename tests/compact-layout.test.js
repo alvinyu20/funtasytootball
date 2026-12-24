@@ -32,10 +32,10 @@ const px = (raw, prop) => {
 };
 
 test("Home, History and Teams share a tighter page rhythm: 16px between panels, panels padded ~14/18, 48px at the foot", () => {
-  assert.match(rule("main.home"), /gap:\s*16px/);
+  assert.match(rule(".home"), /gap:\s*16px/);
   assert.match(rule("main.history"), /gap:\s*16px/);
   assert.match(rule("#teams-index-view, #teams-detail-view") || rule("#teams-detail-view"), /gap:\s*16px/);
-  for (const sel of ["main.home", "main.history", "main.teams"]) assert.strictEqual(px(rule(sel), "padding-bottom"), 48, sel);
+  for (const sel of [".home", "main.history", "main.teams"]) assert.strictEqual(px(rule(sel), "padding-bottom"), 48, sel);
   for (const sel of [".page-home .panel", ".page-history .panel", ".page-teams .panel"]) {
     const d = rule(sel);
     assert.ok(/padding:\s*14px 18px 16px/.test(d), `${sel} is padded 14/18/16`);

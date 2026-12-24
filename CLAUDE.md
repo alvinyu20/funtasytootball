@@ -57,6 +57,7 @@ A direct push to `main` is live before its tests finish, so don't, workflow file
 - No builder talk on a page (file names, workflows, "ask me") and no source labels like "ESPN era".
 - Everyone goes by username; the team name is only ever the small line beside it. A name in a list gets `avatarHtml(username)`, and `js/links.js` makes any text that is exactly a username tappable by itself.
 - On a phone nothing tappable is under about 36 px, and the four smallest font sizes go up one.
+- Everything works by keyboard and screen reader: never `outline: none`; a label on every input; no link inside a `<summary>` (`js/links.js` moves names out); a row that opens is marked `data-fold-row` or `data-sn-toggle` so `js/tables.js` gives it a button; headings step down one level at a time; color is never the only clue. `tests/accessibility.test.js` checks the basics.
 - A new stat label needs its meaning in `js/tools.js` (`MEANINGS`).
 - The nav is repeated in all ten HTML files: change them together.
 - Logic goes in the no-DOM modules (`js/*-data.js`, `js/metrics.js`) with a test; renderers stay thin. Scripts in `scripts/` run the same `js/` files.

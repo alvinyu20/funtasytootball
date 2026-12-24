@@ -256,7 +256,7 @@ function rbTimelineHtml(h) {
   const earlier = events.length - shown.length + (h.more || 0);
   return `
         <div class="rb-history">
-          <h4 class="rb-history-title">Record history</h4>
+          <h3 class="rb-history-title">Record history</h3>
           <ol class="rb-hist">
             ${shown
               .map(
@@ -379,7 +379,7 @@ function rbCategoryHtml(opts) {
         <a class="rb-back" href="#">← Record Book</a>
         <span class="rb-cat-icon rb-cat-icon-lg">${rbIcon(category.icon)}</span>
         <div>
-          <h2 class="rb-cat-heading">${escapeHtml(category.title)}</h2>
+          <h1 class="rb-cat-heading">${escapeHtml(category.title)}</h1>
         </div>
         <span class="rb-cat-count">${rbPlural(total, "record")}</span>
       </header>
@@ -392,7 +392,7 @@ function rbCategoryHtml(opts) {
         .map(
           (s) => `
       <section class="rb-section">
-        <h3 class="rb-section-head"><span>${escapeHtml(s.title)}</span><span class="rb-section-count">${rbPlural(s.records.length, "record")}</span></h3>
+        <h2 class="rb-section-head"><span>${escapeHtml(s.title)}</span><span class="rb-section-count">${rbPlural(s.records.length, "record")}</span></h2>
         <div class="rb-rows">
           ${s.records
             .map((r) => rbRowHtml(r.def, r.result, r.def.needsFinishedSeason ? noFinishedSeason && "Unlocks after the season ends" : noCompleteSeason, rbHistoryFor(history, r.def, r.result, era)))
@@ -401,7 +401,7 @@ function rbCategoryHtml(opts) {
       </section>`
         )
         .join("")}
-      ${notices.length ? `<section class="rb-counts"><h3>What counts</h3>${notices.map((n) => `<p>${escapeHtml(n)}</p>`).join("")}</section>` : ""}
+      ${notices.length ? `<section class="rb-counts"><h2>What counts</h2>${notices.map((n) => `<p>${escapeHtml(n)}</p>`).join("")}</section>` : ""}
     </div>`;
 }
 

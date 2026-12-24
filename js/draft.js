@@ -108,8 +108,8 @@ const toneOf = (n) => (n > 0 ? "good" : n < 0 ? "bad" : "plain");
 const CAP_NOTE = "Kickers and defenses top out at a B, so they are never counted as steals";
 
 function gradeSqHtml(g, extra, note) {
-  if (!DD.GRADES.includes(g)) return `<span class="gr gr-none${extra ? ` ${extra}` : ""}" aria-label="No grade">–</span>`;
-  return `<span class="gr gr-${DD.gradeClass(g)}${extra ? ` ${extra}` : ""}"${note ? ` title="${esc(note)}"` : ""} aria-label="Grade ${g}${note ? `. ${esc(note)}` : ""}">${g}</span>`;
+  if (!DD.GRADES.includes(g)) return `<span class="gr gr-none${extra ? ` ${extra}` : ""}" role="img" aria-label="No grade">–</span>`;
+  return `<span class="gr gr-${DD.gradeClass(g)}${extra ? ` ${extra}` : ""}"${note ? ` title="${esc(note)}"` : ""} role="img" aria-label="Grade ${g}${note ? `. ${esc(note)}` : ""}">${g}</span>`;
 }
 const pickGradeHtml = (p, extra) => gradeSqHtml(p.grade, extra, p.capped ? CAP_NOTE : null);
 
@@ -159,7 +159,7 @@ function tilesHtml(tiles) {
 }
 
 function gradeKeyHtml() {
-  return `<span class="dr-gkey" aria-label="Grade colors">${DD.GRADES.map((g) => `<span class="dr-gkey-item">${gradeSqHtml(g, "dr-gkey-sq")}</span>`).join("")}</span>`;
+  return `<span class="dr-gkey" role="group" aria-label="Grade colors">${DD.GRADES.map((g) => `<span class="dr-gkey-item">${gradeSqHtml(g, "dr-gkey-sq")}</span>`).join("")}</span>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -263,9 +263,10 @@ function rowsHtml(picks, d, me, kind, opts) {
 function boardCellHtml(cell, d, me) {
   const p = cell.pick;
   if (!p) return `<td class="dr-cell-empty"></td>`;
-  const spoken = `Pick ${p.label}, ${p.player}, ${p.position}${p.grade ? `, grade ${p.grade}` : ""}${p.vs != null ? `, ${DD.signed(p.vs)} versus slot` : ""}, drafted by ${p.owner}`;
+  // It starts with the words on the square, so that saying them out loud finds it.
+  const spoken = `${DD.lastName(p.player)} ${p.vs != null ? `${p.grade ? `${p.grade} ` : ""}${DD.signed(p.vs)} versus slot` : p.position}. Pick ${p.label}, ${p.player}, ${p.position}, drafted by ${p.owner}`;
   const meta = p.vs != null ? `${p.grade ? `${esc(p.grade)} ` : ""}${DD.signed(p.vs)}` : esc(p.position);
-  return `<td><button type="button" class="dr-cell ${DD.bandOfVs(p.vs)} ${posClass(p.position)}${p.userId === me ? " dr-mine" : ""}" data-pick="${esc(p.key)}" aria-label="${esc(spoken)}"><span class="dr-cell-name">${esc(DD.lastName(p.player))}</span><span class="dr-cell-meta">${meta}</span></button>${cell.extra ? `<i class="dr-cell-extra" title="Also holds ${cell.extra} more pick${cell.extra === 1 ? "" : "s"} this round">+${cell.extra}</i>` : ""}</td>`;
+  return `<td><button type="button" class="dr-cell ${DD.bandOfVs(p.vs)} ${posClass(p.position)}${p.userId === me ? " dr-mine" : ""}" data-pick="${esc(p.key)}" aria-label="${esc(spoken)}"><span class="dr-cell-name">${esc(DD.lastName(p.player))}</span> <span class="dr-cell-meta">${meta}</span></button>${cell.extra ? `<i class="dr-cell-extra" title="Also holds ${cell.extra} more pick${cell.extra === 1 ? "" : "s"} this round">+${cell.extra}</i>` : ""}</td>`;
 }
 
 function boardHtml(d, me) {
@@ -549,7 +550,7 @@ function rcListHtml(title, items, kind) {
       return `<li><a class="dr-rcl-row" href="${draftHash(s.year, "team", s.userId)}"><span class="dr-rcl-y">${s.year}</span><span class="dr-rcl-n">${kind === "mine" ? esc(label) : label}</span><b class="dr-tone-${toneOf(s.total)}">${DD.signed(s.total)}</b></a></li>`;
     })
     .join("");
-  return `<section class="panel dr-rcl" aria-label="${esc(title)}"><h3>${esc(title)}</h3><ol>${rows}</ol></section>`;
+  return `<section class="panel dr-rcl" aria-label="${esc(title)}"><h2>${esc(title)}</h2><ol>${rows}</ol></section>`;
 }
 
 function rcCellHtml(c) {
@@ -694,7 +695,7 @@ function yearsHtml(seasons, route) {
 }
 
 function tabsHtml(tabs, route) {
-  return tabs.map((t) => `<a class="dr-tab${t.key === route.tab ? " active" : ""}" role="tab" aria-selected="${t.key === route.tab ? "true" : "false"}" href="${draftHash(route.season, t.key)}">${esc(t.label)}</a>`).join("");
+  return tabs.map((t) => `<a class="dr-tab${t.key === route.tab ? " active" : ""}" href="${draftHash(route.season, t.key)}"${t.key === route.tab ? ' aria-current="page"' : ""}>${esc(t.label)}</a>`).join("");
 }
 
 function bodyHtml(route, draft, state) {

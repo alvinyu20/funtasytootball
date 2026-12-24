@@ -171,7 +171,7 @@ test("Home layout: one column on a phone; from 1100px the Hot & Cold + Power Ran
   assert.match(css, /@media \(min-width: 1100px\) \{\s*\.home-pair \{ order: 1; \}\s*\.home-games \{ order: 2; \}\s*\.home-records \{ order: 3; \}\s*\.home-activity \{ order: 4; \}/);
   assert.match(css, /\.mu-card\[open\] \.mu-glance \{ display: none; \}/, "an opened phone card swaps its one-line series for the full comparison");
   const html = read("index.html");
-  assert.match(html, /<main class="home">/);
+  assert.match(html, /<main id="main">[\s\S]*<div class="home">/);
   ["home-top", "home-standings-block", "home-games", "home-pair", "home-records", "home-activity"].forEach((cls) => assert.ok(html.includes(cls), cls));
 });
 

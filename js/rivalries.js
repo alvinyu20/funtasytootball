@@ -310,10 +310,10 @@ function mapHtml() {
       const cells = row.cells
         .map((cell) => {
           if (cell.self) return `<td class="rm-self"></td>`;
-          if (!cell.n) return `<td><span class="rm-cell none" aria-label="${esc(row.name)} and ${esc(map.cols.find((c) => c.id === cell.id).name)} have not met">-</span></td>`;
+          if (!cell.n) return `<td><span class="rm-cell none" role="img" aria-label="${esc(row.name)} and ${esc(map.cols.find((c) => c.id === cell.id).name)} have not met">-</span></td>`;
           const colName = map.cols.find((c) => c.id === cell.id).name;
           const sel = row.id === RIV.a && cell.id === RIV.b;
-          return `<td><button type="button" class="rm-cell ${cell.band}${cell.small ? " small" : ""}${sel ? " sel" : ""}" data-riv-a="${esc(row.id)}" data-riv-b="${esc(cell.id)}" data-riv-src="map" aria-label="${esc(row.name)} vs ${esc(colName)}: ${esc(cell.record)}, ${esc(cell.pctText)}${cell.small ? ", few meetings" : ""}"><span class="rm-rec">${esc(cell.record)}</span><span class="rm-pct">${esc(cell.pctText)}</span></button></td>`;
+          return `<td><button type="button" class="rm-cell ${cell.band}${cell.small ? " small" : ""}${sel ? " sel" : ""}" data-riv-a="${esc(row.id)}" data-riv-b="${esc(cell.id)}" data-riv-src="map" aria-label="${esc(cell.record)} ${esc(cell.pctText)}, ${esc(row.name)} vs ${esc(colName)}${cell.small ? ", few meetings" : ""}"><span class="rm-rec">${esc(cell.record)}</span> <span class="rm-pct">${esc(cell.pctText)}</span></button></td>`;
         })
         .join("");
       return `<tr class="${row.id === RIV.a ? "rm-on" : ""}"><th class="rm-name" scope="row">${avatarHtml(row.name)}<span class="rm-nm">${esc(row.name)}</span>${row.isMe ? ` <span class="you-tag">You</span>` : ""}${row.past ? ` <em class="rm-past">past</em>` : ""}</th>${cells}<td class="rm-all">${esc(row.all.record)}</td></tr>`;
@@ -457,6 +457,7 @@ function openSheet(a, b, opener) {
     load.setAttribute("data-riv-b", b);
   }
   sheet.hidden = false;
+  holdBehind(sheet, true);
   RIV_SHEET_OPENER = opener || null;
   document.body.classList.add("riv-sheet-open");
   if (load && load.focus) load.focus();
@@ -466,6 +467,7 @@ function closeSheet() {
   const sheet = document.getElementById("riv-sheet");
   if (!sheet || sheet.hidden) return;
   sheet.hidden = true;
+  holdBehind(sheet, false);
   document.body.classList.remove("riv-sheet-open");
   if (RIV_SHEET_OPENER && RIV_SHEET_OPENER.focus) RIV_SHEET_OPENER.focus();
   RIV_SHEET_OPENER = null;

@@ -43,7 +43,16 @@ function initNavDrawer() {
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  toggle.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
+  toggle.addEventListener("click", () => {
+    const open = !drawer.classList.contains("open");
+    setDrawer(open);
+    const first = open && [...drawer.querySelectorAll(".nav-link")].find((link) => link.offsetParent);
+    if (first) first.focus({ preventScroll: true });
+  });
+  // Tabbing out of the open sheet closes it, so the Tab key never lands on something behind it.
+  drawer.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && e.relatedTarget !== toggle && !drawer.contains(e.relatedTarget)) setDrawer(false);
+  });
   if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
 
   // Closing on link click matters even for a normal full-page
@@ -91,9 +100,28 @@ function initNavDrawer() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    // Focus goes back to the button that opened it, not to the top of the page.
+    const inside = document.activeElement && drawer.contains(document.activeElement);
+    const group = groups.find((g) => g.classList.contains("open"));
+    if (inside && drawer.classList.contains("open")) toggle.focus();
+    else if (inside && group) buttonOf(group).focus();
     setDrawer(false);
     closeGroups();
   });
 }
 
+// "Skip to content" moves focus past the menus. Not a real #main link: several pages read the address.
+function initSkipLink() {
+  const link = document.querySelector("[data-skip]");
+  if (!link) return;
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const start = document.getElementById("main");
+    if (!start) return;
+    start.setAttribute("tabindex", "-1");
+    start.focus();
+  });
+}
+
 document.addEventListener("DOMContentLoaded", initNavDrawer);
+document.addEventListener("DOMContentLoaded", initSkipLink);

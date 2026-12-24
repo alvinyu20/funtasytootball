@@ -211,7 +211,7 @@ test("board cells: a last name, the grade and vs slot, and a spoken description"
   const cell = run(c, "boardCellHtml(DraftData.boardRows(__D__)[0].cells[2], __D__, null)");
   assert.ok(cell.includes('<span class="dr-cell-name">Gamma</span>'));
   assert.ok(cell.includes('<span class="dr-cell-meta">S +80</span>'));
-  assert.ok(cell.includes('aria-label="Pick 1.3, Cy Gamma, QB, grade S, +80 versus slot, drafted by carl"'));
+  assert.ok(cell.includes('aria-label="Gamma S +80 versus slot. Pick 1.3, Cy Gamma, QB, drafted by carl"'), "it starts with the words on the square");
   assert.strictEqual(run(c, "boardCellHtml({ teamId: 'x', pick: null, extra: 0 }, __D__, null)"), '<td class="dr-cell-empty"></td>');
   assert.ok(run(c, "boardCellHtml({ teamId: 'x', pick: __D__.picks[0], extra: 2 }, __D__, null)").includes("Also holds 2 more picks this round"));
 });
@@ -500,8 +500,9 @@ test("heading pieces: the eyebrow, the year pills and the tabs", () => {
   assert.ok(years.includes('class="dr-year active" href="#2025/table" aria-current="true">2025'));
   assert.ok(years.includes('class="dr-year" href="#2026/table">2026'), "the year pills keep the tab you are on");
   const tabs = run(c, "tabsHtml(tabsFor(true), { season: '2025', tab: 'round' })");
-  assert.strictEqual(count(tabs, /role="tab"/g), 6);
-  assert.ok(tabs.includes('class="dr-tab active" role="tab" aria-selected="true" href="#2025/round">By Round'));
+  assert.strictEqual(count(tabs, /class="dr-tab/g), 6);
+  assert.ok(!/role="tab"/.test(tabs), "each is a link to its own address, not a tab");
+  assert.ok(tabs.includes('class="dr-tab active" href="#2025/round" aria-current="page">By Round'));
   assert.ok(tabs.includes('href="#2025">Overview'));
 });
 

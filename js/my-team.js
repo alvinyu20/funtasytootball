@@ -192,11 +192,17 @@ const MyTeam = (function () {
   }
 
   // ---- the picker ----------------------------------------------------------------
+  let opener = null; // where focus goes back to
   function closePicker() {
     const overlay = document.querySelector(".myteam-overlay");
-    if (overlay) overlay.remove();
+    if (overlay) {
+      holdBehind(overlay, false);
+      overlay.remove();
+    }
     document.removeEventListener("keydown", onKeydown);
-    if (button) button.focus();
+    const back = opener && opener.isConnected && opener !== document.body ? opener : button;
+    opener = null;
+    if (back) back.focus();
   }
 
   function onKeydown(e) {
@@ -209,7 +215,7 @@ const MyTeam = (function () {
       return `
         <p>Type your Sleeper username exactly as it shows in the league.</p>
         <div class="myteam-grid" style="grid-template-columns:1fr auto;">
-          <input class="myteam-opt" id="myteam-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" />
+          <input class="myteam-opt" id="myteam-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" aria-label="Your Sleeper username" />
           <button class="myteam-opt" type="button" data-save>Save</button>
         </div>`;
     }
@@ -217,7 +223,7 @@ const MyTeam = (function () {
       <p>Pick your Sleeper username once. Your matchup is pinned first, your row is highlighted in every table, and your Records in Reach come first.</p>
       <div class="myteam-grid">
         ${names
-          .map((n) => `<button class="myteam-opt${normalize(n) === me ? " selected" : ""}" type="button" data-pick="${escapeHtml(n)}">${escapeHtml(n)}</button>`)
+          .map((n) => `<button class="myteam-opt${normalize(n) === me ? " selected" : ""}" type="button" data-pick="${escapeHtml(n)}" aria-pressed="${normalize(n) === me}">${escapeHtml(n)}</button>`)
           .join("")}
       </div>`;
   }
@@ -237,7 +243,9 @@ const MyTeam = (function () {
         </div>
         <p class="myteam-note">Saved on this device only — no login.</p>
       </div>`;
+    opener = document.activeElement;
     document.body.appendChild(overlay);
+    holdBehind(overlay, true);
     document.addEventListener("keydown", onKeydown);
 
     overlay.addEventListener("click", (e) => {
