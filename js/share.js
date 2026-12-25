@@ -7,7 +7,7 @@
 const Share = (function () {
   const SIZE = { width: 1080, height: 1350 };
 
-  // What the image says: { title, sub, last, rows: [{ rank, name, record, score, chance, out }] }.
+  // What the image says: { title, sub, last, lastNote, rows: [{ rank, name, record, score, chance, out }] }.
   function shareLines(snapshot, alive) {
     const settled = snapshot.rows.every((r) => Number.isFinite(r.titlePct)) && oddsSettled(snapshot.rows);
     const rows = [...snapshot.rows]
@@ -19,7 +19,7 @@ const Share = (function () {
         score: Number.isFinite(r.prScore) ? r.prScore.toFixed(2) : "\u2014",
         chance: settled ? titleOddsText(r, alive) : `${num1(r.playoffPct)}%`,
       }));
-    return { title: "Power Rankings", sub: `${snapshot.season} \u00b7 After Week ${snapshot.week}`, last: settled ? "Title odds" : "Playoffs", rows };
+    return { title: "Power Rankings", sub: `${snapshot.season} \u00b7 After Week ${snapshot.week}`, last: settled ? "Title odds" : "Playoffs", lastNote: settled ? "before the playoffs" : "", rows };
   }
 
   const rankLabel = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -47,10 +47,11 @@ const Share = (function () {
     text(lines.title.toUpperCase(), pad, 146, `600 78px ${display}`, color("--chalk-header"));
     text(lines.sub, width - pad, 150, `500 30px ${body}`, color("--chalk"), "right");
 
-    const [xRecord, xScore, xLast] = [650, 830, width - pad];
+    const [xRecord, xScore, xLast] = [626, 800, width - pad];
     const headY = 226;
     [["Record", xRecord], ["PR Score", xScore], [lines.last, xLast]].forEach(([s, x]) => text(s, x, headY, `500 24px ${body}`, color("--chalk-dim"), "right"));
-    const top = headY + 28;
+    [["lower is better", xScore], [lines.lastNote, xLast]].forEach(([s, x]) => s && text(s, x, headY + 26, `400 20px ${body}`, color("--chalk-dim"), "right"));
+    const top = headY + 48;
     const step = Math.min(88, (height - top - 48) / lines.rows.length);
     lines.rows.forEach((r, i) => {
       const y = top + step * (i + 0.5);

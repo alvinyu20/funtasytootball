@@ -20,10 +20,9 @@ const LEAGUE_ID = "1389677682723127296";
 /*
   SITE_TITLE
   ----------
-  Shown in the nav bar and browser tab. If left blank, the site
-  will use the league name Sleeper has on file instead.
+  The name in every browser tab, written the way the pages write it.
 */
-const SITE_TITLE = "";
+const SITE_TITLE = "Funtasy Tootball";
 
 /*
   MANUAL_HISTORY_FILE

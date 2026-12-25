@@ -503,7 +503,7 @@ async function renderRivalriesPage() {
     // An un-replaced template entry (champion still says "REPLACE_WITH...") never shows up on the live site.
     const manual = { ...rawManual, seasons: (rawManual.seasons || []).filter((s) => s.champion && !String(s.champion).startsWith("REPLACE_WITH")) };
     const latest = seasonChain[seasonChain.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — Rivalries";
+    document.title = tabTitle("Rivalries");
 
     // This week's featured matchup (best combined record on the slate), fetched
     // while the history loads; the page opens on it when those two have met.

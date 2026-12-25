@@ -21,6 +21,15 @@ test("hasTitleOdds: only a snapshot that carries titlePct for every team gets th
   assert.strictEqual(ctx.hasTitleOdds({ rows: [] }), false);
 });
 
+test("the Power Rankings say that a low score is good and when the title odds are from", () => {
+  const { runInLoadedContext } = require("./helpers/site-env.js");
+  const c = loadSiteModules(["config.js", "utils.js", "power-rankings.js"]);
+  c.__s = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "fixtures", "power-rankings-2026-week-14.json"), "utf8"));
+  const html = runInLoadedContext(c, "renderPowerTable(__s, null)");
+  assert.strictEqual((html.match(/lower is better/g) || []).length, 2, "the table and the phone list");
+  assert.strictEqual((html.match(/before the playoffs/g) || []).length, 2);
+});
+
 test("renderTitleOdds: nothing at all for an older snapshot with no title odds", () => {
   assert.strictEqual(ctx.renderTitleOdds({ rows: [row("A", undefined)], playoffTeams: 6, byeTeams: 2 }, ""), "");
 });

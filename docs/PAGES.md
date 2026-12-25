@@ -33,7 +33,7 @@ Current behavior and the decisions behind it, one section per page. Replace what
 ## Power Rankings (`js/power-rankings.js`)
 - Shows a saved snapshot and computes nothing. 10,000 simulated seasons per run. One line per team on desktop, two on a phone.
 - Stops at the last regular week. In the playoffs a run changes nothing once Week 14 is published. Title odds come from the seeds and ignore playoff results.
-- Once every playoff chance is 0% or 100%, the last column is title odds (beaten teams read "Out") and the finish grid and Championship Odds table go away. Home follows the same rule (`oddsSettled`).
+- Once every playoff chance is 0% or 100%, the last column is title odds (beaten teams read "Out", and the header says the odds are from before the playoffs, since the rest no longer add up to 100) and the finish grid and Championship Odds table go away. Home follows the same rule (`oddsSettled`).
 - **Share** (`js/share.js`) draws the whole table as an image to send or save.
 
 ## Seasons (`js/season.js`, `js/season-data.js`)

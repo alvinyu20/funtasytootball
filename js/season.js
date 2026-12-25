@@ -203,8 +203,7 @@ async function renderSelectedSeason() {
       initChartHoverLinking();
       initSectionReveal(content);
 
-      const leagueName = SEASON_CHAIN[SEASON_CHAIN.length - 1].league.name;
-      document.title = (SITE_TITLE || leagueName || "League") + " — All-Time";
+      document.title = tabTitle("All-Time");
       document.getElementById("sb-title").textContent = "All-Time";
       document.getElementById("sb-sub").textContent = `${SEASON_CHAIN.length} season${SEASON_CHAIN.length === 1 ? "" : "s"} combined`;
       return;
@@ -232,8 +231,7 @@ async function renderSelectedSeason() {
       initChartHoverLinking();
       initSectionReveal(content);
 
-      const leagueName2 = SEASON_CHAIN[SEASON_CHAIN.length - 1].league.name;
-      document.title = (SITE_TITLE || leagueName2 || "League") + " — " + manualSeason.year + " Season";
+      document.title = tabTitle(`${manualSeason.year} Season`);
       document.getElementById("sb-title").textContent = manualSeason.year + " Season";
       document.getElementById("sb-sub").textContent = "Pre-Sleeper season (ESPN) · limited historical data available";
       return;
@@ -291,8 +289,7 @@ async function renderSelectedSeason() {
     initChartHoverLinking();
     initSectionReveal(content);
 
-    const leagueName = SEASON_CHAIN[SEASON_CHAIN.length - 1].league.name;
-    document.title = (SITE_TITLE || leagueName || "League") + " — " + summary.season + " Season";
+    document.title = tabTitle(`${summary.season} Season`);
     document.getElementById("sb-title").textContent = summary.season + " Season";
     document.getElementById("sb-sub").textContent =
       summary.status === "complete" ? `${summary.weeksPlayed} weeks played` : `In progress \u00b7 through Week ${summary.weeksPlayed}`;

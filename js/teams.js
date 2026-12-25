@@ -847,7 +847,7 @@ async function renderTeams() {
     TEAMS.averages = TeamsData.leagueAverages(seasonChain, manual);
 
     const latest = seasonChain[seasonChain.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — Teams";
+    document.title = tabTitle("Teams");
 
     progressBox.style.display = "block";
     const deepSeasons = await DeepHistory.buildAll(seasonChain, (season, status) => {

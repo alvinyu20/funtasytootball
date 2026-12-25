@@ -22,7 +22,7 @@ async function renderPowerRankings() {
       throw new Error("The first Power Rankings land after Week 1 is final \u2014 check back then.");
     }
 
-    document.title = (SITE_TITLE || "League") + " — Power Rankings";
+    document.title = tabTitle("Power Rankings");
 
     if (snapshot.preseason) {
       document.getElementById("sb-title").textContent = `${snapshot.season} Preseason`;
@@ -226,8 +226,8 @@ function renderPowerTable(snapshot, lastWeekRanks, alive) {
       <table class="pr-board">
         <thead>
           <tr>
-            <th class="pr-rank">Rank</th><th class="pr-team">Team</th><th class="pr-score">PR Score</th><th class="pr-record">Record</th>
-            <th class="pr-luck">Luck</th><th class="pr-ppg">Avg PPG</th><th class="pr-sd">Std Dev</th><th class="pr-chance">${ctx.settled ? "Title Odds" : byeTeams ? "Bye · Playoffs · Out" : "Playoffs · Out"}</th><th class="pr-ros">ROS</th>
+            <th class="pr-rank">Rank</th><th class="pr-team">Team</th><th class="pr-score">PR Score<small>lower is better</small></th><th class="pr-record">Record</th>
+            <th class="pr-luck">Luck</th><th class="pr-ppg">Avg PPG</th><th class="pr-sd">Std Dev</th><th class="pr-chance">${ctx.settled ? "Title Odds<small>before the playoffs</small>" : byeTeams ? "Bye · Playoffs · Out" : "Playoffs · Out"}</th><th class="pr-ros">ROS</th>
           </tr>
         </thead>
         <tbody>${tableBody}</tbody>
@@ -235,7 +235,7 @@ function renderPowerTable(snapshot, lastWeekRanks, alive) {
       ${ctx.settled ? "" : tableLegendHtml(byeTeams, true)}
     </div>
     <div class="pr-phone">
-      <div class="pr-phone-head"><span>Rank</span><span>Record</span><span>PR Score, ${ctx.settled ? "title odds" : "playoffs"}</span></div>
+      <div class="pr-phone-head"><span>Rank</span><span>Record</span><span>PR Score, lower is better<br>${ctx.settled ? "Title odds, before the playoffs" : "Playoff odds"}</span></div>
       ${phoneBody}
       ${ctx.settled ? "" : tableLegendHtml(byeTeams, false)}
     </div>`;
@@ -441,7 +441,7 @@ function renderMvpRace(extras, snapshot, chip) {
         <div class="mvp-par"><b>${Math.round(r.par)}</b><span> pts</span><small>above repl. · ${r.wins.toFixed(1)} W</small></div>
         ${mvpSparkHtml(r.weekly)}
         <div class="mvp-foot"><span>Projected final</span><b>${Math.round(r.projectedPar)}</b></div>
-        <div class="mvp-foot"><span>Chance of #1</span><b class="mvp-chance">${mvpChanceLabel(r.chance)}</b></div>
+        <div class="mvp-foot"><span>Odds of #1</span><b class="mvp-chance">${mvpChanceLabel(r.chance)}</b></div>
       </div>`
     )
     .join("");
@@ -455,7 +455,7 @@ function renderMvpRace(extras, snapshot, chip) {
         <td data-label="Rostered by">${escapeHtml(r.owner || "free agent")}</td>
         <td data-label="Pts above repl.">${Math.round(r.par)}</td>
         <td data-label="Projected">${Math.round(r.projectedPar)}</td>
-        <td data-label="Chance of #1">${mvpChanceLabel(r.chance)}</td>
+        <td data-label="Odds of #1">${mvpChanceLabel(r.chance)}</td>
       </tr>`
     )
     .join("");
@@ -471,7 +471,7 @@ function renderMvpRace(extras, snapshot, chip) {
       ${
         more.length
           ? `<div class="heatmap-table-wrap stay-scrollable mvp-more"><table class="stat-table compact-mobile" data-fold="-1" data-fold-lead="2">
-        <thead><tr><th>#</th><th>Also in the race</th><th>Rostered by</th><th>Pts above repl.</th><th>Projected</th><th>Chance of #1</th></tr></thead>
+        <thead><tr><th>#</th><th>Also in the race</th><th>Rostered by</th><th>Pts above repl.</th><th>Projected</th><th>Odds of #1</th></tr></thead>
         <tbody>${moreRows}</tbody></table></div>`
           : ""
       }

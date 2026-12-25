@@ -49,6 +49,7 @@ test("My Team card: asks for a team until one is picked", () => {
   const card = html(ctx, "my-team-card");
   assert.ok(card.includes("Pick your team") && card.includes("data-myteam-open"));
   assert.ok(!card.includes("mt-you"));
+  assert.ok(!card.includes("mt-name"), "one line, no heading");
 });
 
 test("My Team card: a name that isn't in this league offers to change it", () => {

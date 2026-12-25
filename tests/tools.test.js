@@ -80,6 +80,7 @@ test("share image: every team in rank order, with title odds once the playoff fi
   const lines = JSON.parse(runInLoadedContext(c, `JSON.stringify(Share.shareLines(__s, new Set([__s.rows.find((r) => r.powerRank === 1).rosterId])))`));
   assert.strictEqual(lines.rows.length, 12);
   assert.strictEqual(lines.last, "Title odds");
+  assert.strictEqual(lines.lastNote, "before the playoffs", "Out rows make the rest add up to less than 100, so it says when they are from");
   assert.ok(/%$/.test(lines.rows[0].chance) && lines.rows.slice(1).every((r) => r.chance === "Out"));
   const open = JSON.parse(runInLoadedContext(c, `JSON.stringify(Share.shareLines({ ...__s, rows: __s.rows.map((r) => ({ ...r, playoffPct: 40 })) }))`));
   assert.ok(open.last === "Playoffs" && open.rows.every((r) => r.chance === "40.0%"));

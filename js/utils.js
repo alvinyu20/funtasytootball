@@ -14,6 +14,9 @@ function bracketRoundWeeks(round, lastRound, playoffStart, roundType) {
   return [start + round - 1];
 }
 
+// What a page is called in the browser tab, the same way its HTML and its link preview say it.
+const tabTitle = (page) => `${page} · ${SITE_TITLE}`;
+
 // True once every team is either certainly in the playoffs or certainly out: the odds
 // column has nothing left to say, so the pages show title odds instead.
 function oddsSettled(rows) {

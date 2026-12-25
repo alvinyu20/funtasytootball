@@ -132,7 +132,7 @@ function fakeRow(overrides) {
 test("Power Rankings: Rank and Team lead the table, and the table and phone list are both on the page for CSS to choose between", () => {
   const c = loadSiteModules(["config.js", "utils.js", "power-rankings.js"]);
   const html = c.renderPowerTable({ rows: [fakeRow()] }, null);
-  const heads = [...html.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th class="[^"]*">([^<]*)<\/th>/g)].map((m) => m[1]);
+  const heads = [...html.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th class="[^"]*">([^<]*)(?:<small>[^<]*<\/small>)?<\/th>/g)].map((m) => m[1]);
   assert.deepStrictEqual(heads.slice(0, 3), ["Rank", "Team", "PR Score"]);
   assert.ok(html.includes('class="pr-board"') && html.includes('class="pr-phone"'));
 });
@@ -195,4 +195,15 @@ test("Home no longer has the From The Archives strip: no markup, no renderer, no
   assert.ok(!/SEASON_AWARDS_FILE/.test(dashboard), "Home no longer downloads season-awards.json for it");
   assert.ok(!/history-callout|history-strip/.test(read("css/styles.css")));
   assert.ok(/SEASON_AWARDS_FILE/.test(read("js/season.js")) && /SEASON_AWARDS_FILE/.test(read("js/teams.js")), "other pages still use the awards file");
+});
+
+test("a page has one name: its browser tab says what its HTML and its link preview say", () => {
+  const { runInLoadedContext } = require("./helpers/site-env.js");
+  const root = path.join(__dirname, "..");
+  const js = { draft: "draft", history: "history", player: "player", "power-rankings": "power-rankings", records: "records", rivalries: "rivalries", teams: "teams", trades: "trades" };
+  for (const [page, script] of Object.entries(js)) {
+    const name = fs.readFileSync(path.join(root, `${page}.html`), "utf8").match(/<title>(.*) · Funtasy Tootball<\/title>/)[1];
+    assert.ok(fs.readFileSync(path.join(root, "js", `${script}.js`), "utf8").includes(`document.title = tabTitle("${name}")`), page);
+  }
+  assert.strictEqual(runInLoadedContext(loadSiteModules(["config.js", "utils.js"]), 'tabTitle("Draft")'), "Draft · Funtasy Tootball");
 });

@@ -528,7 +528,7 @@ async function renderRecords() {
     }
 
     const latest = seasonChain[seasonChain.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — Records";
+    document.title = tabTitle("Record Book");
 
     progressBox.style.display = "block";
     const deepSeasons = await DeepHistory.buildAll(seasonChain, (season, status) => {

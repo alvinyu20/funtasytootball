@@ -38,7 +38,7 @@ async function renderTradesPage() {
     }
 
     const latest = seasonChain[seasonChain.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — Trade History";
+    document.title = tabTitle("Trades");
 
     progressBox.style.display = "block";
     const deepSeasons = await DeepHistory.buildAll(seasonChain, (season, status) => {

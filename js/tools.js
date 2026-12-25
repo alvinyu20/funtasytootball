@@ -63,15 +63,17 @@ const SiteTools = (function () {
   function markTerms(root) {
     root.querySelectorAll(TERM_SELECTOR).forEach((el) => {
       if (el.hasAttribute("data-term") || el.classList.contains("sortable") || el.closest("button, a, summary") || el.querySelector("button, a")) return;
-      const meaning = meaningOf(el.textContent);
+      const note = el.querySelector("small"); // "lower is better" under the label stays as it is
+      const label = (note ? el.textContent.replace(note.textContent, "") : el.textContent).trim();
+      const meaning = meaningOf(label);
       if (!meaning) return;
       const word = document.createElement("button");
       word.type = "button";
       word.className = "term";
-      word.textContent = el.textContent.trim();
+      word.textContent = label;
       word.setAttribute("data-meaning", meaning);
       el.setAttribute("data-term", "");
-      el.replaceChildren(word);
+      el.replaceChildren(...(note ? [word, note] : [word]));
     });
   }
 

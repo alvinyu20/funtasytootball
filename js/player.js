@@ -12,7 +12,7 @@ async function renderPlayers() {
 
     PLAYER_INDEX = data.players || {};
     const playerCount = Object.keys(PLAYER_INDEX).length;
-    document.title = (SITE_TITLE || "League") + " — NFL Players";
+    document.title = tabTitle("Players");
     document.getElementById("sb-sub").textContent = playerCount
       ? `${playerCount} player${playerCount === 1 ? "" : "s"} who've started for a team, Sleeper era`
       : "Player data is still being built — check back after the next weekly update.";

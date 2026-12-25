@@ -154,9 +154,9 @@ function squadName(t) {
 
 // Works out where the season stands and draws what needs only the league itself.
 function drawHomeLeague({ league, rosters, users, nflState, teamStrength }) {
-  document.title = (SITE_TITLE || league.name || "League") + " — Home";
+  document.title = SITE_TITLE;
   document.getElementById("sb-eyebrow").textContent = `${league.season} season`;
-  document.getElementById("sb-title").textContent = league.name || "Fantasy League";
+  document.getElementById("sb-title").textContent = SITE_TITLE;
 
   // The week on Sleeper's clock while the season is played. Once the last fantasy week is
   // behind us Home stays on it (the championship), however long Sleeper takes to close the season.
@@ -212,6 +212,7 @@ function drawHomeGames({ rows, bracket }) {
 async function renderDashboard() {
   const errorBox = document.getElementById("dash-error");
   const saved = readSavedHome();
+  if (!saved && !currentMyTeam()) renderMyTeamCard(); // nothing to wait for
   if (saved) {
     try {
       drawHomeLeague(saved.data);
@@ -1574,9 +1575,7 @@ function playoffHeroHtml(m) {
 function myTeamCardHtml(m) {
   if (m.state === "none") {
     return `
-      <div class="mt-top"><span class="mt-label">My team</span></div>
-      <p class="mt-name mt-name-empty">Pick your team</p>
-      <p class="mt-next">We’ll pin your matchup and highlight you everywhere.</p>
+      <p class="mt-ask">See your matchup first</p>
       <button class="pulse-cta" type="button" data-myteam-open>Pick your team</button>`;
   }
   if (m.state === "missing") {
@@ -1622,7 +1621,10 @@ function renderMyTeamCard() {
   const el = document.getElementById("my-team-card");
   if (!el) return;
   const m = myTeamModel();
-  if (el.classList && el.classList.toggle) el.classList.toggle("is-mine", m.state === "ok");
+  if (el.classList && el.classList.toggle) {
+    el.classList.toggle("is-mine", m.state === "ok");
+    el.classList.toggle("is-empty", m.state === "none"); // one line until a team is picked
+  }
   el.innerHTML = myTeamCardHtml(m);
 }
 
@@ -1817,7 +1819,7 @@ async function renderSeasonDetail(league, rosters, users, week, playerDirectory,
     setChip(
       "pr-fresh",
       snapshot && !snapshot.preseason
-        ? freshnessChipHtml({ label: "Snapshot", through: snapshot.week, current: week, note: "updates with each ROS refresh", lastRegularWeek: homeLastRegularWeek(), finalNote: "final regular season" })
+        ? freshnessChipHtml({ label: "Snapshot", through: snapshot.week, current: week, note: "updates with each ROS refresh", lastRegularWeek: homeLastRegularWeek(), finalNote: "odds from before the playoffs" })
         : snapshot
         ? freshnessChipHtml({ label: "Preseason", tone: "snap" })
         : ""

@@ -897,7 +897,7 @@ async function renderDraftPage() {
     SEASON_CHAIN = seasonChain;
     PLAYER_DIRECTORY = playerDirectory;
     const latest = seasonChain[seasonChain.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — Draft";
+    document.title = tabTitle("Draft");
 
     progressBox.style.display = "block";
     const deepSeasons = await DeepHistory.buildAll(seasonChain, (season, status) => {

@@ -32,7 +32,6 @@ const CAREER_SORTS = [
 ];
 
 // Titles by Owner: the leader is yellow, everyone after that a step lighter in blue.
-const TITLE_SEGMENT_COLORS = ["#FFB938", "#5AB0F2", "#86C5F5", "#ADD8F8", "#CDE7FB"];
 
 function histIsMine(key) {
   return typeof MyTeam !== "undefined" && !!MyTeam.get() && MyTeam.isMine(key);
@@ -134,21 +133,20 @@ function yourHistoryHtml(info, pickedName, loading) {
 
 function titlesBarHtml(t) {
   if (!t.owners.length) return `<div class="empty-state">No champions crowned yet.</div>`;
-  const colorFor = (i) => TITLE_SEGMENT_COLORS[Math.min(i, TITLE_SEGMENT_COLORS.length - 1)];
   const max = t.owners[0].titles;
   const label = (o) => `${o.name}${o.titles > 1 ? ` · ${o.titles}` : ""}`;
   const bar = t.owners
     .map(
-      (o, i) =>
-        `<span class="tb-seg" style="flex-grow:${o.titles};background:${colorFor(i)}" title="${escapeHtml(`${o.name}: ${plural(o.titles, "title")} (${o.years.join(", ")})`)}"><span class="tb-name">${escapeHtml(label(o))}</span></span>`
+      (o) =>
+        `<span class="tb-seg" style="flex-grow:${o.titles}" title="${escapeHtml(`${o.name}: ${plural(o.titles, "title")} (${o.years.join(", ")})`)}"><span class="tb-name">${escapeHtml(label(o))}</span></span>`
     )
     .join("");
   const rows = t.owners
     .map(
-      (o, i) => `
+      (o) => `
       <li class="tb-row">
         <span class="tb-row-name">${escapeHtml(o.name)}</span>
-        <span class="tb-row-track"><i style="width:${(o.titles / max) * 100}%;background:${colorFor(i)}"></i></span>
+        <span class="tb-row-track"><i style="width:${(o.titles / max) * 100}%"></i></span>
         <b>${o.titles}</b>
       </li>`
     )
@@ -619,7 +617,7 @@ async function renderHistory() {
     }
 
     const latest = seasons[seasons.length - 1].league;
-    document.title = (SITE_TITLE || latest.name || "League") + " — History";
+    document.title = tabTitle("Trophy Case");
     document.getElementById("sb-eyebrow").textContent = "All-time";
     document.getElementById("sb-title").textContent = "Trophy Case";
 

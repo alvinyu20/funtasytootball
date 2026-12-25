@@ -2866,6 +2866,9 @@ table.pr-board thead th {
   border-bottom: 2px solid var(--line-strong);
 }
 table.pr-board thead th.pr-ros { text-align: right; }
+.pr-board thead small { display: block; font-size: var(--fs-micro); font-weight: 400; color: var(--chalk-dim); }
+.pr-phone-head { align-items: end; line-height: 1.5; }
+.pr-phone-head span:last-child { text-align: right; }
 table.pr-board tbody td { padding: 7px 6px; background: rgba(255, 255, 255, 0.035); border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; color: var(--chalk); }
 table.pr-board tbody tr:last-child td { border-bottom: none; }
 table.pr-board td.pr-rank { color: var(--chalk-dim); font-size: var(--fs-md); }
@@ -3057,6 +3060,12 @@ table.pr-odds td.pr-odds-team .pr-name-text { overflow: hidden; text-overflow: e
 .home-top-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .my-team-card { display: flex; flex-direction: column; align-items: stretch; padding: 16px 20px 18px; }
 .my-team-card.is-mine { border-color: var(--accent-dim); }
+/* No team picked yet: one line, so the playoffs or the featured game open the page. */
+.home-top:has(> .is-empty) { grid-template-columns: minmax(0, 1fr); }
+.home .my-team-card.is-empty { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; }
+.my-team-card.is-empty .pulse-cta { align-self: center; margin: 0; }
+@media (min-width: 721px) { .home .my-team-card.is-empty { justify-content: flex-start; } }
+.mt-ask { margin: 0; font-size: var(--fs-md); color: var(--chalk); }
 .mt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .mt-label { font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk-dim); }
 .mt-you {
@@ -3484,6 +3493,8 @@ main.history > .wrap { width: 100%; margin-top: 0; }
 .hist-you .panel-head { margin-bottom: 8px; }
 .you-tag { font-family: var(--font-data); font-size: var(--fs-micro); font-weight: 600; color: var(--bg); background: var(--accent); border-radius: var(--radius-sm); padding: 2px 8px; }
 .you-list { margin: 0; }
+.hist-you:has(> .you-pick) { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; align-self: start; }
+.hist-you:has(> .you-pick) :is(.panel-head, .you-pick) { margin: 0; align-self: center; }
 .you-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); }
 .you-row:first-child { border-top: 0; }
 .you-row dt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -3574,7 +3585,7 @@ main.history > .wrap { width: 100%; margin-top: 0; }
 
 /* ---- Titles by Owner ---- */
 .tb-bar { display: flex; gap: 4px; height: 34px; }
-.tb-seg { flex: 1 1 0; min-width: 0; display: flex; align-items: center; padding: 0 12px; border-radius: var(--radius-md); overflow: hidden; color: var(--bg); }
+.tb-seg { background: var(--good); flex: 1 1 0; min-width: 0; display: flex; align-items: center; padding: 0 12px; border-radius: var(--radius-md); overflow: hidden; color: var(--bg); }
 .tb-name { font-family: var(--font-data); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-rows { display: none; list-style: none; margin: 0; padding: 0; }
 
@@ -3777,7 +3788,7 @@ main.history > .wrap { width: 100%; margin-top: 0; }
   .tb-row { display: grid; grid-template-columns: minmax(0, 110px) 1fr 18px; align-items: center; gap: 10px; font-family: var(--font-data); font-size: var(--fs-xs); }
   .tb-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tb-row-track { display: block; height: 10px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-  .tb-row-track i { display: block; height: 100%; border-radius: var(--radius-sm); }
+  .tb-row-track i { display: block; height: 100%; background: var(--good); border-radius: var(--radius-sm); }
   .tb-row b { text-align: right; font-weight: 500; }
 
   /* Trophy Room: one row per year */
@@ -4390,7 +4401,7 @@ a.tm-riv:hover, a.tm-riv:focus-visible { color: var(--accent); }
 .mvp-card.lead .mvp-spark i, .mvp-card.lead .mvp-rank { background-color: var(--gold); }
 .mvp-card.lead .mvp-rank { background: none; color: var(--gold); }
 .mvp-spark i.zero { background: var(--line); }
-.mvp-foot { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); color: var(--chalk-dim); border-top: 1px solid var(--line); padding-top: 6px; }
+.mvp-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: var(--fs-sm); color: var(--chalk-dim); border-top: 1px solid var(--line); padding-top: 6px; }
 .mvp-foot b { font-family: var(--font-data); color: var(--chalk); font-weight: 500; }
 .mvp-foot b.mvp-chance { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--good); }
 .mvp-more { margin-top: 16px; }

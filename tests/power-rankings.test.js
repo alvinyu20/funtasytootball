@@ -177,7 +177,7 @@ test("the table and the phone list carry the same teams in the same order, and t
   const names = (chunk) => [...chunk.matchAll(/class="pr-name-text" data-username="([^"]+)"/g)].map((m) => m[1]);
   assert.deepStrictEqual(names(table), league().map((r) => r.teamName));
   assert.deepStrictEqual(names(phone), names(table));
-  const heads = [...table.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th class="[^"]*">([^<]*)<\/th>/g)].map((m) => m[1]);
+  const heads = [...table.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th class="[^"]*">([^<]*)(?:<small>[^<]*<\/small>)?<\/th>/g)].map((m) => m[1]);
   assert.deepStrictEqual(heads, ["Rank", "Team", "PR Score", "Record", "Luck", "Avg PPG", "Std Dev", "Bye \u00b7 Playoffs \u00b7 Out", "ROS"]);
   // Boom, Bust, Overall and Luck rank are not in the new table, so the phone list must not show them either.
   for (const word of ["Boom", "Bust", "Overall"]) assert.ok(!html.includes(word), `${word} is gone from both`);
