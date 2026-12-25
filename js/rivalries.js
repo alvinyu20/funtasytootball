@@ -263,7 +263,7 @@ function logHtml(model) {
           <td class="riv-sc"><span class="riv-s${aWon ? " won" : ""}">${RivalriesData.fmt1(r.a)}</span><span class="riv-to"> to </span><span class="riv-s${bWon ? " won" : ""}">${RivalriesData.fmt1(r.b)}</span></td>
           <td class="riv-mg${mgClass}">${RivalriesData.signed1(r.diff)}</td>
           <td class="riv-sr">${esc(r.seriesAfter)}</td>
-          <td class="riv-nt${note ? " has-note" : ""}"><span class="riv-nt-text">${esc(note)}</span><span class="riv-nt-series">series ${esc(r.seriesAfter)}</span></td>
+          <td class="riv-nt${note ? " has-note" : ""}">${esc(note)}</td>
         </tr>`;
     })
     .join("");

@@ -254,9 +254,8 @@ const SiteLinks = (function () {
     }
     const links = nextLinks({ page: pageName(), hash: location.hash, me: myName(), index: INDEX });
     box.innerHTML = `
-      <h2>Where to next</h2>
-      <div class="next-cards">${links.map((l) => `<a href="${escapeHtml(l.href)}"><b>${escapeHtml(l.title)}</b><span>${escapeHtml(l.note)}</span></a>`).join("")}</div>
-      <button type="button" class="pill" data-copy-link>Copy link to this page</button>`;
+      ${links.map((l) => `<a class="pill" href="${escapeHtml(l.href)}" title="${escapeHtml(l.note)}">${escapeHtml(l.title)}</a>`).join("")}
+      <button type="button" class="pill" data-copy-link>Copy link</button>`;
   }
 
   // The menus keep the year, and a page that is yours lights the Me tab.

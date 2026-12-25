@@ -129,13 +129,13 @@ test("teamsRecordHtml: record, a bar with the .500 tick, and the win rate; dashe
   assert.match(html(ctx, `return teamsRecordHtml({ games: 0 })`), /<em>–<\/em>.*<b>–<\/b>/);
 });
 
-test("teamsTitlesHtml / tmRingsHtml: '3 titles' with a ring each, singular for one, 'No titles yet', and ×N past six", () => {
+test("teamsTitlesHtml / tmRingsHtml: '3 titles' with a ring each, singular for one, nothing for none, and ×N past six", () => {
   const ctx = setup();
   const three = html(ctx, `return teamsTitlesHtml(C("alice"))`);
   assert.match(three, /3 titles/);
   assert.strictEqual(count(three, /<svg class="ring-icon"/g), 3);
   assert.match(html(ctx, `return teamsTitlesHtml({ titles: 1 })`), /1 title<span/);
-  assert.match(html(ctx, `return teamsTitlesHtml(C("bob"))`), /class="tm-titles none">No titles yet</);
+  assert.strictEqual(html(ctx, `return teamsTitlesHtml(C("bob"))`), "");
   const many = html(ctx, `return tmRingsHtml(8)`);
   assert.strictEqual(count(many, /<svg/g), 6);
   assert.match(many, /<b>×8<\/b>/);
@@ -294,23 +294,6 @@ test("teamsTilesHtml: a newcomer gets dashes, not '0 of 0' or a 0.0% playoff bar
   assert.ok(!/0 of 0/.test(out) && !/<p>/.test(out));
 });
 
-test("teamsStripHtml: a square per year with the finish in it, TITLE / LIVE labels, the record under it; the live legend only while a season is live", () => {
-  const ctx = setup();
-  const out = html(ctx, `return teamsStripHtml(O("alice"))`);
-  assert.match(out, /id="tm-strip"/);
-  assert.match(out, /style="--n:4"/);
-  assert.deepStrictEqual([...out.matchAll(/class="sq st-([\w-]+) tm-sq"/g)].map((m) => m[1]), ["champion", "champion", "champion", "live-in"]);
-  assert.match(out, /<b>1<\/b><small>TITLE<\/small>[\s\S]*<span class="tm-sq-rec">3-0<\/span>/);
-  assert.match(out, /class="tm-sq-year live">2022<[\s\S]*<small>LIVE<\/small>/);
-  assert.match(out, /title="2021: Champion \(1st in the regular season\)"/);
-  assert.match(out, /Live: in<\/span><span class="lg"><i class="sq mini st-live-out"><\/i>Live: out/);
-  const bob = html(ctx, `return teamsStripHtml(O("bob"))`);
-  assert.match(bob, /class="sq st-runnerUp tm-sq"[^>]*><b>1<\/b><small>2ND<\/small>/);
-  const done = html(ctx, `const o = O("gone"); return teamsStripHtml(o)`);
-  assert.ok(!/Live: in/.test(done), "no live season, no live legend");
-  assert.match(done, /class="tm-sq-rec down">0-3</, "a losing record is flagged");
-});
-
 test("teamsJumpHtml: only the sections that exist get a button; they jump with data-jump, not an href that would break the page's own routing", () => {
   const ctx = setup();
   const some = html(ctx, `return teamsJumpHtml({ seasons: true, h2h: true, draft: false, lineup: false, awards: true })`);
@@ -410,20 +393,12 @@ test("teamsH2hRowHtml: each opponent with an id gets a Rivalry link to the Rival
   assert.ok(!/rivalries\.html/.test(noMe));
 });
 
-test("teamsH2hHtml: the side cards (best, worst, playoff rival, playoff losses) beside the table, and nothing but a note when there are no matchups", () => {
+test("teamsH2hHtml: best and worst are marked in the table, and nothing but a note when there are no matchups", () => {
   const ctx = setup();
   const out = html(ctx, `return teamsH2hHtml(M("alice"))`);
-  assert.deepStrictEqual([...out.matchAll(/<div class="tm-h2h-card (\w+)">\s*<span class="tm-tile-label">([^<]*)</g)].map((m) => [m[1], m[2]]), [
-    ["best", "Best matchup"],
-    ["worst", "Worst matchup"],
-    ["rival", "Playoff rival"],
-    ["losses", "Playoff losses"],
-  ]);
-  assert.match(out, /<b>erin, 7-1<\/b>\s*<p>88% across 8 games\./);
-  assert.match(out, /<b>cara, 3-0<\/b>/);
-  assert.ok(!/Your /.test(out.match(/tm-h2h-cards[\s\S]*/)[0]), "side-card labels do not say 'Your'");
+  assert.match(out, /tm-flag best">Best</);
+  assert.match(out, /tm-flag worst">Worst</);
   assert.match(html(ctx, `return teamsH2hHtml(M("bob"))`), /No matchups recorded yet/);
-  assert.strictEqual(html(ctx, `return teamsH2hCardsHtml([])`), "");
 });
 
 // ---- Draft: report cards, the year picker, the pick table, the lineup ---------------------------------
@@ -538,20 +513,12 @@ test("teamsAwardsHtml: a row per award, newest first, best and worst marked, Bes
   assert.ok(!/2010/.test(out), "years the site doesn't track (no award data) are left out");
 });
 
-test("teamsRepHtml: the player on their roster longest on top, then the rest with bars scaled to him", () => {
-  const ctx = setup();
-  const out = html(ctx, `return teamsRepHtml(TeamsData.playerRep(M("alice")))`);
-  assert.match(out, /Player Representative/);
-  assert.match(out, /tm-rep-top"><b><a href="player\.html#p1" class="subtle-link">Player One<\/a><\/b><span>40 weeks on the roster, the most of any player/);
-  assert.match(out, /class="fill up" style="width:100.0%"[\s\S]*<b>40 wks<\/b>[\s\S]*class="fill sage" style="width:25.0%"[\s\S]*<b>10 wks<\/b>/);
-});
-
 // ---- the whole profile -----------------------------------------------------------------------------------
 
-test("teamsProfileHtml: back link and picker, then hero, tiles, strip, jump bar, Season by Season, Head-to-Head, Draft, awards and representative, in that order", () => {
+test("teamsProfileHtml: back link and picker, then hero, tiles, jump bar, Season by Season, Head-to-Head, Draft and awards, in that order", () => {
   const ctx = setup();
   const out = html(ctx, `return teamsProfileHtml(O("alice"), M("alice"))`);
-  const order = ["All teams", 'id="tm-picker"', "tm-hero", "tm-tiles-big", 'id="tm-strip"', "tm-jump", 'id="tm-seasons"', 'id="tm-h2h"', 'id="tm-draft"', 'id="tm-draft-body"', 'id="tm-lineup"', 'id="tm-awards-wrap"'];
+  const order = ["All teams", 'id="tm-picker"', "tm-hero", "tm-tiles-big", "tm-jump", 'id="tm-seasons"', 'id="tm-h2h"', 'id="tm-draft"', 'id="tm-draft-body"', 'id="tm-lineup"', 'id="tm-awards-wrap"'];
   const at = order.map((s) => out.indexOf(s));
   assert.ok(at.every((i) => i >= 0), `all parts present: ${at}`);
   assert.deepStrictEqual([...at].sort((a, b) => a - b), at, "in order");

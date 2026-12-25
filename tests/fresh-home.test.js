@@ -252,7 +252,7 @@ test("Power Rankings page: a snapshot chip beside the table title, with no refre
   assert.ok(!/footer|script|data\//i.test(visibleHtml(html)));
   assert.ok(runInLoadedContext(ctx, `renderContent(__s, null, 9)`).includes("fresh-behind"), "week 9 is being played; week 6 is stale");
   assert.ok(!runInLoadedContext(ctx, `renderContent(__s, null, null)`).includes("fresh-behind"), "unknown NFL week: never alarm");
-  assert.strictEqual((html.match(/fresh-chip/g) || []).length, 2, "one chip per panel");
+  assert.strictEqual((html.match(/fresh-chip/g) || []).length, 1, "said once, on top");
 });
 
 test("Records page: a chip says which week the record dates and NEW badges run through", () => {

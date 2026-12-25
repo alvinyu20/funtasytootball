@@ -63,3 +63,9 @@ test("headings step down one at a time on the Record Book and on Seasons", () =>
   assert.match(read("js/season.js"), /<span class="label" role="heading" aria-level="2">/);
   assert.match(read("js/season.js"), /<h2 aria-level="3">\$\{title\}<\/h2>/);
 });
+
+test("a section whose panels have titles keeps its own name for screen readers and the section menu only", () => {
+  const css = read("css/styles.css");
+  assert.match(css, /\.yard-divider\.quiet \{[^}]*height: 0[^}]*overflow: hidden/, "hidden by size, not display: none, so the menu can still jump to it");
+  assert.match(read("js/season.js"), /yard-divider\$\{quiet \? " quiet" : ""\}/);
+});

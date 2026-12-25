@@ -195,7 +195,7 @@ const LOOK = `(() => {
     // Everybody goes by one name on Home: what is shown is the username it is marked with.
     renamed: [...document.querySelectorAll("main.home [data-username]")].filter((el) => el.childElementCount < 2 && el.textContent.trim() !== el.getAttribute("data-username")).map((el) => el.textContent.trim()),
     search: !!document.querySelector(".site-nav .find-btn"),
-    next: document.querySelectorAll(".next-cards a").length,
+    next: document.querySelectorAll(".next a").length,
     names: document.querySelectorAll("main a.who").length,
     folded: document.querySelectorAll("table[data-fold]:not(.fold)").length,
     menu: [...document.querySelectorAll(".hist-jump :is(a, button)")].filter(shown).length,
@@ -246,7 +246,7 @@ async function backProblems(ask, send, site) {
   };
   await send("Page.reload"); // LOOK changed the page
   await wait(300);
-  await until(`document.readyState === "complete" && ${SETTLED} && !!document.querySelector(".next-cards")`);
+  await until(`document.readyState === "complete" && ${SETTLED} && !!document.querySelector(".next")`);
   await wait(400);
   await evaluate("window.scrollTo({ top: Math.min(1800, document.documentElement.scrollHeight - innerHeight - 200), behavior: 'instant' })");
   await wait(500);

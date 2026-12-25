@@ -16,7 +16,7 @@ const SiteUI = (function () {
   const AVATAR_KEY = "funtasy.avatars";
   const BARS =
     ".pr-bar, .pr-ppg-track > i, .pr-title-bar > i, .hs-fill, .cmp-bar > i:not(.fd), .bar > .fill, .tb-row-track > i, .tb-seg, .tm-cbar > .fill, .tm-bar:not(.none)";
-  const COUNTS = ".mt-stat-value, .hist-tile .value, .tm-tile b, .riv-tile b, .mvp-pts, .pr-title-pct";
+  const COUNTS = ".mt-stat-value, .tm-tile b, .riv-tile b, .mvp-pts, .pr-title-pct";
   const PLAIN_NUMBER = /^[+$]?\d[\d,]*(\.\d+)?%?$/; // "143.7", "2,553", "31.9%"; never "9-5", "#4" or "4th"
 
   // ---- avatars ---------------------------------------------------------------
@@ -98,7 +98,7 @@ const SiteUI = (function () {
   let watcher = null;
 
   function panelOf(el) {
-    return el.closest(".panel, .tm-card, .hist-tiles, .tm-tiles-big, .tm-tiles-small, .riv-hero, .cr-table, main");
+    return el.closest(".panel, .tm-card, .tm-tiles-big, .tm-tiles-small, .riv-hero, .cr-table, main");
   }
 
   function countUp(el) {

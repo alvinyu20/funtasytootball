@@ -308,7 +308,7 @@ test("pairFromBracket: bracket games get paired between rounds; rows Sleeper has
   assert.ok(run(c, `SleeperAPI.pairFromBracket(__m, __b, 16, { playoffStart: 15 }) === __m`));
 });
 
-test("Road to the Title: this round's games, the round after it, and the results so far", () => {
+test("Road to the Title: this round's games, and the round after it", () => {
   const c = ctx();
   playoffHome(c, 16);
   c.__open = undecided();
@@ -316,7 +316,8 @@ test("Road to the Title: this round's games, the round after it, and the results
   run(c, `HOME.playoffRows = new Map(__rows); HOME.bracket = SleeperAPI.settleBracket(__open, HOME.playoffRows, { playoffStart: 15, through: 15 })`);
   const html = run(c, `bracketCardHtml()`);
   assert.strictEqual((html.match(/class="bk-game[ "]/g) || []).length, 2, "two semifinals, not the 5th-place game");
-  assert.ok(html.includes("Semifinal · Week 16") && html.includes("Next: Championship") && html.includes("Quarterfinals, final"));
+  assert.ok(html.includes("Semifinal · Week 16") && html.includes("Next: Championship"));
+  assert.ok(!html.includes("124.5") && !html.includes("Quarterfinal"), "finished rounds are in Last Week and the full bracket");
   run(c, `HOME.bracket = []`);
   assert.strictEqual(run(c, `bracketCardHtml()`), "");
 });

@@ -45,26 +45,7 @@ function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many || one + "s"}`;
 }
 
-// ---- header tiles and Your History --------------------------------------
-
-function heroTilesHtml(h) {
-  const most = h.mostTitles ? (h.mostTitlesNames.length > 2 ? `${h.mostTitlesNames.length} owners tied` : h.mostTitlesNames.join(", ")) : "";
-  const tiles = [
-    { label: "Seasons", value: h.seasonsComplete, sub: h.liveYear ? `complete, plus ${h.liveYear} live` : "complete" },
-    { label: "Champions", value: h.champions, sub: "different owners" },
-    { label: "Most titles", value: h.mostTitles || "—", sub: most, gold: true },
-  ];
-  return tiles
-    .map(
-      (t) => `
-      <div class="hist-tile${t.gold ? " gold" : ""}">
-        <span class="label">${escapeHtml(t.label)}</span>
-        <span class="value">${escapeHtml(String(t.value))}</span>
-        <span class="sub">${escapeHtml(t.sub)}</span>
-      </div>`
-    )
-    .join("");
-}
+// ---- Your History --------------------------------------
 
 // The card beside the header. `info` is HistoryData.yourHistory(); null means no
 // team is picked (or the picked one has no seasons on record).
@@ -486,7 +467,6 @@ function renderTop() {
   const ledger = HIST.ledger;
   const titles = HistoryData.titlesByOwner(ledger);
 
-  setHtml("hist-tiles", heroTilesHtml(HistoryData.heroStats(ledger)));
   setHtml("titles-bar", titlesBarHtml(titles));
   const meta = document.getElementById("titles-meta");
   if (meta) meta.textContent = titles.owners.length ? titlesMetaText(titles) : "";

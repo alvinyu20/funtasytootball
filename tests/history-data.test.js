@@ -146,20 +146,12 @@ test("titlesByOwner: most titles first, ties to whoever won theirs first; counts
   assert.deepStrictEqual(tie, ["bob", "alice"], "1-1: bob won first (2020 vs 2021)");
 });
 
-test("titlesByOwner / heroStats: a season whose final has been played counts as finished even if Sleeper still calls it in season", () => {
+test("titlesByOwner: a season whose final has been played counts as finished even if Sleeper still calls it in season", () => {
   const ctx = setup();
   ctx.__chain[2].bracket = [{ r: 3, m: 7, p: 1, t1: 4, t2: 1, w: 4, l: 1 }]; // dan wins 2022; status stays in_season
   const t = ev(ctx, `${LEDGER} return HistoryData.titlesByOwner(ledger)`);
   assert.strictEqual(t.seasonsComplete, 4);
   assert.strictEqual(t.champions, 2);
-  const h = ev(ctx, `${LEDGER} return HistoryData.heroStats(ledger)`);
-  assert.strictEqual(h.liveYear, null, "nothing is still being played");
-});
-
-test("heroStats: seasons on record, finished seasons, the live year, champions and who has the most titles", () => {
-  const ctx = setup();
-  const h = ev(ctx, `${LEDGER} return HistoryData.heroStats(ledger)`);
-  assert.deepStrictEqual([h.seasonsOnRecord, h.seasonsComplete, h.liveYear, h.champions, h.mostTitles, h.mostTitlesNames], [4, 3, 2022, 1, 3, ["alice"]]);
 });
 
 // ---- Where Podiums Come From -------------------------------------------------------

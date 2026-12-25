@@ -137,7 +137,7 @@ function teamsRecordHtml(card) {
 }
 
 function teamsTitlesHtml(card) {
-  if (!card.titles) return `<span class="tm-titles none">No titles yet</span>`;
+  if (!card.titles) return "";
   return `<span class="tm-titles">${card.titles} ${card.titles === 1 ? "title" : "titles"}${tmRingsHtml(card.titles)}</span>`;
 }
 
@@ -309,46 +309,10 @@ function teamsTilesHtml(f) {
     </div>`;
 }
 
-const TEAMS_CELL_NAMES = {
-  champion: "Champion",
-  runnerUp: "Runner-up",
-  third: "Third place",
-  playoffs: "Made the playoffs",
-  missed: "Missed the playoffs",
-  "live-in": "in the playoff spots so far",
-  "live-out": "outside the playoff spots so far",
-  live: "not started",
-};
-const TEAMS_MEDAL_LABEL = { champion: "TITLE", runnerUp: "2ND", third: "3RD", "live-in": "LIVE", "live-out": "LIVE", live: "LIVE" };
 
 function teamsLegendHtml(live) {
   const sw = (cls, text) => `<span class="lg"><i class="sq mini ${cls}"></i>${escapeHtml(text)}</span>`;
   return TEAMS_LEGEND.map(([cls, text]) => sw(cls, text)).join("") + (live ? `${sw("st-live-in", "Live: in")}${sw("st-live-out", "Live: out")}` : "");
-}
-
-function teamsStripHtml(owner) {
-  const cells = owner.cells;
-  const live = cells.some((c) => !c.complete);
-  const squares = cells
-    .map((c) => {
-      const games = c.wins + c.losses + c.ties;
-      const label = TEAMS_MEDAL_LABEL[c.status] || "";
-      const tip = `${c.year}: ${TEAMS_CELL_NAMES[c.status] || ""} (${tmOrd(c.finish)} in the regular season)`;
-      const rec = games ? HistoryData.recordOf(c.wins, c.losses, c.ties) : "–";
-      return `
-      <li class="tm-sqcell">
-        <span class="tm-sq-year${c.complete ? "" : " live"}">${c.year}</span>
-        <span class="sq st-${c.status} tm-sq" title="${escapeHtml(tip)}"><b>${c.finish}</b>${label ? `<small>${label}</small>` : ""}</span>
-        <span class="tm-sq-rec${games && c.wins < c.losses ? " down" : ""}">${rec}</span>
-      </li>`;
-    })
-    .join("");
-  return `
-    <section class="panel" id="tm-strip">
-      <div class="panel-head"><h2>Seasons at a Glance</h2></div>
-      <ol class="tm-strip" style="--n:${cells.length}">${squares}</ol>
-      <div class="hist-legend">${teamsLegendHtml(live)}</div>
-    </section>`;
 }
 
 function teamsJumpHtml(show) {
@@ -433,20 +397,6 @@ function teamsH2hRowHtml(r, tag, small, managerId) {
       </li>`;
 }
 
-function teamsH2hCardsHtml(cards) {
-  if (!cards.length) return "";
-  return `<div class="tm-h2h-cards">${cards
-    .map(
-      (c) => `
-      <div class="tm-h2h-card ${c.kind}">
-        <span class="tm-tile-label">${escapeHtml(c.label)}</span>
-        <b>${escapeHtml(c.head)}</b>
-        <p>${escapeHtml(c.body)}</p>
-      </div>`
-    )
-    .join("")}</div>`;
-}
-
 function teamsH2hHtml(manager) {
   const h2h = TeamsData.headToHead(manager);
   if (!h2h.rows.length) return `<div class="panel"><div class="empty-state">No matchups recorded yet.</div></div>`;
@@ -475,16 +425,13 @@ function teamsH2hHtml(manager) {
         .join("")}`
     : "";
   return `
-    <div class="tm-h2h-layout">
-      <div class="panel">
-        <div class="tm-h2h-head" aria-hidden="true">
-          <span>Opponent</span><span>Reg. season</span><span>GP</span>
-          <span class="tm-h2h-axis"><i>Losing</i><i>.500</i><i>Winning</i></span>
-          <span>Win %</span><span>Playoffs</span><span></span>
-        </div>
-        <ol class="tm-h2h-rows">${ranked}${small}${only}</ol>
+    <div class="panel">
+      <div class="tm-h2h-head" aria-hidden="true">
+        <span>Opponent</span><span>Reg. season</span><span>GP</span>
+        <span class="tm-h2h-axis"><i>Losing</i><i>.500</i><i>Winning</i></span>
+        <span>Win %</span><span>Playoffs</span><span></span>
       </div>
-      ${teamsH2hCardsHtml(TeamsData.headToHeadCards(h2h))}
+      <ol class="tm-h2h-rows">${ranked}${small}${only}</ol>
     </div>`;
 }
 
@@ -565,7 +512,8 @@ function teamsLineupHtml(lineup) {
     : "";
   const rows = lineup.slots
     .map((s) => {
-      const tag = s.acquisition ? `<span class="tm-acq acq-${TEAMS_ACQ_CLASS[s.acquisition] || "roster"}">${escapeHtml(s.acquisition.toUpperCase())}</span>` : "";
+      // Tags only when they tell players apart: the line above already says "Draft 10".
+      const tag = s.acquisition && lineup.mix.length > 1 ? `<span class="tm-acq acq-${TEAMS_ACQ_CLASS[s.acquisition] || "roster"}">${escapeHtml(s.acquisition.toUpperCase())}</span>` : "";
       const who = s.player ? `<span class="tm-lu-name">${playerLinkHtml(s.playerId, escapeHtml(s.player))}</span>${tag}` : `<span class="tm-lu-name none">—</span>`;
       return `
       <li class="tm-lu-row">
@@ -577,7 +525,7 @@ function teamsLineupHtml(lineup) {
     .join("");
   return `
     ${mix}
-    <div class="tm-lu-head" aria-hidden="true"><span>Slot</span><span>Player · how acquired</span><span>Starts of ${lineup.weeks}</span></div>
+    <div class="tm-lu-head" aria-hidden="true"><span>Slot</span><span>Player${lineup.mix.length > 1 ? " · how acquired" : ""}</span><span>Starts of ${lineup.weeks}</span></div>
     <ol class="tm-lu-rows">${rows}</ol>`;
 }
 
@@ -623,7 +571,7 @@ function teamsDraftBodyHtml(manager, ui) {
     </div>`;
 }
 
-// ---- Season Awards and the Player Representative ------------------------------------
+// ---- Season Awards ------------------------------------
 
 function teamsAwardsHtml(awards) {
   const nameIndex = tmNameIndex();
@@ -647,26 +595,6 @@ function teamsAwardsHtml(awards) {
     </section>`;
 }
 
-function teamsRepHtml(rep) {
-  const top = rep[0];
-  const rows = rep
-    .map(
-      (p, i) => `
-      <li class="tm-rep-row">
-        <span class="tm-rep-name">${playerLinkHtml(p.playerId, escapeHtml(p.name))}</span>
-        <i class="bar"><i class="fill ${i === 0 ? "up" : "sage"}" style="width:${(p.share * 100).toFixed(1)}%"></i></i>
-        <b>${p.weeks} wks</b>
-      </li>`
-    )
-    .join("");
-  return `
-    <section class="panel" id="tm-rep">
-      <div class="panel-head"><h2>Player Representative</h2></div>
-      <p class="tm-rep-top"><b>${playerLinkHtml(top.playerId, escapeHtml(top.name))}</b><span>${top.weeks} weeks on the roster, the most of any player</span></p>
-      <ol class="tm-rep-rows">${rows}</ol>
-    </section>`;
-}
-
 // ---- the whole profile ------------------------------------------------------------------
 
 function teamsSectionHead(name, title) {
@@ -680,12 +608,9 @@ function teamsProfileHtml(owner, manager) {
   const awards = TeamsData.awardsFor(owner.name, TEAMS.awards, TEAMS.trackedYears);
   const hasDraft = TeamsData.draftYears(manager).length > 0;
   const card = TEAMS.cards.find((c) => c.key === owner.key);
-  const jump = { seasons: true, h2h: true, draft: hasDraft, lineup: hasDraft, awards: awards.length > 0 || rep.length > 0 };
+  const jump = { seasons: true, h2h: true, draft: hasDraft, lineup: hasDraft, awards: awards.length > 0 };
 
-  const bottom =
-    awards.length || rep.length
-      ? `<div class="wrap tm-pair" id="tm-awards-wrap">${awards.length ? teamsAwardsHtml(awards) : ""}${rep.length ? teamsRepHtml(rep) : ""}</div>`
-      : "";
+  const bottom = awards.length ? `<div class="wrap" id="tm-awards-wrap">${teamsAwardsHtml(awards)}</div>` : "";
 
   return `
     <div class="wrap tm-profile-top">
@@ -695,7 +620,6 @@ function teamsProfileHtml(owner, manager) {
     <div class="wrap">${teamsHeroHtml(f, card ? card.teamName : "", rep[0] || null)}</div>
     ${teamsLinksHtml(owner)}
     <div class="wrap tm-tiles">${teamsTilesHtml(f)}</div>
-    <div class="wrap">${teamsStripHtml(owner)}</div>
     <div class="wrap">${teamsJumpHtml(jump)}</div>
 
     <div class="wrap tm-sec" id="tm-seasons">

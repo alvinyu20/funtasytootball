@@ -171,21 +171,6 @@ const HistoryData = (function () {
   }
 
   // The header tiles: seasons played, different champions, most titles.
-  function heroStats(ledger) {
-    const t = titlesByOwner(ledger);
-    const live = (ledger || []).filter((s) => !s.complete && !s.champion);
-    const top = t.owners.length ? t.owners[0].titles : 0;
-    const leaders = t.owners.filter((o) => o.titles === top).map((o) => o.name);
-    return {
-      seasonsComplete: t.seasonsComplete,
-      liveYear: live.length ? live[live.length - 1].year : null,
-      champions: t.champions,
-      mostTitles: top,
-      mostTitlesNames: leaders,
-      seasonsOnRecord: (ledger || []).length,
-    };
-  }
-
   // ---- Where Podiums Come From -------------------------------------------
 
   // For each regular-season seed, how many titles, runner-up finishes and
@@ -551,7 +536,6 @@ const HistoryData = (function () {
     buildLedger,
     trophyCards,
     titlesByOwner,
-    heroStats,
     podiumsBySeed,
     cellStatus,
     buildOwners,

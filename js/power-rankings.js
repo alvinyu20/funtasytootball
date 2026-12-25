@@ -378,7 +378,7 @@ function hasTitleOdds(snapshot) {
 
 // Championship Odds: the same simulation as the playoff odds, played on through
 // the real playoff bracket. Needs a snapshot that carries titlePct.
-function renderTitleOdds(snapshot, chip) {
+function renderTitleOdds(snapshot) {
   if (!hasTitleOdds(snapshot)) return "";
   const byeTeams = snapshot.byeTeams || 0;
   const runs = (snapshot.titleSimRuns || simRunsOf(snapshot)).toLocaleString("en-US");
@@ -400,7 +400,7 @@ function renderTitleOdds(snapshot, chip) {
     .join("");
   return `
     <div class="wrap"><div class="panel">
-      <div class="panel-head"><h2>Championship Odds</h2>${chip}</div>
+      <div class="panel-head"><h2>Championship Odds</h2></div>
       <div class="heatmap-table-wrap stay-scrollable">
         <table class="stat-table compact-mobile pr-title-table">
           <thead><tr><th>#</th><th>Team</th><th>Title</th><th>Playoffs</th>${byeTeams ? "<th>Bye</th>" : ""}<th>Record</th><th>Avg PPG</th></tr></thead>
@@ -409,6 +409,16 @@ function renderTitleOdds(snapshot, chip) {
       </div>
       <p class="heatmap-note">Chance to win the championship, from a ${runs}-run simulation: the rest of the regular season is played on the real schedule, then the real playoff bracket (${snapshot.playoffTeams} teams${byeTeams ? `, the top ${byeTeams} get a bye` : ""}). Team strength comes from the FantasyPros ROS power scores, the same as the playoff odds above.</p>
     </div></div>`;
+}
+
+// Where a section starts, for the menu that jumps to it. The panels carry the titles you see.
+function sectionMark(label) {
+  return `<div class="yard-divider quiet" aria-hidden="true"><span class="label">${label}</span></div>`;
+}
+
+// How a panel's numbers are made, one tap away.
+function howHtml(text) {
+  return `<details class="how"><summary>How this works</summary><p class="heatmap-note">${text}</p></details>`;
 }
 
 // MVP Race: the five players most likely to win the league MVP (most points
@@ -426,9 +436,10 @@ function mvpChanceLabel(pct) {
   return pct >= 1 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
 }
 
-function renderMvpRace(extras, snapshot, chip) {
+function renderMvpRace(extras, snapshot) {
   const race = extras && extras.mvpRace;
   if (!race || !race.rows || !race.rows.length || !extrasMatchSnapshot(extras, snapshot)) return "";
+  const over = race.remainingWeeks === 0; // nothing left to project
   const cards = race.rows
     .slice(0, 5)
     .map(
@@ -440,8 +451,12 @@ function renderMvpRace(extras, snapshot, chip) {
         <div class="mvp-owner">${escapeHtml(r.owner || "free agent")}</div>
         <div class="mvp-par"><b>${Math.round(r.par)}</b><span> pts</span><small>above repl. · ${r.wins.toFixed(1)} W</small></div>
         ${mvpSparkHtml(r.weekly)}
-        <div class="mvp-foot"><span>Projected final</span><b>${Math.round(r.projectedPar)}</b></div>
-        <div class="mvp-foot"><span>Odds of #1</span><b class="mvp-chance">${mvpChanceLabel(r.chance)}</b></div>
+        ${
+          over
+            ? ""
+            : `<div class="mvp-foot"><span>Projected final</span><b>${Math.round(r.projectedPar)}</b></div>
+        <div class="mvp-foot"><span>Odds of #1</span><b class="mvp-chance">${mvpChanceLabel(r.chance)}</b></div>`
+        }
       </div>`
     )
     .join("");
@@ -454,28 +469,23 @@ function renderMvpRace(extras, snapshot, chip) {
         <td class="team-cell" data-label="Player">${playerLinkHtml(r.playerId, escapeHtml(r.player))} <span class="muted-inline">(${escapeHtml(r.position)})</span></td>
         <td data-label="Rostered by">${escapeHtml(r.owner || "free agent")}</td>
         <td data-label="Pts above repl.">${Math.round(r.par)}</td>
-        <td data-label="Projected">${Math.round(r.projectedPar)}</td>
-        <td data-label="Odds of #1">${mvpChanceLabel(r.chance)}</td>
+        ${over ? "" : `<td data-label="Projected">${Math.round(r.projectedPar)}</td><td data-label="Odds of #1">${mvpChanceLabel(r.chance)}</td>`}
       </tr>`
     )
     .join("");
   return `
-    <div class="yard-divider">
-      <span class="tick"></span><div class="line"></div>
-      <span class="label">MVP Race</span>
-      <div class="line"></div>
-    </div>
+    ${sectionMark("MVP Race")}
     <div class="wrap"><div class="panel">
-      <div class="panel-head"><h2>League MVP Candidates</h2>${chip}</div>
+      <div class="panel-head"><h2>MVP Race</h2></div>
       <div class="mvp-grid">${cards}</div>
       ${
         more.length
           ? `<div class="heatmap-table-wrap stay-scrollable mvp-more"><table class="stat-table compact-mobile" data-fold="-1" data-fold-lead="2">
-        <thead><tr><th>#</th><th>Also in the race</th><th>Rostered by</th><th>Pts above repl.</th><th>Projected</th><th>Odds of #1</th></tr></thead>
+        <thead><tr><th>#</th><th>Also in the race</th><th>Rostered by</th><th>Pts above repl.</th>${over ? "" : "<th>Projected</th><th>Odds of #1</th>"}</tr></thead>
         <tbody>${moreRows}</tbody></table></div>`
           : ""
       }
-      <p class="heatmap-note">Points above a replacement-level player at his position, in games he played, over the regular season (Weeks 1\u2013${race.throughWeek + race.remainingWeeks}). W is wins: about ${Math.round(race.pointsPerWin || 85.8)} season points make one win in this league. Projected final adds the remaining ${race.remainingWeeks} weeks at his pace, pulled toward what the position's top players average, and the percentage is how often he finished first in ${Number(race.sims).toLocaleString("en-US")} simulated finishes (which include byes and season-ending injuries). Early in the season these chances are wide open.</p>
+      ${howHtml(`Points above a replacement-level player at his position, in games he played, over the regular season (Weeks 1\u2013${race.throughWeek + race.remainingWeeks}). W is wins: about ${Math.round(race.pointsPerWin || 85.8)} season points make one win in this league.${over ? "" : ` Projected final adds the remaining ${race.remainingWeeks} weeks at his pace, pulled toward what the position's top players average, and the percentage is how often he finished first in ${Number(race.sims).toLocaleString("en-US")} simulated finishes (which include byes and season-ending injuries). Early in the season these chances are wide open.`}`)}
     </div></div>`;
 }
 
@@ -488,25 +498,21 @@ function renderContent(snapshot, lastWeekRanks, nflWeek, extras, alive) {
     <div class="wrap"><div class="panel">
       <div class="panel-head pr-head"><h2 class="visually-hidden">Power Rankings, ${season}</h2>${chip}<button type="button" class="share-btn" data-share-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 12v7.5h12V12"/></svg>Share</button></div>
       ${renderPowerTable(snapshot, lastWeekRanks, alive)}
-      <p class="heatmap-note">Weighted composite of record, Ovr (all-play) record, scoring average, simulated playoff odds, and ROS rank. Lower PR Score is better. Luck is actual win % minus Ovr win %.${settled ? ` Title Odds are from the end of the regular season (${(snapshot.titleSimRuns || simRunsOf(snapshot)).toLocaleString("en-US")} simulated playoffs) and don\u2019t move with playoff results.` : ""}</p>
+      ${howHtml(`Weighted composite of record, Ovr (all-play) record, scoring average, simulated playoff odds, and ROS rank. Lower PR Score is better. Luck is actual win % minus Ovr win %.${settled ? ` Title Odds are from the end of the regular season (${(snapshot.titleSimRuns || simRunsOf(snapshot)).toLocaleString("en-US")} simulated playoffs) and don\u2019t move with playoff results.` : ""}`)}
     </div></div>
 
     ${
       settled
         ? ""
-        : `<div class="yard-divider">
-      <span class="tick"></span><div class="line"></div>
-      <span class="label">Playoff Odds</span>
-      <div class="line"></div>
-    </div>
-    ${renderTitleOdds(snapshot, chip)}
+        : `${sectionMark("Playoff Odds")}
+    ${renderTitleOdds(snapshot)}
     <div class="wrap"><div class="panel">
-      <div class="panel-head"><h2>Finish Probability By Rank</h2>${chip}</div>
+      <div class="panel-head"><h2>Finish Probability By Rank</h2></div>
       ${renderOddsTable(snapshot)}
     </div></div>`
     }
-    ${renderMvpRace(extras, snapshot, chip)}
-    ${renderExtrasSections(snapshot, extras, chip)}
+    ${renderMvpRace(extras, snapshot)}
+    ${renderExtrasSections(snapshot, extras)}
   `;
 }
 
@@ -588,7 +594,7 @@ function usernameAttr(name) {
   return name ? ` data-username="${escapeHtml(name)}"` : "";
 }
 
-function renderSosPanel(sos, chip) {
+function renderSosPanel(sos) {
   const rows = [...sos.rows].filter((r) => r.trueSos != null && r.paPerGame != null).sort((a, b) => a.trueRank - b.trueRank || a.teamName.localeCompare(b.teamName));
   if (rows.length < 2) return "";
   const n = rows.length;
@@ -618,12 +624,12 @@ function renderSosPanel(sos, chip) {
   const flip = [...rows].sort((x, y) => Math.abs(y.paRank - y.trueRank) - Math.abs(x.paRank - x.trueRank) || Math.abs(y.trueSos - y.paPerGame) - Math.abs(x.trueSos - x.paPerGame))[0];
   const takeaway =
     Math.abs(flip.paRank - flip.trueRank) >= threshold
-      ? `<strong>Biggest flip:</strong> ${escapeHtml(flip.teamName)} looks like ${scheduleWord(flip.paRank, n)} by PA/G (#${flip.paRank}) but has actually faced ${scheduleWord(flip.trueRank, n)} (#${flip.trueRank}).`
+      ? `<strong>Biggest flip:</strong> ${escapeHtml(flip.teamName)} seems to have faced ${scheduleWord(flip.paRank, n)} by PA/G (#${flip.paRank}) but has actually faced ${scheduleWord(flip.trueRank, n)} (#${flip.trueRank}).`
       : `<strong>No big flips:</strong> true SOS and points against per game tell nearly the same story so far.`;
 
   return `
     <div class="panel">
-      <div class="panel-head"><h2>Schedule Faced So Far</h2>${chip}</div>
+      <div class="panel-head"><h2>Schedule Faced So Far</h2></div>
       <div class="sos-plot">
         <div class="sos-row sos-axis">
           <span class="sos-name">Hardest first</span>
@@ -632,9 +638,8 @@ function renderSosPanel(sos, chip) {
         </div>
         ${body}
       </div>
-      <p class="pr-legend"><span class="pr-key"><i class="sos-dot ring"></i>Old "SOS" (really points against per game)</span><span class="pr-key"><i class="sos-dot fill"></i>True SOS (opponents' other games)</span></p>
-      <p class="pr-takeaway">${takeaway}</p>
-      <p class="heatmap-note">The SOS column on Home and Seasons is points against per game. True SOS is, for each game, the opponent's average score in all of its other games, averaged over the season — average opponent PPG, hardest first. Highlighted rows move ${threshold}+ spots between the two.</p>
+      <p class="pr-legend"><span class="pr-key"><i class="sos-dot ring"></i>Points against per game</span><span class="pr-key"><i class="sos-dot fill"></i>True strength of schedule (SOS): opponents' other games</span></p>
+      ${howHtml(`${takeaway} True SOS is, for each game, the opponent's average score in all of its other games, averaged over the season — average opponent PPG, hardest first. Highlighted rows move ${threshold}+ spots between the two.`)}
     </div>`;
 }
 
@@ -648,7 +653,7 @@ function roadAheadNote(sos) {
   return `Each team's remaining regular-season games, with ${rated}. Bars show the distance from the league average of ${sos.leagueAvgPpg.toFixed(1)} PPG. It's a proxy, not a projection.`;
 }
 
-function renderRoadAheadPanel(sos, chip) {
+function renderRoadAheadPanel(sos) {
   const rows = [...sos.rows].filter((r) => r.ahead).sort((a, b) => b.ahead.delta - a.ahead.delta || a.teamName.localeCompare(b.teamName));
   if (!rows.length) return "";
   const maxAbs = Math.max(...rows.map((r) => Math.abs(r.ahead.delta)), 0.1);
@@ -677,28 +682,27 @@ function renderRoadAheadPanel(sos, chip) {
 
   return `
     <div class="panel">
-      <div class="panel-head"><h2>Road Ahead</h2>${span ? `<span class="muted-inline">${span}</span>` : chip}</div>
+      <div class="panel-head"><h2>Road Ahead</h2>${span ? `<span class="muted-inline">${span}</span>` : ""}</div>
       <div class="road-plot">
         <div class="road-row road-axis"><span class="road-name"></span><span class="road-track"><span class="road-side easier">← easier</span><span class="road-side harder">harder →</span></span><span class="road-val"></span></div>
         ${body}
       </div>
       <p class="pr-legend"><span class="pr-key"><i class="pr-swatch hard"></i>Harder than the league average</span><span class="pr-key"><i class="pr-swatch easy"></i>Easier</span></p>
-      ${takeaway ? `<p class="pr-takeaway">${takeaway}</p>` : ""}
-      <p class="heatmap-note">${roadAheadNote(sos)}</p>
+      ${howHtml(`${takeaway} ${roadAheadNote(sos)}`)}
     </div>`;
 }
 
-function renderSosSection(sos, chip) {
+function renderSosSection(sos) {
   if (!sos || !sos.rows || !sos.rows.length) return "";
-  const left = renderSosPanel(sos, chip);
-  const right = renderRoadAheadPanel(sos, chip);
+  const left = renderSosPanel(sos);
+  const right = renderRoadAheadPanel(sos);
   if (!left && !right) return "";
   return `
-    <div class="yard-divider"><span class="tick"></span><div class="line"></div><span class="label">Strength of Schedule</span><div class="line"></div></div>
+    ${sectionMark("Strength of Schedule")}
     <div class="section-grid${left && right ? "" : " section-grid-solo"}">${left}${right}</div>`;
 }
 
-function renderScoreStrips(scores, chip) {
+function renderScoreStrips(scores) {
   const rows = [...(scores && scores.rows ? scores.rows : [])].filter((r) => r.avg != null).sort((a, b) => b.avg - a.avg || a.teamName.localeCompare(b.teamName));
   if (!rows.length) return "";
   const all = rows.flatMap((r) => r.scores.filter((s) => s != null));
@@ -730,9 +734,9 @@ function renderScoreStrips(scores, chip) {
     .join("");
 
   return `
-    <div class="yard-divider"><span class="tick"></span><div class="line"></div><span class="label">Consistency</span><div class="line"></div></div>
+    ${sectionMark("Consistency")}
     <div class="wrap"><div class="panel">
-      ${chip ? `<div class="panel-head panel-head-chip">${chip}</div>` : ""}
+      <div class="panel-head"><h2>Consistency</h2></div>
       <div class="strip-plot">
         <div class="strip-row strip-axis">
           <span class="strip-name">Team · by avg PPG</span>
@@ -746,7 +750,7 @@ function renderScoreStrips(scores, chip) {
         <span class="pr-key"><i class="strip-avg"></i>Team average</span>
         <span class="pr-key"><i class="strip-league"></i>League avg ${scores.leagueAvgPpg.toFixed(1)}</span>
       </p>
-      <p class="heatmap-note">Std Dev, Boom and Bust squeeze every score into one number; this just shows them. Overlapping dots mean similar scores — hover a row for the exact weekly numbers. Regular-season weeks only.</p>
+      ${howHtml("Every regular-season score, one dot a week. Overlapping dots mean similar scores. With a mouse, hover a row for the exact numbers.")}
     </div></div>`;
 }
 
@@ -754,7 +758,7 @@ function slotLabel(col) {
   return SLOT_SHORT_LABELS[col.key] || col.label || col.key;
 }
 
-function renderSlotHeatmap(slots, chip) {
+function renderSlotHeatmap(slots) {
   const rows = [...(slots && slots.rows ? slots.rows : [])].sort((a, b) => b.total - a.total || a.teamName.localeCompare(b.teamName));
   if (!rows.length || !slots.columns || !slots.columns.length) return "";
   const cols = slots.columns;
@@ -781,23 +785,23 @@ function renderSlotHeatmap(slots, chip) {
     .join("");
 
   return `
-    <div class="yard-divider"><span class="tick"></span><div class="line"></div><span class="label">Lineups</span><div class="line"></div></div>
+    ${sectionMark("Lineups")}
     <div class="wrap"><div class="panel">
-      <div class="panel-head"><h2>Where Each Lineup Is Strong Or Thin</h2>${chip}</div>
+      <div class="panel-head"><h2>Where Each Lineup Is Strong Or Thin</h2></div>
       <div class="heatmap-table-wrap stay-scrollable">
         <table class="stat-table compact-mobile sticky-cols-1 slot-table" data-fold="-1">
           <thead>${head}</thead>
           <tbody>${body}</tbody>
         </table>
       </div>
-      <div class="slot-legend">${legend}<span class="slot-legend-note">Points per game vs league average for that slot. The scale is fixed at ±${SLOT_SCALE} and saturates beyond it.</span></div>
-      <p class="heatmap-note">One fixed color scale for every cell: yellow is a strength, blue is a hole, and a colored cell means the same thing for every team and every slot. Each cell is the team's average in that starter slot minus the league's average for that slot; vs Avg is the sum across all slots (total points per game vs the league average). Regular-season weeks only.</p>
+      <div class="slot-legend">${legend}<span class="slot-legend-note">Points per game vs the league average for that slot</span></div>
+      ${howHtml(`Gold is a strength, blue is a hole, on one scale for every team and slot that tops out at ±${SLOT_SCALE}. Each cell is the team's average in that starter slot minus the league's average for that slot; vs Avg is the sum across all slots (total points per game vs the league average). Regular-season weeks only.`)}
     </div></div>`;
 }
 
-function renderExtrasSections(snapshot, extras, chip) {
+function renderExtrasSections(snapshot, extras) {
   if (!extrasMatchSnapshot(extras, snapshot)) return "";
-  return renderSosSection(extras.sos, chip) + renderScoreStrips(extras.scores, chip) + renderSlotHeatmap(extras.slots, chip);
+  return renderSosSection(extras.sos) + renderScoreStrips(extras.scores) + renderSlotHeatmap(extras.slots);
 }
 
 document.addEventListener("DOMContentLoaded", renderPowerRankings);

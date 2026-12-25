@@ -322,66 +322,6 @@ test("sortFormer: A to Z is alphabetical; every other order puts whoever played 
   assert.deepStrictEqual(ev(ctx, `const l = ${list}; TeamsData.sortFormer(l, "az"); return l.map((c) => c.name)`), ["zed", "amy", "bob", "cy"]);
 });
 
-test("headToHeadCards: best and worst matchup say the win rate and games, and what happened in the playoffs", () => {
-  const ctx = setup();
-  const cards = ev(ctx, `${H2H} return TeamsData.headToHeadCards(h)`);
-  assert.deepStrictEqual(cards.map((c) => c.kind), ["best", "worst", "rival", "losses"]);
-  assert.deepStrictEqual([cards[0].head, cards[0].body], ["erin, 7-1", "88% across 8 games."]);
-  assert.deepStrictEqual([cards[1].head, cards[1].body], ["cara, 3-5", "38% in 8 games. bob is next at 6-2, then erin at 7-1."]);
-  const withPlayoffs = ev(ctx, `${DATA} const m = manager("alice"); m.headToHeadPlayoffs.push({ opponentUserId: "u7", opponentName: "erin", wins: 2, losses: 0, ties: 0 }); return TeamsData.headToHeadCards(TeamsData.headToHead(m))[0].body`);
-  assert.strictEqual(withPlayoffs, "88% across 8 games, and 2-0 against them in the playoffs.");
-});
-
-test("headToHeadCards: the playoff rival is the opponent met most, and the losses are counted by opponent", () => {
-  const ctx = setup();
-  const cards = ev(ctx, `${H2H} return TeamsData.headToHeadCards(h)`);
-  assert.deepStrictEqual([cards[2].head, cards[2].body], ["cara, 3-0", "3 playoff games, more than against anyone else."]);
-  assert.deepStrictEqual([cards[3].head, cards[3].body], ["1 total", "1 to bob."]);
-  const many = ev(
-    ctx,
-    `const m = { headToHead: [], headToHeadPlayoffs: [
-       { opponentUserId: "a", opponentName: "evan", wins: 0, losses: 2, ties: 0 },
-       { opponentUserId: "b", opponentName: "joe", wins: 3, losses: 1, ties: 0 },
-       { opponentUserId: "c", opponentName: "tom", wins: 0, losses: 1, ties: 0 },
-       { opponentUserId: "d", opponentName: "pat", wins: 0, losses: 1, ties: 0 } ] };
-     return TeamsData.headToHeadCards(TeamsData.headToHead(m)).slice(-2)`
-  );
-  assert.deepStrictEqual(many[0], { kind: "rival", label: "Playoff rival", head: "joe, 3-1", body: "4 playoff games, more than against anyone else." });
-  assert.strictEqual(many[1].head, "5 total");
-  assert.strictEqual(many[1].body, "2 to evan and 1 each to joe, pat and tom.");
-  const three = ev(
-    ctx,
-    `const m = { headToHead: [], headToHeadPlayoffs: [
-       { opponentUserId: "a", opponentName: "evan", wins: 0, losses: 3, ties: 0 },
-       { opponentUserId: "b", opponentName: "joe", wins: 0, losses: 3, ties: 0 },
-       { opponentUserId: "c", opponentName: "tom", wins: 0, losses: 2, ties: 0 },
-       { opponentUserId: "d", opponentName: "pat", wins: 0, losses: 1, ties: 0 } ] };
-     return TeamsData.headToHeadCards(TeamsData.headToHead(m)).slice(-1)[0].body`
-  );
-  assert.strictEqual(three, "3 to evan, 3 to joe, 2 to tom and 1 to pat.", "one list with a single 'and', not an 'and' inside an 'and'");
-});
-
-test("headToHeadCards: a second opponent with two or more playoff wins is named; no playoff games means no playoff cards", () => {
-  const ctx = setup();
-  const second = ev(
-    ctx,
-    `const m = { headToHead: [], headToHeadPlayoffs: [
-       { opponentUserId: "a", opponentName: "evan", wins: 2, losses: 2, ties: 0 },
-       { opponentUserId: "b", opponentName: "sam", wins: 3, losses: 0, ties: 0 } ] };
-     return TeamsData.headToHeadCards(TeamsData.headToHead(m))[0].body`
-  );
-  assert.strictEqual(second, "4 playoff games, more than against anyone else. 3-0 against sam.");
-  const none = ev(ctx, `const m = { headToHead: [{ opponentUserId: "a", opponentName: "x", wins: 5, losses: 0, ties: 0 }], headToHeadPlayoffs: [] }; return TeamsData.headToHeadCards(TeamsData.headToHead(m)).map((c) => c.kind)`);
-  assert.deepStrictEqual(none, ["best"], "one ranked opponent: a best matchup but no worst, rival or losses");
-  assert.deepStrictEqual(ev(ctx, `return TeamsData.headToHeadCards(TeamsData.headToHead(null))`), []);
-});
-
-test("headToHeadCards: with no playoff losses the card says so", () => {
-  const ctx = setup();
-  const c = ev(ctx, `const m = { headToHead: [], headToHeadPlayoffs: [{ opponentUserId: "a", opponentName: "x", wins: 2, losses: 0, ties: 0 }] }; return TeamsData.headToHeadCards(TeamsData.headToHead(m)).find((x) => x.kind === "losses")`);
-  assert.deepStrictEqual([c.head, c.body], ["0 total", "No playoff losses yet."]);
-});
-
 // ---- Draft ---------------------------------------------------------------------------------------
 
 test("draftYears: years with picks, newest first; a season in progress is listed but marked ungraded", () => {

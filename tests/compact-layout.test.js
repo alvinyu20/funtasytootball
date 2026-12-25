@@ -79,10 +79,6 @@ test("Standings dividers: gold for the playoff line (table, list and Legend swat
   assert.match(rule("div.hs-line"), /height:\s*0/);
 });
 
-test("a panel head that holds only a freshness chip right-aligns it (the chip is all that is left once the title is gone)", () => {
-  assert.match(rule(".panel-head.panel-head-chip"), /justify-content:\s*flex-end/);
-});
-
 test("Teams hero: with a Player Representative the bar is name | titles | photo on one row", () => {
   assert.match(rule(".tm-hero.has-rep"), /grid-template-columns:\s*minmax\(0, 1fr\) auto auto/);
   assert.match(rule(".tm-hero.has-rep"), /grid-template-areas:\s*"main titles rep"/);

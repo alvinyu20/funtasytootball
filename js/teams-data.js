@@ -350,56 +350,6 @@ const TeamsData = (function () {
     return [{ names: list.map((r) => r.name), record: recordOf(total.wins, total.losses, total.ties), note: won ? "One playoff win over each" : lost ? "One playoff loss to each" : "One playoff tie with each" }];
   }
 
-  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-  function joinNames(names) {
-    if (names.length <= 1) return names.join("");
-    return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  }
-
-  /*
-    The four notes beside the table: best matchup, worst matchup, playoff rival
-    and playoff losses. A card is left out when there is nothing to say.
-  */
-  function headToHeadCards(h2h) {
-    const cards = [];
-    const { ranked, rows } = h2h;
-    if (ranked.length) {
-      const best = ranked[0];
-      const pct = Math.round(best.winPct);
-      const po = best.poGames ? `, and ${best.poRecord} against them in the playoffs` : "";
-      cards.push({ kind: "best", label: "Best matchup", head: `${best.name}, ${best.record}`, body: `${pct}% across ${best.games} games${po}.` });
-    }
-    if (ranked.length > 1) {
-      const worst = ranked[ranked.length - 1];
-      const next = ranked.slice(-3, -1).reverse(); // the next-worst, then the one after
-      const nextText = next.length ? ` ${next[0].name} is next at ${next[0].record}${next[1] ? `, then ${next[1].name} at ${next[1].record}` : ""}.` : "";
-      cards.push({ kind: "worst", label: "Worst matchup", head: `${worst.name}, ${worst.record}`, body: `${Math.round(worst.winPct)}% in ${worst.games} games.${nextText}` });
-    }
-    const played = rows.filter((r) => r.poGames > 0);
-    if (played.length) {
-      const rival = [...played].sort((a, b) => b.poGames - a.poGames || b.po.wins - a.po.wins || a.name.localeCompare(b.name))[0];
-      const second = played.filter((r) => r !== rival).sort((a, b) => b.po.wins - a.po.wins || a.name.localeCompare(b.name))[0];
-      const moreThanAnyone = played.every((r) => r === rival || r.poGames < rival.poGames);
-      const first = `${plural(rival.poGames, "playoff game")}${moreThanAnyone && played.length > 1 ? ", more than against anyone else" : ""}.`;
-      const alsoBest = second && second.po.wins >= 2 ? ` ${second.poRecord} against ${second.name}.` : "";
-      cards.push({ kind: "rival", label: "Playoff rival", head: `${rival.name}, ${rival.poRecord}`, body: `${first}${alsoBest}` });
-
-      const lossesBy = played.filter((r) => r.po.losses > 0).sort((a, b) => b.po.losses - a.po.losses || a.name.localeCompare(b.name));
-      const totalLosses = lossesBy.reduce((t, r) => t + r.po.losses, 0);
-      let body = "No playoff losses yet.";
-      if (totalLosses > 0) {
-        const multi = lossesBy.filter((r) => r.po.losses > 1).map((r) => `${r.po.losses} to ${r.name}`);
-        const single = lossesBy.filter((r) => r.po.losses === 1).map((r) => r.name);
-        const parts = [...multi];
-        if (single.length) parts.push(single.length === 1 ? `1 to ${single[0]}` : `1 each to ${joinNames(single)}`);
-        body = `${joinNames(parts)}.`;
-      }
-      cards.push({ kind: "losses", label: "Playoff losses", head: `${totalLosses} total`, body });
-    }
-    return cards;
-  }
-
   // ---- Draft ---------------------------------------------------------------
 
   // A season's grades are published once its regular season is over (Metrics grades the picks then;
@@ -540,7 +490,6 @@ const TeamsData = (function () {
     sortFormer,
     headToHead,
     playoffOnlyGroups,
-    headToHeadCards,
     isGraded,
     draftYears,
     defaultDraftYear,

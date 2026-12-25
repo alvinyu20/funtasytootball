@@ -316,11 +316,12 @@ const signed = (n, digits = 0) => {
 const toneOf = (n, dead = 0) => (n > dead ? "good" : n < -dead ? "bad" : "flat");
 
 // A section: the yard-line label the rest of the site uses, then the content.
-function snSection(id, label, inner) {
+// quiet: the panels inside have titles of their own, so the line over them is for screen readers only.
+function snSection(id, label, inner, quiet) {
   if (!inner) return "";
   return `
     <section class="sn-section" id="${id}">
-      <div class="yard-divider">
+      <div class="yard-divider${quiet ? " quiet" : ""}">
         <span class="tick"></span><div class="line"></div>
         <span class="label" role="heading" aria-level="2">${escapeHtml(label)}</span>
         <div class="line"></div>
@@ -591,40 +592,6 @@ function bracketLineupsFor(oldBracket, item) {
   return null;
 }
 
-// "Who has won, by seed": every champion on record, by their regular-season seed.
-function seedTitlesHtml(year) {
-  if (typeof HistoryData === "undefined" || !SEASON_CHAIN) return "";
-  let podiums;
-  let ledger;
-  try {
-    ledger = HistoryData.buildLedger(SEASON_CHAIN, MANUAL_HISTORY);
-    podiums = HistoryData.podiumsBySeed(ledger);
-  } catch (e) {
-    return "";
-  }
-  const champs = ledger.filter((s) => s.champion);
-  if (!champs.length) return "";
-  const thisYear = champs.find((s) => String(s.year) === String(year));
-  const rows = podiums.rows.filter((r) => r.seed <= 6 || r.title > 0);
-  const first = champs[0].year;
-  const last = champs[champs.length - 1].year;
-  return `
-    <div class="sn-seeds">
-      <h3>Who has won, by seed</h3>
-      <p class="sn-sub">regular-season seed of each champion, ${first} to ${last}</p>
-      ${rows
-        .map(
-          (r) => `
-        <div class="sn-seed-row">
-          <span class="sn-seed-label">Seed ${r.seed}</span>
-          <span class="sn-dots">${r.title ? Array.from({ length: r.title }, (_, i) => `<i class="sn-dot${thisYear && thisYear.champion.seed === r.seed && i === r.title - 1 ? " sn-dot-now" : ""}${r.seed === 1 ? " sn-dot-gold" : ""}"></i>`).join("") : `<span class="sn-dim">–</span>`}</span>
-          <span class="sn-seed-n">${r.title} title${r.title === 1 ? "" : "s"}</span>
-        </div>`
-        )
-        .join("")}
-    </div>`;
-}
-
 function bracketHtml(model, opts = {}) {
   if (!model || !model.columns.length) return `<div class="empty-state">No bracket yet — check back once the playoffs start.</div>`;
   const cols = model.columns
@@ -650,11 +617,10 @@ function bracketHtml(model, opts = {}) {
         ${mvp ? `<div class="sn-champ-mvp">${playerFaceHtml(mvp.playerId, mvp.player, "player-photo-sm")}<span><span class="sn-tile-label">Finals MVP</span><b>${playerLinkHtml(mvp.playerId, escapeHtml(mvp.player))}</b> <span class="sn-dim">${fmt1(mvp.points)} pts</span></span></div>` : ""}
       </div>`;
   }
-  const seeds = seedTitlesHtml(opts.year);
   return `
     <div class="sn-bracket-layout">
       <div class="panel sn-panel sn-bracket-panel"><div class="sn-bracket" style="--cols:${model.columns.length}">${cols}</div></div>
-      ${champCard || seeds ? `<div class="sn-bracket-side">${champCard}${seeds ? `<div class="panel sn-panel">${seeds}</div>` : ""}</div>` : ""}
+      ${champCard ? `<div class="sn-bracket-side">${champCard}</div>` : ""}
     </div>`;
 }
 
@@ -983,7 +949,11 @@ function renderChampionshipRecap(recap, allTimeRecords, seasonStats, extras = {}
 
   // On the page the champion follows the standings, and the rest opens the Awards tab.
   if (extras.part === "champion") return snSection("sn-champion", "Champion", champCard && `<div class="sn-summary sn-summary-solo">${champCard}</div>`);
-  if (extras.part === "awards") champCard = "";
+  if (extras.part === "awards") {
+    // The MVP and draft lists below open with the same names these tiles would show.
+    if (extras.listed) return snSection("sn-summary", `Records set in ${season}`, records, true);
+    champCard = "";
+  }
   return snSection(
     "sn-summary",
     "Season Summary",
@@ -1245,7 +1215,7 @@ function renderPowerRankHistorySection(season) {
     });
   }
 
-  return snSection("sn-power", "Power Rank History", rankPanel + scorePanel + oddsPanel);
+  return snSection("sn-power", "Power Rank History", rankPanel + scorePanel + oddsPanel, true);
 }
 
 // ===============================================================================================
@@ -1446,12 +1416,13 @@ function renderAwardsMetricsSection(s) {
         ${snPanel('<span class="sn-tone-good">Biggest Draft Steals Of All Time</span>', draftValueRowsHtml(m.steals, true))}
         ${snPanel('<span class="sn-tone-bad">Biggest Draft Busts Of All Time</span>', draftValueRowsHtml(m.busts, true))}
         ${snPanel('<span class="sn-tone-bad">Most Cursed Picks Of All Time</span>', draftValueRowsHtml(m.cursed, true) + `<p class="sn-note">Missed three or more weeks to the injury report and still came in below their slot. Not counted as busts.</p>`)}
-      </div>`
+      </div>`,
+      true
     );
   }
 
   const a = m.awards;
-  const mvpPanel = snPanel(`League MVP${a.regularComplete ? "" : ` · Through Week ${a.regularWeeks}`}`, `<div id="metric-mvp-list">${mvpRowsHtml(a.mvp.All)}</div>${mvpNote(m)}`, { side: metricPillsHtml("mvp", "All"), cls: "sn-mvp-panel" });
+  const mvpPanel = snPanel(`League MVP${a.regularComplete ? "" : ` · Through Week ${a.regularWeeks}`}`, `<div id="metric-mvp-list">${mvpRowsHtml(a.mvp.All)}</div>${s.pointsLeader ? `<p class="sn-note">Most points: ${playerLinkHtml(s.pointsLeader.playerId, escapeHtml(s.pointsLeader.player))}, ${s.pointsLeader.points.toFixed(1)}.</p>` : ""}${mvpNote(m)}`, { side: metricPillsHtml("mvp", "All"), cls: "sn-mvp-panel" });
   const draftHtml = a.regularComplete
     ? `
       <div class="sn-three">
@@ -1468,7 +1439,8 @@ function renderAwardsMetricsSection(s) {
         ${mvpPanel}
         ${aceCardHtml(a.championsAce)}
       </div>
-      ${draftHtml}`
+      ${draftHtml}`,
+    true
   );
 }
 
@@ -1611,7 +1583,8 @@ function renderInjuryMetricsSection(s) {
     `<div class="sn-two-col sn-inj-layout">
       ${snPanel(`Most Costly Injuries${isTotal ? " Of All Time" : ""}`, injuryPlayerRowsHtml(topPlayers, isTotal), { side: "top 5 players" })}
       ${snPanel(isTotal ? "Worst Injury Luck, Team Seasons" : "Injury Luck Ranking", teamsHtml, { side: isTotal ? "" : "most points lost first · tap a team" })}
-    </div>`
+    </div>`,
+    true
   );
 }
 
@@ -1823,7 +1796,7 @@ function renderSummary(s) {
           s.championshipRecap,
           s.allTimeRecords,
           { bestValuePick: s.bestValuePick, worstValuePick: s.worstValuePick, pointsLeader: s.pointsLeader, leagueMvp: s.leagueMvp },
-          { part, season: s.season, championsAce: s.metrics && s.metrics.awards ? s.metrics.awards.championsAce : null, champRow: v.champRow, finalScore: champ ? champ.finalScore : null, champBye: champ ? champ.path.some((p) => p.bye) : false }
+          { part, listed: !!s.metrics, season: s.season, championsAce: s.metrics && s.metrics.awards ? s.metrics.awards.championsAce : null, champRow: v.champRow, finalScore: champ ? champ.finalScore : null, champBye: champ ? champ.path.some((p) => p.bye) : false }
         );
   const bracket = v.bracket
     ? bracketHtml(v.bracket, { year: s.season, oldBracket: s.bracket, finalsMvp: s.bracket && s.bracket.champion ? s.bracket.champion.mvp : null })
@@ -1840,7 +1813,7 @@ function renderSummary(s) {
     ${isTotal ? snSection("sn-luck", "Luck", luck) : snSection("sn-over-time", "Standings Over Time", renderStandingsReplaySection(s.standingsHistory, s.playoffTeams, s))}
     ${isTotal ? "" : renderPowerRankHistorySection(s.season)}`,
     weekly: `
-    ${isTotal ? "" : snSection("sn-grid", "Season Grid", seasonGridHtml(v.grid))}
+    ${isTotal ? "" : snSection("sn-grid", "Season Grid", seasonGridHtml(v.grid), true)}
     ${snSection("sn-trend", "Weekly Scoring Trend", trend)}
     ${snSection("sn-extremes", "Season Extremes", extremes)}`,
     awards: `

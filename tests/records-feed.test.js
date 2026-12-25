@@ -209,15 +209,15 @@ const sampleEvent = (over) => ({
   kind: "broke", holder: "Alvin", value: "212.4", detail: "vs Teddy · 2026 Wk 5", previous: { holder: "Teddy", value: "205.1" }, ...over,
 });
 
-test("Latest Records: shows the newest five with the date, record, holder, value and category, each linking to its record", () => {
+test("Latest Records: shows the newest three with the date, record, holder and value, each linking to its record", () => {
   const ctx = homeCtx();
   const events = Array.from({ length: 14 }, (_, i) => sampleEvent({ id: `rec-${i}`, title: `Record ${i}`, week: 14 - i }));
   ctx.__feed = { asOf: { season: "2026", week: 5 }, events };
   const html = runInLoadedContext(ctx, `latestRecordsHtml(__feed)`);
-  assert.strictEqual((html.match(/class="lr-item"/g) || []).length, 5);
-  assert.ok(html.includes("Record 0") && html.includes("Record 4") && !html.includes("Record 5"));
+  assert.strictEqual((html.match(/class="lr-item"/g) || []).length, 3);
+  assert.ok(html.includes("Record 0") && html.includes("Record 2") && !html.includes("Record 3"));
   assert.ok(html.includes('href="records.html#matchups/all/rec-0"'));
-  assert.ok(html.includes("212.4") && html.includes(">Matchups<") && html.includes("Week 14"));
+  assert.ok(html.includes("212.4") && !html.includes(">Matchups<") && html.includes("Week 14"));
   assert.ok(html.includes("Open the Record Book"));
 });
 
@@ -476,14 +476,14 @@ test("Records in Reach: who is chasing what, with the gap, linking to the record
   assert.ok(html.includes('href="records.html#careers/all/career-points"'));
 });
 
-test("Records in Reach: shows five, and only each record's closest chaser unless a team is picked", () => {
+test("Records in Reach: shows three, and only each record's closest chaser unless a team is picked", () => {
   const ctx = homeCtx();
   const primaries = Array.from({ length: 7 }, (_, i) => sampleReach({ id: `rec-${i}`, title: `Rec ${i}`, challenger: `Mgr${i}`, primary: true, ratio: 0.01 * (i + 1) }));
   const feed = { reach: [primaries[0], sampleReach({ id: "rec-0", title: "Rec 0", challenger: "Second", primary: false, ratio: 0.011 }), ...primaries.slice(1)] };
   ctx.__feed = feed;
   const html = runInLoadedContext(ctx, `recordsInReachHtml(__feed)`);
-  assert.strictEqual((html.match(/class="lr-item"/g) || []).length, 5);
-  assert.ok(html.includes("Mgr0") && html.includes("Mgr4") && !html.includes("Mgr5"));
+  assert.strictEqual((html.match(/class="lr-item"/g) || []).length, 3);
+  assert.ok(html.includes("Mgr0") && html.includes("Mgr2") && !html.includes("Mgr3"));
   assert.ok(!html.includes("Second"), "a runner-up on someone else's record stays out");
 });
 
@@ -499,9 +499,9 @@ test("Records in Reach: a picked team's own chases come first (even as runner-up
   };
   const html = runInLoadedContext(ctx, `recordsInReachHtml(__feed, null, " ME ")`);
   const order = [...html.matchAll(/<span class="lr-title">([^<]*)</g)].map((m) => m[1]);
-  assert.deepStrictEqual(order, ["Rec A", "Rec C", "Rec A", "Rec B"], "mine (two), then the others' closest");
+  assert.deepStrictEqual(order, ["Rec A", "Rec C", "Rec A"], "mine (two), then the closest of the rest");
   const challengers = [...html.matchAll(/<strong>([^<]*)<\/strong>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(challengers, ["Me", "me", "Mgr1", "Mgr2"]);
+  assert.deepStrictEqual(challengers, ["Me", "me", "Mgr1"]);
   assert.ok(html.includes("Your chases are listed first."));
 });
 

@@ -67,18 +67,18 @@ test("extrasMatchSnapshot: only the same season and the same week", () => {
 
 test("Schedule Faced So Far: hardest true schedule first, with each team's PA/G rank -> true rank", () => {
   const c = setup();
-  const html = c.renderSosPanel(sosFixture(), CHIP);
+  const html = c.renderSosPanel(sosFixture());
   assert.deepStrictEqual([...html.matchAll(/class="sos-name" data-username="([^"]+)"/g)].map((m) => m[1]), ["T1", "T2", "T4", "T3", "T5", "T6"], "true rank 1 to 6");
   assert.ok(html.indexOf("#6 → #1") < html.indexOf("#5 → #2") && html.indexOf("#5 → #2") < html.indexOf("#3 → #3"));
   assert.ok(html.includes("#1 → #6"));
   assert.ok(html.includes("PA/G → True"));
   assert.ok(html.includes("Schedule Faced So Far"));
-  assert.ok(html.includes(CHIP));
+  assert.ok(!html.includes("Old \"SOS\""));
 });
 
 test("Schedule Faced So Far: the ring sits at PA/G, the dot at true SOS, joined by a line, on a round-number axis", () => {
   const c = setup();
-  const html = c.renderSosPanel(sosFixture(), CHIP);
+  const html = c.renderSosPanel(sosFixture());
   // axis 100-150: T1's PA/G 105 is 10% along, its true SOS 130 is 60%
   const t1 = html.slice(html.indexOf('data-username="T1"'), html.indexOf('data-username="T2"'));
   assert.ok(t1.includes('class="sos-link" style="left:10%;width:50%"'));
@@ -93,7 +93,7 @@ test("Schedule Faced So Far: the ring sits at PA/G, the dot at true SOS, joined 
 
 test("Schedule Faced So Far: rows that moved at least the threshold are highlighted, the rest are not", () => {
   const c = setup();
-  const html = c.renderSosPanel(sosFixture(), CHIP);
+  const html = c.renderSosPanel(sosFixture());
   const rows = html.split('<div class="sos-row').slice(2); // skip the text before the first row and the axis row
   const flagged = rows.filter((r) => r.startsWith(" flip")).map((r) => r.match(/data-username="([^"]+)"/)[1]);
   assert.deepStrictEqual(flagged.sort(), ["T1", "T2", "T5", "T6"], "moves of 5, 3, 3 and 5; T3 and T4 didn't move");
@@ -101,15 +101,15 @@ test("Schedule Faced So Far: rows that moved at least the threshold are highligh
 
 test("Schedule Faced So Far: the takeaway names the biggest flip in words (ties go to the larger raw gap)", () => {
   const c = setup();
-  const html = c.renderSosPanel(sosFixture(), CHIP);
-  assert.ok(html.includes("<strong>Biggest flip:</strong> T1 looks like the easiest schedule by PA/G (#6) but has actually faced the hardest schedule (#1)."), html.match(/Biggest flip[^<]*<\/p>|Biggest flip.*/)[0]);
+  const html = c.renderSosPanel(sosFixture());
+  assert.ok(html.includes("<strong>Biggest flip:</strong> T1 seems to have faced the easiest schedule by PA/G (#6) but has actually faced the hardest schedule (#1)."), html.match(/Biggest flip[^<]*<\/p>|Biggest flip.*/)[0]);
 });
 
 test("Schedule Faced So Far: when nobody moves far enough, it says so instead of inventing a flip", () => {
   const c = setup();
   const sos = sosFixture();
   sos.rows.forEach((r) => (r.paRank = r.trueRank));
-  const html = c.renderSosPanel(sos, CHIP);
+  const html = c.renderSosPanel(sos);
   assert.ok(html.includes("No big flips"));
   assert.ok(!html.includes("Biggest flip"));
   assert.ok(!html.includes('sos-row flip'));
@@ -119,13 +119,13 @@ test("Schedule Faced So Far: needs two teams with a true SOS; before that there 
   const c = setup();
   const sos = sosFixture();
   sos.rows.forEach((r) => ((r.trueSos = null), (r.trueRank = null)));
-  assert.strictEqual(c.renderSosPanel(sos, CHIP), "");
-  assert.strictEqual(c.renderSosPanel({ ...sosFixture(), rows: sosFixture().rows.slice(0, 1) }, CHIP), "");
+  assert.strictEqual(c.renderSosPanel(sos), "");
+  assert.strictEqual(c.renderSosPanel({ ...sosFixture(), rows: sosFixture().rows.slice(0, 1) }), "");
 });
 
 test("Road Ahead: order, bar side and width", () => {
   const c = setup();
-  const html = c.renderRoadAheadPanel(sosFixture(), CHIP);
+  const html = c.renderRoadAheadPanel(sosFixture());
   const order = [...html.matchAll(/class="road-name" data-username="([^"]+)"/g)].map((m) => m[1]);
   assert.deepStrictEqual(order, ["T1", "T2", "T3", "T6", "T4", "T5"], "by distance from the league average, hardest first");
   const bars = [...html.matchAll(/class="road-bar (hard|easy)" style="width:([\d.]+)%"/g)].map((m) => [m[1], Number(m[2])]);
@@ -139,7 +139,7 @@ test("Road Ahead: order, bar side and width", () => {
 
 test("Road Ahead: the takeaway names the toughest and easiest remaining slate, with the toughest one's record", () => {
   const c = setup();
-  const html = c.renderRoadAheadPanel(sosFixture(), CHIP);
+  const html = c.renderRoadAheadPanel(sosFixture());
   assert.ok(html.includes("<strong>Worth knowing:</strong> T1 (4-1) has the toughest remaining slate, with opponents rating 133.8 PPG on average; T5 has the easiest."));
 });
 
@@ -147,12 +147,12 @@ test("Road Ahead: the note says how opponents are rated: 80% ROS / 20% PPG when 
   const c = setup();
   const withRos = sosFixture();
   withRos.remaining = { ...withRos.remaining, rosWeight: 0.8 };
-  const note = c.renderRoadAheadPanel(withRos, CHIP).match(/<p class="heatmap-note">([^<]*)<\/p>/)[1];
+  const note = c.renderRoadAheadPanel(withRos).match(/<p class="heatmap-note">([\s\S]*?)<\/p>/)[1];
   assert.ok(note.includes("80% on its FantasyPros rest-of-season strength and 20% on its points per game so far"), note);
   assert.ok(note.includes("league average of 127.8 PPG"));
   for (const remaining of [{ ...withRos.remaining, rosWeight: 0 }, { fromWeek: 6, toWeek: 14, games: 9 }, null]) {
-    const html = c.renderRoadAheadPanel({ ...withRos, remaining }, CHIP);
-    const plain = html.match(/<p class="heatmap-note">([^<]*)<\/p>/)[1];
+    const html = c.renderRoadAheadPanel({ ...withRos, remaining });
+    const plain = html.match(/<p class="heatmap-note">([\s\S]*?)<\/p>/)[1];
     assert.ok(plain.includes("every opponent rated by its points per game so far") && !plain.includes("FantasyPros"), plain);
   }
 });
@@ -161,25 +161,25 @@ test("Road Ahead: a team with nothing left to play is skipped; one team alone ge
   const c = setup();
   const sos = sosFixture();
   sos.rows.find((r) => r.teamName === "T6").ahead = null;
-  const html = c.renderRoadAheadPanel(sos, CHIP);
+  const html = c.renderRoadAheadPanel(sos);
   assert.ok(!html.includes('data-username="T6"'));
-  const one = c.renderRoadAheadPanel({ ...sosFixture(), rows: sosFixture().rows.slice(0, 1) }, CHIP);
+  const one = c.renderRoadAheadPanel({ ...sosFixture(), rows: sosFixture().rows.slice(0, 1) });
   assert.ok(one.includes("road-row") && !one.includes("Worth knowing"));
   sos.rows.forEach((r) => (r.ahead = null));
-  assert.strictEqual(c.renderRoadAheadPanel(sos, CHIP), "");
+  assert.strictEqual(c.renderRoadAheadPanel(sos), "");
 });
 
 test("SOS section: two panels side by side; if only one has anything to say it takes the full width", () => {
   const c = setup();
-  const both = c.renderSosSection(sosFixture(), CHIP);
+  const both = c.renderSosSection(sosFixture());
   assert.ok(both.includes('<span class="label">Strength of Schedule</span>'));
   assert.ok(both.includes('<div class="section-grid">') && both.includes("Schedule Faced So Far") && both.includes("Road Ahead"));
   const weekOne = sosFixture();
   weekOne.rows.forEach((r) => ((r.trueSos = null), (r.trueRank = null)));
-  const solo = c.renderSosSection(weekOne, CHIP);
+  const solo = c.renderSosSection(weekOne);
   assert.ok(solo.includes("section-grid section-grid-solo") && solo.includes("Road Ahead") && !solo.includes("Schedule Faced So Far"));
-  assert.strictEqual(c.renderSosSection(null, CHIP), "");
-  assert.strictEqual(c.renderSosSection({ rows: [] }, CHIP), "");
+  assert.strictEqual(c.renderSosSection(null), "");
+  assert.strictEqual(c.renderSosSection({ rows: [] }), "");
 });
 
 function scoresFixture() {
@@ -195,7 +195,7 @@ function scoresFixture() {
 
 test("Consistency: best average first, one dot per week actually played, at its place on the axis", () => {
   const c = setup();
-  const html = c.renderScoreStrips(scoresFixture(), CHIP);
+  const html = c.renderScoreStrips(scoresFixture());
   assert.deepStrictEqual([...html.matchAll(/class="strip-name" data-username="([^"]+)"/g)].map((m) => m[1]), ["Y", "X", "Z"]);
   assert.strictEqual((html.match(/class="strip-dot" style/g) || []).length, 3 + 2 + 3, "Y's bye week gets no dot");
   // axis 75-175 (scores 90-150, 5 of padding, steps of 25): Y's 90 is 15% along, its 150 is 75%
@@ -210,34 +210,32 @@ test("Consistency: best average first, one dot per week actually played, at its 
 
 test("Consistency: low and high are rounded, and a row's hover text lists every week", () => {
   const c = setup();
-  const html = c.renderScoreStrips(scoresFixture(), CHIP);
+  const html = c.renderScoreStrips(scoresFixture());
   assert.deepStrictEqual([...html.matchAll(/class="strip-range">([^<]+)</g)].map((m) => m[1]), ["Low · High", "90 · 150", "100 · 120", "105 · 107"]);
   assert.ok(html.includes('title="Y — average 120.0: Wk 1 90.0, Wk 2 150.0"'));
   assert.ok(html.includes("League avg 112.0"));
 });
 
-test("Consistency: no panel title and no takeaway — just the freshness chip, the dot plot, the key and the footnote", () => {
+test("Consistency: its name once, the dot plot, the key, and the footnote behind a tap", () => {
   const c = setup();
-  const html = c.renderScoreStrips(scoresFixture(), CHIP);
-  assert.ok(html.includes('<span class="label">Consistency</span>'), "the section still opens with its Consistency divider");
-  assert.ok(!html.includes("Every Week, One Dot") && !/<h2/.test(html), "the 'Every Week, One Dot' panel title is gone");
-  assert.ok(!html.includes("Takeaway") && !html.includes("steadiest") && !html.includes("pr-takeaway"), "and so is the takeaway under the key");
-  assert.ok(html.includes(`<div class="panel-head panel-head-chip">${CHIP}</div>`), "the chip stays, on its own line at the right");
-  assert.ok(html.indexOf("strip-plot") < html.indexOf("pr-legend") && html.indexOf("pr-legend") < html.indexOf("heatmap-note"));
-  assert.ok(!c.renderScoreStrips(scoresFixture(), "").includes("panel-head"), "no chip, no empty header bar");
+  const html = c.renderScoreStrips(scoresFixture());
+  assert.match(html, /<h2>Consistency<\/h2>/);
+  assert.match(html, /yard-divider quiet" aria-hidden="true"><span class="label">Consistency</, "the section menu still finds it");
+  assert.ok(!html.includes("Takeaway") && !html.includes("steadiest"), "no takeaway");
+  assert.ok(html.indexOf("strip-plot") < html.indexOf("pr-legend") && html.indexOf("pr-legend") < html.indexOf('<details class="how">'));
 });
 
 test("Consistency: one week of scores still plots; a very wide spread widens the axis step to 50", () => {
   const c = setup();
   const one = { leagueAvgPpg: 100, rows: [{ teamName: "X", scores: [100], avg: 100, low: 100, high: 100 }, { teamName: "Y", scores: [120], avg: 120, low: 120, high: 120 }] };
-  const html = c.renderScoreStrips(one, CHIP);
+  const html = c.renderScoreStrips(one);
   assert.ok(!html.includes("Takeaway"));
   assert.ok(html.includes("strip-dot"));
   const wide = { leagueAvgPpg: 150, rows: [{ teamName: "X", scores: [50, 280], avg: 165, low: 50, high: 280 }] };
-  const ticks = [...c.renderScoreStrips(wide, CHIP).matchAll(/class="axis-tick"[^>]*>(\d+)</g)].map((m) => Number(m[1]));
+  const ticks = [...c.renderScoreStrips(wide).matchAll(/class="axis-tick"[^>]*>(\d+)</g)].map((m) => Number(m[1]));
   assert.deepStrictEqual(ticks, [0, 50, 100, 150, 200, 250, 300]);
-  assert.strictEqual(c.renderScoreStrips({ leagueAvgPpg: 1, rows: [] }, CHIP), "");
-  assert.strictEqual(c.renderScoreStrips(null, CHIP), "");
+  assert.strictEqual(c.renderScoreStrips({ leagueAvgPpg: 1, rows: [] }), "");
+  assert.strictEqual(c.renderScoreStrips(null), "");
 });
 
 function slotsFixture() {
@@ -253,7 +251,7 @@ function slotsFixture() {
 
 test("Lineup slot heatmap: header is Team, the slots (SUPERFLEX shortened to SFLX), then vs Avg; best total first", () => {
   const c = setup();
-  const html = c.renderSlotHeatmap(slotsFixture(), CHIP);
+  const html = c.renderSlotHeatmap(slotsFixture());
   assert.deepStrictEqual([...html.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th>([^<]*)<\/th>/g)].map((m) => m[1]), ["Team", "QB", "RB1", "SFLX", "vs Avg"]);
   assert.deepStrictEqual([...html.matchAll(/class="team-cell" data-username="([^"]+)"/g)].map((m) => m[1]), ["P", "Q"]);
   assert.ok(html.includes("sticky-cols-1") && html.includes("slot-table") && html.includes("stay-scrollable"));
@@ -261,7 +259,7 @@ test("Lineup slot heatmap: header is Team, the slots (SUPERFLEX shortened to SFL
 
 test("Lineup slot heatmap: cells show the signed gap, colored on one fixed scale that saturates at +-10; an empty slot is a dash", () => {
   const c = setup();
-  const html = c.renderSlotHeatmap(slotsFixture(), CHIP);
+  const html = c.renderSlotHeatmap(slotsFixture());
   const cells = [...html.match(/<tbody>[\s\S]*<\/tbody>/)[0].matchAll(/<td class="heat-cell(?: empty)?"( style="background:([^"]+)")?[^>]*>([^<]+)</g)].map((m) => ({ bg: m[2], text: m[3] }));
   assert.deepStrictEqual(cells.map((x) => x.text), ["+8.1", "-1.3", "—", "-12.0", "+10.6", "+4.0"]);
   assert.strictEqual(cells[2].bg, undefined, "no fill on an empty slot");
@@ -273,22 +271,22 @@ test("Lineup slot heatmap: cells show the signed gap, colored on one fixed scale
 
 test("Lineup slot heatmap: the vs Avg total is yellow when positive, blue when negative", () => {
   const c = setup();
-  const html = c.renderSlotHeatmap(slotsFixture(), CHIP);
+  const html = c.renderSlotHeatmap(slotsFixture());
   assert.ok(html.includes('<span class="luck-positive">+6.8</span>'));
   assert.ok(html.includes('<span class="luck-positive">+2.6</span>'));
   const neg = slotsFixture();
   neg.rows[0].total = -4.2;
-  assert.ok(c.renderSlotHeatmap(neg, CHIP).includes('<span class="luck-negative">-4.2</span>'));
+  assert.ok(c.renderSlotHeatmap(neg).includes('<span class="luck-negative">-4.2</span>'));
 });
 
 test("Lineup slot heatmap: the legend is the fixed scale, and there is no takeaway under the table", () => {
   const c = setup();
-  const html = c.renderSlotHeatmap(slotsFixture(), CHIP);
+  const html = c.renderSlotHeatmap(slotsFixture());
   assert.deepStrictEqual([...html.matchAll(/class="slot-key"[^>]*>([^<]+)</g)].map((m) => m[1]), ["-10", "-6.7", "-3.3", "0", "+3.3", "+6.7", "+10"]);
   assert.ok(!html.includes("Takeaway") && !html.includes("Biggest strength") && !html.includes("Deepest hole") && !html.includes("pr-takeaway"));
   assert.ok(html.includes("heatmap-note"), "the footnote that explains the colors stays");
-  assert.strictEqual(c.renderSlotHeatmap({ columns: [], leagueAvg: {}, rows: [] }, CHIP), "");
-  assert.strictEqual(c.renderSlotHeatmap(null, CHIP), "");
+  assert.strictEqual(c.renderSlotHeatmap({ columns: [], leagueAvg: {}, rows: [] }), "");
+  assert.strictEqual(c.renderSlotHeatmap(null), "");
 });
 
 function fullExtras(over) {
@@ -297,7 +295,7 @@ function fullExtras(over) {
 
 test("renderExtrasSections: all three sections, in order, when the extras match the snapshot", () => {
   const c = setup();
-  const html = c.renderExtrasSections({ season: "2026", week: 5 }, fullExtras(), CHIP);
+  const html = c.renderExtrasSections({ season: "2026", week: 5 }, fullExtras());
   const at = (label) => html.indexOf(`<span class="label">${label}</span>`);
   assert.ok(at("Strength of Schedule") >= 0 && at("Strength of Schedule") < at("Consistency") && at("Consistency") < at("Lineups"));
 });
@@ -305,14 +303,14 @@ test("renderExtrasSections: all three sections, in order, when the extras match 
 test("renderExtrasSections: nothing at all when the extras are missing or from a different week or season (a stale file must not sit under a newer table)", () => {
   const c = setup();
   const snap = { season: "2026", week: 5 };
-  assert.strictEqual(c.renderExtrasSections(snap, null, CHIP), "");
-  assert.strictEqual(c.renderExtrasSections(snap, fullExtras({ week: 4 }), CHIP), "");
-  assert.strictEqual(c.renderExtrasSections(snap, fullExtras({ season: "2025" }), CHIP), "");
+  assert.strictEqual(c.renderExtrasSections(snap, null), "");
+  assert.strictEqual(c.renderExtrasSections(snap, fullExtras({ week: 4 })), "");
+  assert.strictEqual(c.renderExtrasSections(snap, fullExtras({ season: "2025" })), "");
 });
 
 test("renderExtrasSections: a section the file has nothing for is simply left out", () => {
   const c = setup();
-  const html = c.renderExtrasSections({ season: "2026", week: 5 }, fullExtras({ sos: null, slots: null }), CHIP);
+  const html = c.renderExtrasSections({ season: "2026", week: 5 }, fullExtras({ sos: null, slots: null }));
   assert.ok(html.includes("strip-plot") && !html.includes("Strength of Schedule") && !html.includes("Lineups"));
 });
 

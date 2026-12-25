@@ -97,7 +97,7 @@ table.riv-log { width: 100%; border-collapse: collapse; font-family: var(--font-
 .riv-s { display: inline-block; min-width: 50px; }
 .riv-s.won { font-weight: 600; color: var(--good); }
 .riv-to { color: var(--chalk-dim); }
-.riv-nt-series, .riv-more { display: none; }
+.riv-more { display: none; }
 .riv-mg.good { color: var(--good); }
 .riv-mg.bad { color: var(--bad); }
 .riv-log tr.riv-po td { background: rgba(243, 242, 237, 0.0496); }
@@ -255,9 +255,7 @@ body.riv-sheet-open { overflow: hidden; }
   .riv-cont .riv-yr-y { visibility: visible; }
   .riv-yr-rec { display: none; }
   .riv-s { min-width: 0; }
-  .riv-nt-series { display: inline; }
-  .riv-nt.has-note .riv-nt-series { display: none; }
-  .riv-nt-text { color: var(--chalk); }
+  .riv-log .riv-nt { color: var(--chalk); }
   .riv-log .riv-extra { display: none; }
   .riv-log-panel.is-open .riv-extra { display: grid; }
   .riv-more { display: block; margin: 12px auto 0; padding: 8px 18px; font-family: var(--font-data); font-size: var(--fs-xs); color: var(--chalk); background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }

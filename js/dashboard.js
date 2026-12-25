@@ -364,21 +364,8 @@ function bracketCardHtml() {
   const nextHtml = next
     ? `<div class="bk-next"><span class="bk-label">Next: ${next.label}<br>Week ${next.week}</span>${byes.length ? byes.map((id) => `<span class="bk-wait">${escapeHtml(nameOf(id))}</span>`).join("") + `<span class="bk-label">waiting, first-round bye</span>` : `<b aria-hidden="true">?</b>`}</div>`
     : "";
-  const done = rounds
-    .slice(0, at)
-    .reverse()
-    .map(
-      (r) => `<div class="bk-done"><span class="bk-label">${r.label}s, final</span>${r.games
-        .map((g) => {
-          const s = (id) => (scoreInWeek(id, r.week) == null ? "" : ` ${scoreInWeek(id, r.week).toFixed(1)}`);
-          return `<p><span><b>${escapeHtml(nameOf(g.w))}</b>${s(g.w)}</span><span>${escapeHtml(nameOf(g.l))}${s(g.l)}</span></p>`;
-        })
-        .join("")}</div>`
-    )
-    .join("");
   return `
-      <div class="bk-now${next ? "" : " solo"}"><div class="bk-games">${now.games.map((g) => bracketGameHtml(g, now)).join("")}</div>${nextHtml}</div>
-      ${done}`;
+      <div class="bk-now${next ? "" : " solo"}"><div class="bk-games">${now.games.map((g) => bracketGameHtml(g, now)).join("")}</div>${nextHtml}</div>`;
 }
 
 function renderBracketCard() {
@@ -1319,7 +1306,7 @@ function renderLastWeekMatchups(rawMatchups, standings, lastWeek) {
 // Latest Records: the newest record changes from data/records-feed.json
 // (built by scripts/build-records-feed.js). Pure HTML builder + a thin renderer.
 // ---------------------------------------------------------------
-const LATEST_RECORDS_LIMIT = 5;
+const LATEST_RECORDS_LIMIT = 3;
 
 // What happened to the old mark, in a few words (see recordChangeNote in utils.js).
 function latestRecordNote(e) {
@@ -1341,7 +1328,6 @@ function latestRecordsHtml(feed, limit) {
             <span class="lr-holder"><strong>${escapeHtml(e.holder)}</strong><span class="lr-value">${escapeHtml(e.value)}</span></span>
             <span class="lr-note">${escapeHtml(note)}</span>
           </span>
-          <span class="lr-cat">${escapeHtml(e.categoryTitle || "")}</span>
         </a>
       </li>`;
     })
@@ -1356,7 +1342,9 @@ function renderLatestRecords(feed) {
   const el = document.getElementById("latest-records");
   if (el) el.innerHTML = latestRecordsHtml(feed);
   const season = HOME.league && HOME.league.season;
-  const chip = feed && feed.asOf ? feedFreshChip(feed.asOf, season, HOME.completed) : "";
+  // The page header already says how fresh the numbers are: here only when the records are behind it.
+  const fresh = feed && feed.asOf ? feedFreshChip(feed.asOf, season, HOME.completed) : "";
+  const chip = /fresh-behind/.test(fresh) || (feed && feed.asOf && season && String(feed.asOf.season) !== String(season)) ? fresh : "";
   setChip("latest-fresh", chip);
   setChip("reach-fresh", chip);
   renderRecordsInReach(feed);
@@ -1366,7 +1354,7 @@ function renderLatestRecords(feed) {
 // Records in Reach: active managers closing in on a record they don't hold yet
 // (the feed's `reach` list, built by scripts/lib/records-reach.js).
 // ---------------------------------------------------------------
-const RECORDS_IN_REACH_LIMIT = 5;
+const RECORDS_IN_REACH_LIMIT = 3;
 
 // With a picked team (`me`, a username), that manager's own chases come first.
 function recordsInReachHtml(feed, limit, me) {
@@ -1394,7 +1382,6 @@ function recordsInReachHtml(feed, limit, me) {
             <span class="lr-holder"><strong>${escapeHtml(r.challenger)}</strong><span class="lr-value">${escapeHtml(String(r.current))}</span></span>
             <span class="lr-note">${escapeHtml(note)}</span>
           </span>
-          <span class="lr-cat">${escapeHtml(r.categoryTitle || "")}</span>
         </a>
       </li>`;
     })

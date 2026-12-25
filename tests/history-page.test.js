@@ -27,23 +27,6 @@ const ui = (over) => JSON.stringify({ sort: "titles", show: "all", expanded: fal
 
 // ---- header ---------------------------------------------------------------------------
 
-test("heroTilesHtml: seasons finished (with the live one noted), different champions, and who has the most titles", () => {
-  const ctx = setup();
-  const out = html(ctx, `return heroTilesHtml(HistoryData.heroStats(ledger))`);
-  assert.strictEqual(count(out, /class="hist-tile/g), 3);
-  assert.match(out, /Seasons<\/span>\s*<span class="value">3<\/span>\s*<span class="sub">complete, plus 2022 live</);
-  assert.match(out, /Champions<\/span>\s*<span class="value">1<\/span>/);
-  assert.match(out, /hist-tile gold[\s\S]*Most titles[\s\S]*value">3<[\s\S]*alice</);
-  assert.ok(!/Scoring|\+\d+%/.test(out), "no scoring tile: that belongs to the page that was left out");
-});
-
-test("heroTilesHtml: with no live season it just says complete, and a long tie is a count, not a list", () => {
-  const ctx = setup();
-  const out = html(ctx, `return heroTilesHtml({ seasonsComplete: 4, liveYear: null, champions: 3, mostTitles: 1, mostTitlesNames: ["a", "b", "c"] })`);
-  assert.match(out, /<span class="sub">complete<\/span>/);
-  assert.match(out, /3 owners tied/);
-});
-
 test("yourHistoryHtml: no team picked is one button that opens the picker; a picked team shows a loading line until the history is in", () => {
   const ctx = setup();
   const none = html(ctx, `return yourHistoryHtml(null, null, false)`);
@@ -488,7 +471,6 @@ test("renderHistory: the quick sections fill from the season chain alone, and th
   assert.strictEqual(el("sb-title").textContent, "Trophy Case");
   assert.strictEqual(el("sb-eyebrow").textContent, "All-time");
   assert.strictEqual(el("sb-sub").textContent, "4 seasons on record");
-  assert.match(el("hist-tiles").innerHTML, /hist-tile/);
   assert.match(el("titles-bar").innerHTML, /tb-seg/);
   assert.match(el("titles-meta").textContent, /3 seasons complete/);
   assert.strictEqual(count(el("trophy-room").innerHTML, /class="trophy-card/g), 4);
